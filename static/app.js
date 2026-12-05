@@ -798,6 +798,7 @@ function renderDashboard(d) {
   const t = d.threat, p = d.playbook, net = d.network, pr = d.processes;
   const lvl = t.threat_level;
   const riskScore = p?.severity_score?.score;
+  renderInvestigation(d, riskScore);
 
   // Stats
   document.getElementById('stat-row').innerHTML = `
@@ -1287,7 +1288,7 @@ function renderEvidencePanel(data) {
     const fixes = a.mitre_corrections || [];
     const notes = [...(caseAgent.warnings || [])];
     if (fixes.length) notes.push(`Bộ kiểm tra đã chỉnh ${fixes.length} mã ATT&CK theo danh mục: ` + fixes.map(f => `${f.from} → ${f.to || 'bỏ'} (${f.reason})`).join('; '));
-    if (a.narrative_dropped) notes.push(`Đã bỏ ${a.narrative_dropped} câu diễn biến không có bằng chứng đã đọc.`);
+    if (a.narrative_dropped) notes.push(`Đã bỏ ${a.narrative_dropped} câu diễn biến thiếu dẫn chứng hoặc vượt phạm vi dữ liệu.`);
     if (a.citations_dropped) notes.push(`Đã lược ${a.citations_dropped} mã evidence agent dẫn nhưng chưa đọc; mỗi nhận định vẫn giữ ít nhất một nguồn đã đọc.`);
     if (notes.length) {
       const checks = fold(section, `Ghi chú kiểm chứng (${notes.length})`);

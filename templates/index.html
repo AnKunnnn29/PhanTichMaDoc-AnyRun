@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="/static/response.css"/>
 <link rel="stylesheet" href="/static/overview.css?v=3"/>
 <link rel="stylesheet" href="/static/console.css?v=1"/>
+<link rel="stylesheet" href="/static/investigation.css"/>
+<link rel="stylesheet" href="/static/agent-workbench.css"/>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Đến nội dung chính</a>
@@ -62,10 +64,6 @@
     <!-- OVERVIEW PAGE -->
     <div id="page-overview" class="dashboard-overview">
       <div class="topbar"><div><h2>Tổng quan điều tra</h2><p class="page-description">Hồ sơ, dấu vết và những đề xuất cần bạn xem xét.</p></div><div class="topbar-actions"><button type="button" class="btn btn-outline" onclick="loadHistory()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1"/></svg>Làm mới</button><button type="button" class="btn btn-primary" onclick="startAnalysis('import')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg>Phân tích mới</button></div></div>
-      <section class="analysis-banner" aria-label="Bắt đầu điều tra"><div class="banner-copy"><span class="banner-label"><span aria-hidden="true">&gt;_</span> Phòng phân tích mã độc</span><h3>Đọc dấu vết. Hiểu hành vi.</h3><p>Từ báo cáo sandbox đến bằng chứng và hướng ứng cứu.</p><button type="button" class="banner-link" onclick="startAnalysis('import')">Mở báo cáo mới <span aria-hidden="true">↗</span></button></div><div class="binary-art" aria-hidden="true"><pre>4D 5A  90 00  03 00  00 00
-01001101 01011010 00000000
-00110110 11000001 01101100
-01101001 01110010 00100000</pre><div class="binary-chip"><svg viewBox="0 0 60 60" fill="none"><rect x="13" y="13" width="34" height="34" rx="5"/><path d="M20 4v9m10-9v9m10-9v9M20 47v9m10-9v9m10-9v9M4 20h9m-9 10h9m-9 10h9m34-20h9m-9 10h9m-9 10h9M23 23l8 7-8 7m10 0h5"/></svg><span>.bin</span></div></div></section>
       <div id="overview-current" class="overview-current" hidden></div>
       <section aria-label="Thống kê hồ sơ" class="overview-stats" id="overview-stats">
 <div class="overview-stat"><span>Hồ sơ đã lưu</span><b>—</b><small>Đang tải dữ liệu…</small></div>
@@ -122,6 +120,7 @@
         </div>
       </div>
       <div id="dashboard" style="display:none">
+        <section id="case-investigation" aria-label="Diễn biến và ảnh hưởng"></section>
 
         <!-- Stat row -->
         <div class="grid-3" style="margin-bottom:20px" id="stat-row"></div>
@@ -423,7 +422,9 @@ sha256 C:\note.txt 8e9f..." rows="3"></textarea>
 </dialog>
 <script src="/static/theme.js?v=1"></script>
 <script src="/static/navigation.js?v=1"></script>
-<script src="/static/app.js?v=20261117-fold2"></script>
+<script src="/static/investigation.js"></script>
+<script src="/static/agent-workbench.js"></script>
+<script src="/static/app.js?v=20261205-agent"></script>
 <script src="/static/deep-analysis.js?v=1"></script>
 <script src="/static/workspace.js?v=3"></script>
 <script src="/static/guide.js?v=2"></script>
