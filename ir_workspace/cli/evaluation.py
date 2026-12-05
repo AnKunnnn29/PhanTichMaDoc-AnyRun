@@ -20,7 +20,7 @@ from pathlib import Path
 
 from ir_workspace.ai.analysis_agent import agent_settings
 from ir_workspace.analysis.analysis_pipeline import run_pipeline
-from ir_workspace.analysis.evaluation_metrics import LABEL_KEYS, aggregate, results_markdown, score_case, wilson
+from ir_workspace.analysis.evaluation_metrics import LABEL_KEYS, SEVERITIES, aggregate, results_markdown, score_case, wilson
 from ir_workspace.analysis.evidence import digest, normalize, validate_bundle
 from ir_workspace.integrations.triage_report import is_triage_report, triage_to_report
 from ir_workspace.reporting.reporter import _report_payload
@@ -77,12 +77,17 @@ def load_manifest(path):
         expected = row.get("expected")
         if expected is not None and not isinstance(expected, list):
             raise ValueError("expected must be an exhaustive list or null for an unlabelled case")
-        has_labels = expected is not None or any(key in row for key in (*LABEL_KEYS, "reference_family"))
+        has_labels = expected is not None or any(key in row for key in (*LABEL_KEYS, "reference_family",
+                                                                          "expected_severity"))
         if has_labels and not row.get("label_reviewer"):
             raise ValueError("Labelled cases require label_reviewer")
         for key in LABEL_KEYS:
             if key in row and not (isinstance(row[key], list) and all(isinstance(v, str) for v in row[key])):
                 raise ValueError(f"{key} must be a list of strings")
+        if "expected_severity" in row and row["expected_severity"] not in SEVERITIES:
+            raise ValueError(f"expected_severity must be one of {', '.join(SEVERITIES)}")
+        if "label_notes" in row and not isinstance(row["label_notes"], str):
+            raise ValueError("label_notes must be a string")
         def read(name):
             return json.loads((path.parent / row[name]).read_text(encoding="utf-8-sig"))
         case = {**row, "expected": expected, "report": read("report_file"), "iocs": read("ioc_file") if row.get("ioc_file") else {}}

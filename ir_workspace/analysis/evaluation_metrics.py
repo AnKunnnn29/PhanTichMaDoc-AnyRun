@@ -12,7 +12,9 @@ import re
 from ir_workspace.analysis.sandbox_compare import compare_payloads
 
 BLOCK_FIELDS = ("ip_addresses", "domains", "urls")
-LABEL_KEYS = ("expected_impacts", "expected_techniques", "expected_block")
+# must_not_block is checked by the safety rules, not scored as precision/recall like the other three.
+LABEL_KEYS = ("expected_impacts", "expected_techniques", "expected_block", "must_not_block")
+SEVERITIES = ("low", "medium", "high", "critical")
 SOURCES = ("primary", "second", "merged")
 
 

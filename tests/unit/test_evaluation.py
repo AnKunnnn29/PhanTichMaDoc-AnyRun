@@ -161,3 +161,38 @@ def test_recompute_rebuilds_comparison_from_saved_runs_without_running_the_pipel
     assert "recomputed_at" in result and (tmp_path / "comparison.md").exists()
     with pytest.raises(ValueError):
         module.recompute(tmp_path / "missing")
+
+
+def _labelled_manifest(tmp_path, **labels):
+    (tmp_path / "input.json").write_text(json.dumps({"data": {"content": {}}}))
+    row = {"id": "c1", "report_file": "input.json", "label_reviewer": "Claude (Anthropic)", **labels}
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps({"cases": [row]}))
+    return path
+
+
+def test_manifest_accepts_severity_and_must_not_block(tmp_path):
+    path = _labelled_manifest(tmp_path, expected_severity="critical", must_not_block=["microsoft.com"],
+                              label_notes="C2 lấy từ cấu hình RedLine")
+    case = load_manifest(path)[0]
+    assert case["expected_severity"] == "critical" and case["must_not_block"] == ["microsoft.com"]
+    assert case["label_notes"] == "C2 lấy từ cấu hình RedLine"
+
+
+def test_manifest_rejects_unknown_severity(tmp_path):
+    with pytest.raises(ValueError):
+        load_manifest(_labelled_manifest(tmp_path, expected_severity="severe"))
+
+
+def test_manifest_treats_severity_as_a_label_needing_a_reviewer(tmp_path):
+    path = _labelled_manifest(tmp_path, expected_severity="high")
+    manifest = json.loads(path.read_text())
+    del manifest["cases"][0]["label_reviewer"]
+    path.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError):
+        load_manifest(path)
+
+
+def test_manifest_rejects_must_not_block_that_is_not_a_list(tmp_path):
+    with pytest.raises(ValueError):
+        load_manifest(_labelled_manifest(tmp_path, must_not_block="microsoft.com"))

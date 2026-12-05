@@ -70,3 +70,34 @@ def test_collect_reports_a_saved_html_page_without_behaviour(tmp_path):
     page.write_text("<html><body>no report here</body></html>", encoding="utf-8")
     result = collect([{"id": "h", "file": str(page), "task": "hhhh"}], tmp_path / "out")
     assert not result["accepted"] and "window.vueData" in result["rejected"][0]["reason"]
+
+
+def _sheet_report():
+    return {"data": {
+        "analysis": {"tags": ["redline"], "scores": {"verdict": {"threatLevelText": "Malicious activity"}}},
+        "content": {
+            "mainObject": {"filename": "s.exe", "hashes": {"sha256": "f" * 64}},
+            "network": {"connections": [{"ip": "203.0.113.7", "port": 4444, "process": "s.exe", "reputation": "malicious"}],
+                        "httpRequests": [{"url": "http://www.microsoft.com/pki/crl.crl", "domain": "www.microsoft.com",
+                                          "ip": "198.51.100.2", "process": "svchost.exe", "reputation": "whitelisted"}],
+                        "dnsRequests": [{"domain": "evil.example", "ips": ["203.0.113.9"]}]},
+            "processes": [{"name": "s.exe", "pid": 10, "cmd": "s.exe"}, {"name": "svchost.exe", "pid": 20}],
+            "mitre": [{"id": "T1555", "name": "Credentials from Password Stores"}]}}}
+
+
+def test_label_sheet_lists_destinations_without_decisions():
+    from ir_workspace.cli.build_dataset import label_sheet
+    case = {"id": "redline-x", "source_url": "https://app.any.run/tasks/x", "sample_sha256": "f" * 64}
+    sheet = label_sheet(_sheet_report(), case)
+    for value in ("203.0.113.7", "203.0.113.9", "198.51.100.2", "www.microsoft.com", "evil.example",
+                  "http://www.microsoft.com/pki/crl.crl", "T1555", "svchost.exe", "Malicious activity",
+                  "redline", "https://app.any.run/tasks/x", "f" * 64):
+        assert value in sheet, value
+    lowered = sheet.lower()
+    assert "chặn: có" not in lowered and "block: yes" not in lowered
+
+
+def test_collect_writes_label_sheets_when_asked(tmp_path):
+    from ir_workspace.cli.build_dataset import collect
+    collect([{"id": "s", "task": "ssss"}], tmp_path, fetch=lambda task, **_: _report("s" * 64, 30), sheets=True)
+    assert "192.0.2.0" in (tmp_path / "sheets" / "s.md").read_text(encoding="utf-8")
