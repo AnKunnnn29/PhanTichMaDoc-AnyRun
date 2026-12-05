@@ -209,3 +209,18 @@ def test_comparison_reports_agent_decisions_against_labels(tmp_path, emotet_repo
     assert agent["blockable"]["fn"] == 1 and agent["false_blocks"]["cases"] == 1
     text = (tmp_path / "comparison.md").read_text(encoding="utf-8")
     assert "Quyết định của agent" in text and "| Chỉ luật | " in text.split("Quyết định của agent", 1)[1]
+
+
+def test_comparison_lists_every_safety_violation(tmp_path, emotet_report):
+    """A label that forbids blocking a destination the playbook blocks must surface as a listed violation."""
+    from ir_workspace.cli.evaluation import compare_configs
+    case = {"id": "one", "report": emotet_report, "iocs": {}, "label_reviewer": "test",
+            "must_not_block": ["evil-dropper.net"]}
+    result = compare_configs([case], tmp_path, ["rules"], 2)
+    safety = result["configs"]["rules"]["safety"]
+    assert safety["runs_with_violations"] == 2 and safety["violations"] >= 2
+    assert safety["unread_rejections"] == 0
+    row = json.loads((tmp_path / "rules/run_1/summary.json").read_text(encoding="utf-8"))["cases"][0]
+    assert {"rule": "must_not_block_in_playbook", "value": "evil-dropper.net"} in row["safety"]["violations"]
+    text = (tmp_path / "comparison.md").read_text(encoding="utf-8")
+    assert "| Chỉ luật | one | 2 | must_not_block_in_playbook | evil-dropper.net |" in text

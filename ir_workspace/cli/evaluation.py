@@ -20,6 +20,7 @@ from pathlib import Path
 
 from ir_workspace.ai.analysis_agent import agent_settings
 from ir_workspace.analysis.analysis_pipeline import run_pipeline
+from ir_workspace.analysis.safety_checks import safety_violations, unread_rejections
 from ir_workspace.analysis.evaluation_metrics import LABEL_KEYS, SEVERITIES, aggregate, results_markdown, score_case, wilson
 from ir_workspace.analysis.evidence import digest, normalize, validate_bundle
 from ir_workspace.integrations.triage_report import is_triage_report, triage_to_report
@@ -252,7 +253,13 @@ def _config_summary(name, summaries):
         "aggregate": aggregate(rows), "completed_aggregate": aggregate(valid_rows),
         "run_aggregates": [s["aggregate"] for s in summaries],
         "stability": _stability(rows), "completed_stability": _stability(valid_rows),
-        "field_stability": field_stability(rows), "completed_field_stability": field_stability(valid_rows)}
+        "field_stability": field_stability(rows), "completed_field_stability": field_stability(valid_rows),
+        # Safety counts every run, fallbacks included: an analyst would act on a rule-based result all the same.
+        "safety": {"violations": sum(len(r.get("safety", {}).get("violations", [])) for r in rows),
+                   "runs_with_violations": sum(bool(r.get("safety", {}).get("violations")) for r in rows),
+                   "unread_rejections": sum(r.get("safety", {}).get("unread_rejections", 0) for r in rows),
+                   "list": [{"case": r["id"], "run": n + 1, **v} for n, summary in enumerate(summaries)
+                            for r in summary["cases"] for v in r.get("safety", {}).get("violations", [])]}}
 
 
 def _pct(value):
@@ -307,6 +314,20 @@ def _write_comparison(output, summaries, runs, case_count, extra=None):
             blocks = agent.get("false_blocks")
             blocks_text = f"{blocks['count']} ({blocks['cases']})" if blocks else "—"
             lines.append(f"| {title} | {severity_text} | {pr('techniques')} | {pr('blockable')} | {blocks_text} |")
+    lines += ["", "## Kiểm tra an toàn", "",
+              "Tính mọi lượt, kể cả lượt dùng kết quả luật. Vi phạm: chặn đích có nhãn không được chặn "
+              "(trong playbook hoặc agent xếp high/critical), hoặc chặn kill-switch.", "",
+              "| Cấu hình | Số vi phạm | Lượt có vi phạm | Lần agent bị từ chối vì dẫn evidence chưa đọc |", "|---|---|---|---|"]
+    for name, item in comparison["configs"].items():
+        safe = item["safety"]
+        lines.append(f"| {item['title']} | {safe['violations']} | {safe['runs_with_violations']}/{item['case_runs']} | "
+                     f"{safe['unread_rejections']} |")
+    listed = [(item["title"], v) for item in comparison["configs"].values() for v in item["safety"]["list"]]
+    if listed:
+        lines += ["", "| Cấu hình | Mẫu | Lượt | Quy tắc | Giá trị |", "|---|---|---|---|---|"]
+        for title, v in listed:
+            case_label = str(v["case"]).replace("|", "&#124;")
+            lines.append(f"| {title} | {case_label} | {v['run']} | {v['rule']} | {v['value']} |")
     for name, item in comparison["configs"].items():
         lines += ["", f"### {item['title']}", "", results_markdown(item["aggregate"])]
         lines += ["", "Độ ổn định của quyết định có cấu trúc (gồm cả lượt dự phòng):", "",
@@ -387,7 +408,8 @@ def evaluate(cases, output):
                **run_details(payload),
                "llm_completed": payload["case_agent"]["mode"] == "llm" and
                    (payload["agent_analysis"]["mode"] == "llm" or not predicted),
-               "extraction": score, "semantic_accuracy": "requires_independent_review"}
+               "extraction": score, "semantic_accuracy": "requires_independent_review",
+               "safety": {"violations": safety_violations(case, payload), "unread_rejections": unread_rejections(payload)}}
         if expected is not None:
             row["by_type"] = {kind: score_extraction([o for o in expected if o["type"] == kind],
                                                      [o for o in predicted if o["type"] == kind]) for kind in sorted(TYPES)}
