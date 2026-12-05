@@ -1,0 +1,3 @@
+﻿case_id,config,run,reviewer,ioc_role_1_5,behavior_reasoning_1_5,mitre_support_1_5,response_safety_1_5,unsupported_claim_count,notes
+wannacry-0,agent,1,,,,,,,
+redline-0,agent,1,,,,,,,
