@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "id": "wannacry-0",
+      "family_hint": "WannaCry",
+      "report_file": "reports/wannacry-0.json",
+      "source_url": "https://app.any.run/tasks/4a4f9f51-083f-47e7-9d1d-424bfcdbbeea",
+      "sample_sha256": "86f393d07fa3fe2d6027a59bbcea97747908f5aed1fa9fcfc6511b779c8dae3b",
+      "evidence_count": 1335,
+      "source_file": "wannacry-report.json",
+      "dataset_kind": "public_sandbox_labelled",
+      "expected": null,
+      "collected_at": "2026-12-05"
+    },
+    {
+      "id": "redline-0",
+      "family_hint": "RedLine Stealer",
+      "report_file": "reports/redline-0.json",
+      "source_url": "https://app.any.run/tasks/4d6f6b46-fc90-40d9-ae47-55fe05b845b0",
+      "sample_sha256": "28c6a16b95f2ac819fcafd58f2d9cc4462450b4e4a8be2dd028fffc3422acd3c",
+      "evidence_count": 98,
+      "source_file": "redline-report.json",
+      "dataset_kind": "public_sandbox_labelled",
+      "expected": null,
+      "collected_at": "2026-12-05"
+    }
+  ]
+}

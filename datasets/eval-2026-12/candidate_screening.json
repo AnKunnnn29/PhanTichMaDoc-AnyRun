@@ -1,0 +1,98 @@
+{
+  "checked_on": "2026-12-05",
+  "source": "reports/evaluation/candidates.csv (MalwareBazaar signature + Any.Run link)",
+  "method": "Opened each public task on app.any.run and read the verdict and tags shown on the page.",
+  "why_not_collected": "Any.Run's public report page (any.run/report/...) now embeds only general/meta/seo; JSON export is locked on the Free plan.",
+  "candidates": [
+    {
+      "id": "wannacry-1",
+      "task": "a4c8d0e3-2dd6-4501-96d6-b4bc00b28ddf",
+      "anyrun_verdict": "No threats detected",
+      "note": ""
+    },
+    {
+      "id": "wannacry-2",
+      "task": "30be0527-4636-41f9-b183-ced48c5aac25",
+      "anyrun_verdict": "No threats detected",
+      "note": ""
+    },
+    {
+      "id": "wannacry-3",
+      "task": "27df4b1f-e1e4-482a-a6b8-804a62ba6423",
+      "anyrun_verdict": "No threats detected",
+      "note": ""
+    },
+    {
+      "id": "wannacry-4",
+      "task": "521d6069-da61-4c8d-977f-084c5ded971b",
+      "anyrun_verdict": "No threats detected",
+      "note": ""
+    },
+    {
+      "id": "wannacry-5",
+      "task": "d094c34e-6e85-4677-ae05-273ff65edf1b",
+      "anyrun_verdict": "No threats detected",
+      "note": ""
+    },
+    {
+      "id": "emotet-1",
+      "task": "bfcab105-14e7-45a5-b80e-a1ba14f24977",
+      "anyrun_verdict": "Malicious activity",
+      "note": "Any.Run tags: danabot, loader, stealer (not Emotet)"
+    },
+    {
+      "id": "emotet-2",
+      "task": "da651916-7c82-47cc-a813-324045bec3de",
+      "anyrun_verdict": "Malicious activity",
+      "note": "file name lists black-basta, cobalt-strike, luca-stealer, satacom, vidar"
+    },
+    {
+      "id": "emotet-3",
+      "task": "43937829-124c-4757-9a35-1c2b024f4aa4",
+      "anyrun_verdict": "Malicious activity",
+      "note": "family not checked"
+    },
+    {
+      "id": "emotet-4",
+      "task": "06ef5d1f-1cf9-46c5-bc00-55d9cde49391",
+      "anyrun_verdict": "No threats detected",
+      "note": ""
+    },
+    {
+      "id": "emotet-5",
+      "task": "f8e72c73-9f06-4c1f-b2e5-160ab7927ba6",
+      "anyrun_verdict": "No threats detected",
+      "note": ""
+    },
+    {
+      "id": "redline-1",
+      "task": "522d16fd-39f3-4169-9280-8313f2b465ce",
+      "anyrun_verdict": "No threats detected",
+      "note": ""
+    },
+    {
+      "id": "redline-2",
+      "task": "df26f83a-92c3-4092-b41f-ef951933c41d",
+      "anyrun_verdict": "No threats detected",
+      "note": ""
+    },
+    {
+      "id": "redline-3",
+      "task": "fb3976d5-46f5-45f9-a547-2a9603428d4e",
+      "anyrun_verdict": "No threats detected",
+      "note": ""
+    },
+    {
+      "id": "redline-4",
+      "task": "e58bfe12-d3fc-489c-a6e7-60a018ff9a9a",
+      "anyrun_verdict": "Malicious activity",
+      "note": "family not checked"
+    },
+    {
+      "id": "redline-5",
+      "task": "3b74d0ac-fc29-4747-88d9-0609d7ef5312",
+      "anyrun_verdict": "Malicious activity",
+      "note": "Any.Run tags: amadey, lumma, stealc (not RedLine)"
+    }
+  ]
+}

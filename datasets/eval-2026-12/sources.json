@@ -1,0 +1,14 @@
+[
+  {
+    "id": "wannacry-0",
+    "task": "4a4f9f51-083f-47e7-9d1d-424bfcdbbeea",
+    "family_hint": "WannaCry",
+    "file": "reports/continuation-2026-11-17/wannacry-report.json"
+  },
+  {
+    "id": "redline-0",
+    "task": "4d6f6b46-fc90-40d9-ae47-55fe05b845b0",
+    "family_hint": "RedLine Stealer",
+    "file": "reports/continuation-2026-11-17/redline-report.json"
+  }
+]

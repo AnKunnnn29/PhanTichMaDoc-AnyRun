@@ -31,3 +31,6 @@ static/dashboard-preview
 Samples Malware
 samples
 requirements-samples.txt
+
+# Evaluation dataset: reports and labels for evaluation.py, not served by the app
+datasets
