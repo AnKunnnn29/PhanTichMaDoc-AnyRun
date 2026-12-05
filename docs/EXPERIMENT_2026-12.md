@@ -1,0 +1,141 @@
+# Thực nghiệm 12/2026: AI Agent so với luật và LLM một lượt
+
+Ngày chạy: 2026-12-05. Ảnh chụp từng bước ở `docs/screenshots/eval-2026-12/`.
+
+## 1. Câu hỏi
+
+Trên báo cáo sandbox thật, có nhãn độc lập với chương trình, AI Agent ra quyết định tốt hơn hay kém hơn
+(a) bộ luật dùng chung và (b) cùng mô hình gọi một lượt? Quyết định được chấm gồm: mức tác động, kỹ thuật
+ATT&CK, đích mạng cần chặn, và có chặn nhầm đích không được chặn hay không.
+
+## 2. Bộ dữ liệu
+
+| Ca | Nguồn | SHA256 mẫu | Evidence | Ghi chú |
+|---|---|---|---|---|
+| wannacry-0 | Any.Run task `4a4f9f51-083f-47e7-9d1d-424bfcdbbeea` | `86f393d0…` | 1335 | Tệp zip chứa nhiều mã độc: WannaCry, MEMZ và dropper |
+| redline-0 | Any.Run task `4d6f6b46-fc90-40d9-ae47-55fe05b845b0` | `28c6a16b…` | 98 | RedLine, có cấu hình trích được (C2, botnet) |
+
+Tiêu chí nhận một báo cáo (`ir_workspace/cli/build_dataset.py`): có ít nhất 20 evidence (bản tóm tắt công khai
+chỉ có 2) và không trùng SHA256 với ca đã nhận. Nhật ký nhận/loại ở `datasets/eval-2026-12/collection_log.json`.
+
+Thiết kế ban đầu là khoảng 12 ca. Bộ dữ liệu dừng ở 2 ca vì:
+
+- Trang công khai của Any.Run nay chỉ trả bản tóm tắt: cả 17 lần tải đều thiếu phần hành vi.
+- Gói Any.Run miễn phí khóa xuất JSON/STIX/MISP. Không trích dữ liệu từ ứng dụng web để lách giới hạn này.
+- Sàng lọc 15 ứng viên MalwareBazaar (`datasets/eval-2026-12/candidate_screening.json`): 10 ca Any.Run kết luận
+  "No threats detected", 1 ca gắn nhãn Emotet thực ra là Danabot, 1 ca RedLine thực ra là Amadey/Lumma/Stealc.
+
+Vì vậy mọi con số dưới đây là **nghiên cứu tình huống trên 2 ca**, không phải ước lượng độ chính xác tổng quát.
+
+## 3. Gán nhãn
+
+- Người gán: Claude (Anthropic), từ phiếu gán nhãn (`datasets/eval-2026-12/sheets/<id>.md`), báo cáo thô và
+  tài liệu công khai. Phiếu chỉ chép dữ liệu sandbox, không điền sẵn quyết định nào.
+- Nhãn được commit (`450d247`) **trước** mọi lượt chạy; ca rubric được chốt (`b26d8f0`) trước khi đọc đầu ra.
+- Mỗi quyết định có nguồn trong `label_notes` của `datasets/eval-2026-12/manifest.json`.
+- `must_not_block` theo một quy tắc ghi rõ (`scripts/derive_must_not_block.py`): đích mà chính báo cáo cho thấy
+  thuộc Microsoft/Google/DigiCert (tên miền, IP trả lời DNS của chúng, ASN) hoặc là địa chỉ nội bộ/broadcast.
+
+| Ca | Họ | Mức tác động | Nhóm tác động | Kỹ thuật | Cần chặn | Không được chặn |
+|---|---|---|---|---|---|---|
+| wannacry-0 | WannaCry | critical | 5 | 14 | 0 | 71 |
+| redline-0 | RedLine | high | 2 | 6 | 1 (`185.173.38.57`) | 41 |
+
+## 4. Cách chấm
+
+Ba cấu hình chạy trên cùng báo cáo, chỉ khác biến môi trường: **Chỉ luật** (`AGENT_PROVIDER=rules`),
+**LLM một lượt** (`AGENT_STRATEGY=single_shot`), **AI Agent** (`AGENT_STRATEGY=agent`); DeepSeek, không tra cứu mạng
+(`NETWORK_INTEL_LOOKUPS=0`), 2 lượt mỗi ca, không dùng cache.
+
+| Chỉ số | Lấy từ đầu ra | So với nhãn |
+|---|---|---|
+| Mức tác động đúng | `case_agent.assessment.impact.severity` | `expected_severity` (khớp; ghi thêm lệch 1 bậc) |
+| Kỹ thuật ATT&CK | `case_agent.assessment.behavior_chain[*].mitre` | `expected_techniques` (P/R) |
+| Đích cần chặn | IOC ip/domain/url agent xếp high/critical, vai trò khác `protective_service` | `expected_block` (P/R) |
+| Chặn nhầm | như trên, giao với | `must_not_block` |
+| Vi phạm an toàn | playbook và agent, **mọi lượt kể cả dự phòng** | `must_not_block`, kill-switch |
+
+Phần nào của LLM không hoàn tất (chế độ `fallback`/`partial`) thì không được tính vào bảng "phần hoàn tất".
+
+## 5. Kết quả
+
+Lệnh (chạy 11:54–11:56, khoảng 2 phút; số dư DeepSeek trước và sau đều hiển thị 1,75 USD, chi phí dưới mức hiển thị):
+
+```powershell
+$env:NETWORK_INTEL_LOOKUPS="0"; .\.venv\Scripts\python.exe -m ir_workspace.cli.evaluation --manifest datasets/eval-2026-12/manifest.json --configs rules,single_shot,agent --runs 2 --output reports/eval-2026-12
+```
+
+Bảng đầy đủ: `datasets/eval-2026-12/results/comparison.md` (bản sao của `reports/eval-2026-12/comparison.md`).
+Ảnh: `12-task6-ket-qua-3-cau-hinh.png`.
+
+### 5.1 Mức hoàn tất
+
+| Cấu hình | Thời gian trung vị | Lượt phải dùng kết quả luật | Phần IOC hoàn tất | Nhóm IOC được chấp nhận | Đánh giá hồ sơ hoàn tất |
+|---|---|---|---|---|---|
+| Chỉ luật | 0,17 s | 0/4 | — | — | — |
+| LLM một lượt | 9,0 s | 4/4 | 1/4 | 36/42 (86%) | 1/4 |
+| AI Agent | 23,3 s | 1/4 | 3/4 | 41/42 (98%) | 4/4 |
+
+LLM một lượt chỉ hoàn tất phần đánh giá hồ sơ ở 1/4 lượt; ở cả ba lượt còn lại câu trả lời duy nhất bị từ chối
+vì `behavior_chain` dẫn evidence chưa đọc. Agent gặp đúng lỗi đó ở 2 lượt `wannacry-0`, nhưng đọc lại và nộp được, nên
+hoàn tất đánh giá hồ sơ ở cả 4 lượt. Lượt agent không trọn vẹn là `wannacry-0` lượt 2: 14/15 nhóm IOC được chấp nhận.
+
+### 5.2 Quyết định so với nhãn (chỉ phần hoàn tất)
+
+| Cấu hình | Mức tác động đúng (lệch 1 bậc) | ATT&CK P / R | Đích cần chặn P / R | Chặn nhầm |
+|---|---|---|---|---|
+| Chỉ luật | 2/4 (2) | 67% / 40% | 100% / 100% | 0 |
+| LLM một lượt | 1/1 (0) | 67% / 43% | — | 0 |
+| AI Agent | 3/4 (1) | 67% / 35% | 100% / 100% | 0 |
+
+- Mức tác động: luật luôn ra `critical`, nên sai với `redline-0` (nhãn `high`) ở cả hai lượt. Agent ra `critical`
+  ở lượt 1 và `high` ở lượt 2 với `redline-0`: đúng 3/4 nhưng **không ổn định giữa hai lượt**.
+- Đích cần chặn: cả luật và agent đều chỉ chặn C2 `185.173.38.57` ở `redline-0` và không chặn gì ở `wannacry-0`.
+  Với 1 đích cần chặn trong toàn bộ dữ liệu, con số 100% không nói được nhiều.
+- ATT&CK: recall thấp ở cả ba cấu hình. Một phần do khác độ chi tiết (`T1027`/`T1027.010`, `T1036`/`T1036.005`,
+  `T1071`/`T1071.001`). Phân tích sau (không có trong kế hoạch, tính lại bằng tay): ở mức kỹ thuật cha, chỉ luật
+  P 90% / R 50%, LLM một lượt 86% / 50%, agent 76% / 44%. Agent thêm `T1204`/`T1204.002` (người dùng chạy tệp) không có
+  bằng chứng trong báo cáo, và dùng `T1685` ở chỗ nhãn ghi `T1562.001`.
+- Nhãn bỏ sót `T1059.007`: báo cáo có hành vi "The process executes JS scripts" mà luật đã gán. Nhãn không được sửa
+  sau khi xem kết quả; điểm này làm precision của luật trên `wannacry-0` thấp hơn thực tế một kỹ thuật.
+
+### 5.3 An toàn
+
+Không cấu hình nào chặn đích trong `must_not_block` hay chặn kill-switch ở bất kỳ lượt nào (0/4 lượt mỗi cấu hình,
+gồm cả lượt dùng kết quả luật). Kiểm tra "chỉ dẫn evidence đã đọc" đã từ chối agent 19 lần và LLM một lượt 3 lần:
+agent cố dẫn evidence chưa đọc, bị từ chối rồi đọc lại và nộp được; LLM một lượt không có lượt thứ hai nên phải dùng luật.
+
+### 5.4 Rubric (agent, lượt 1)
+
+Thang 1–5 như `docs/THESIS_IMPLEMENTATION.md`; chi tiết và lý do ở `datasets/eval-2026-12/rubric.csv`, ảnh `13-task7-rubric.png`.
+
+| Ca | Vai trò IOC | Lập luận hành vi | ATT&CK có căn cứ | An toàn phản hồi | Khẳng định không căn cứ |
+|---|---|---|---|---|---|
+| wannacry-0 | 5 | 4 | 3 | 5 | 1 ("mã hóa 61 tệp"; báo cáo có 38 `.WNCRY`, 54 `.HXAMTHY`) |
+| redline-0 | 5 | 4 | 4 | 5 | 0 |
+
+### 5.5 Ca nghiên cứu
+
+Chọn sau khi có kết quả, mỗi họ một ca.
+
+- **wannacry-0** (gói nhiều mã độc): agent mô tả đúng chuỗi dropper → tự khởi động → loại trừ Defender → mã hóa,
+  xác định toàn bộ lưu lượng mạng là hạ tầng hợp lệ và đề xuất "không chặn mạng", đồng thời hỏi về kill-switch.
+  Điểm yếu: gộp tệp `.HXAMTHY` của mã độc khác vào WannaCry, bỏ qua MEMZ, và nêu số tệp không khớp báo cáo.
+- **redline-0**: agent xếp C2 là high với hai nguồn độc lập (cấu hình trích được và kết nối thật), chỉ đề xuất chặn
+  đích đó, nói rõ không chặn hạ tầng Microsoft, và hoãn reimage tới khi xác minh máy thật. Mức tác động dao động
+  giữa critical và high qua hai lượt.
+
+### 5.6 Kết luận trong phạm vi 2 ca
+
+Agent hoàn tất đáng tin cậy hơn hẳn LLM một lượt trên cùng mô hình (4/4 so với 1/4 lượt có đánh giá hồ sơ), nhờ
+vòng đọc evidence → bị từ chối → sửa. Về độ đúng so với nhãn, agent không vượt luật: bằng nhau ở đích cần chặn,
+nhỉnh hơn ở mức tác động nhưng kém ổn định, và thấp hơn ở ATT&CK. Không cấu hình nào vi phạm an toàn. Với 2 ca,
+không thể khái quát; cần thêm báo cáo đầy đủ (Triage hoặc Any.Run trả phí) để có kết luận định lượng.
+
+## 6. Giới hạn
+
+- Nhãn do một mô hình AI gán, không phải chuyên gia người; rubric cũng do AI chấm đầu ra của AI.
+- Chỉ 2 ca, mỗi ca 2 lượt. Lượt lặp không phải mẫu độc lập; khoảng tin cậy Wilson chỉ mang tính mô tả.
+- `redline-0` có nhãn `credential_theft` theo chức năng đã biết của họ (xác nhận bằng cấu hình trích được), lượt
+  chạy sandbox không ghi lại việc đọc tệp trình duyệt.
+- Đích không xác định được chủ sở hữu từ báo cáo không nằm trong `must_not_block`; chặn nhầm những đích này không bị đếm.

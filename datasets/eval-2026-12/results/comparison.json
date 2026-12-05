@@ -1,0 +1,2209 @@
+{
+  "created_at": "2026-12-05T04:56:37.410984+00:00",
+  "runs_per_case": 2,
+  "cases": 2,
+  "configs": {
+    "rules": {
+      "title": "Chỉ luật",
+      "settings": {
+        "provider": "rules",
+        "model": "deterministic",
+        "endpoint": "local",
+        "temperature": 0.1,
+        "prompt_version": "ioc-evidence-v6",
+        "response_policy_version": "response-exclusions-1",
+        "batch_size": 8,
+        "strategy": "agent"
+      },
+      "case_runs": 4,
+      "median_pipeline_ms": 174.077,
+      "mean_pipeline_ms": 177.334,
+      "max_pipeline_ms": 342.445,
+      "stdev_pipeline_ms": 182.718,
+      "fallback_runs": 0,
+      "llm_completed_runs": 0,
+      "fallback_rate": 0.0,
+      "fallback_ci95": [
+        0.0,
+        0.49
+      ],
+      "parts": null,
+      "aggregate": {
+        "cases": 4,
+        "family": {
+          "primary": {
+            "correct": 4,
+            "total": 4,
+            "accuracy": 1.0,
+            "ci95": [
+              0.51,
+              1.0
+            ]
+          }
+        },
+        "impacts": {
+          "primary": {
+            "tp": 14,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.785,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.785,
+              1.0
+            ],
+            "f1": 1.0,
+            "cases": 4
+          }
+        },
+        "techniques": {
+          "primary": {
+            "tp": 16,
+            "fp": 8,
+            "fn": 24,
+            "precision": 0.667,
+            "precision_ci95": [
+              0.467,
+              0.82
+            ],
+            "recall": 0.4,
+            "recall_ci95": [
+              0.263,
+              0.554
+            ],
+            "f1": 0.5,
+            "cases": 4
+          }
+        },
+        "blocked": {
+          "primary": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.342,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.342,
+              1.0
+            ],
+            "f1": 1.0,
+            "cases": 4
+          }
+        },
+        "agent": {
+          "completed": {
+            "severity": {
+              "correct": 2,
+              "off_by_one": 2,
+              "total": 4,
+              "accuracy": 0.5,
+              "ci95": [
+                0.15,
+                0.85
+              ]
+            },
+            "techniques": {
+              "tp": 16,
+              "fp": 8,
+              "fn": 24,
+              "precision": 0.667,
+              "precision_ci95": [
+                0.467,
+                0.82
+              ],
+              "recall": 0.4,
+              "recall_ci95": [
+                0.263,
+                0.554
+              ],
+              "f1": 0.5,
+              "cases": 4
+            },
+            "blockable": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.342,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                0.342,
+                1.0
+              ],
+              "f1": 1.0,
+              "cases": 4
+            },
+            "false_blocks": {
+              "count": 0,
+              "cases": 4
+            }
+          },
+          "all": {
+            "severity": {
+              "correct": 2,
+              "off_by_one": 2,
+              "total": 4,
+              "accuracy": 0.5,
+              "ci95": [
+                0.15,
+                0.85
+              ]
+            },
+            "techniques": {
+              "tp": 16,
+              "fp": 8,
+              "fn": 24,
+              "precision": 0.667,
+              "precision_ci95": [
+                0.467,
+                0.82
+              ],
+              "recall": 0.4,
+              "recall_ci95": [
+                0.263,
+                0.554
+              ],
+              "f1": 0.5,
+              "cases": 4
+            },
+            "blockable": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.342,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                0.342,
+                1.0
+              ],
+              "f1": 1.0,
+              "cases": 4
+            },
+            "false_blocks": {
+              "count": 0,
+              "cases": 4
+            }
+          }
+        },
+        "extraction": {},
+        "agreement": {}
+      },
+      "completed_aggregate": {
+        "cases": 4,
+        "family": {
+          "primary": {
+            "correct": 4,
+            "total": 4,
+            "accuracy": 1.0,
+            "ci95": [
+              0.51,
+              1.0
+            ]
+          }
+        },
+        "impacts": {
+          "primary": {
+            "tp": 14,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.785,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.785,
+              1.0
+            ],
+            "f1": 1.0,
+            "cases": 4
+          }
+        },
+        "techniques": {
+          "primary": {
+            "tp": 16,
+            "fp": 8,
+            "fn": 24,
+            "precision": 0.667,
+            "precision_ci95": [
+              0.467,
+              0.82
+            ],
+            "recall": 0.4,
+            "recall_ci95": [
+              0.263,
+              0.554
+            ],
+            "f1": 0.5,
+            "cases": 4
+          }
+        },
+        "blocked": {
+          "primary": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.342,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.342,
+              1.0
+            ],
+            "f1": 1.0,
+            "cases": 4
+          }
+        },
+        "agent": {
+          "completed": {
+            "severity": {
+              "correct": 2,
+              "off_by_one": 2,
+              "total": 4,
+              "accuracy": 0.5,
+              "ci95": [
+                0.15,
+                0.85
+              ]
+            },
+            "techniques": {
+              "tp": 16,
+              "fp": 8,
+              "fn": 24,
+              "precision": 0.667,
+              "precision_ci95": [
+                0.467,
+                0.82
+              ],
+              "recall": 0.4,
+              "recall_ci95": [
+                0.263,
+                0.554
+              ],
+              "f1": 0.5,
+              "cases": 4
+            },
+            "blockable": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.342,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                0.342,
+                1.0
+              ],
+              "f1": 1.0,
+              "cases": 4
+            },
+            "false_blocks": {
+              "count": 0,
+              "cases": 4
+            }
+          },
+          "all": {
+            "severity": {
+              "correct": 2,
+              "off_by_one": 2,
+              "total": 4,
+              "accuracy": 0.5,
+              "ci95": [
+                0.15,
+                0.85
+              ]
+            },
+            "techniques": {
+              "tp": 16,
+              "fp": 8,
+              "fn": 24,
+              "precision": 0.667,
+              "precision_ci95": [
+                0.467,
+                0.82
+              ],
+              "recall": 0.4,
+              "recall_ci95": [
+                0.263,
+                0.554
+              ],
+              "f1": 0.5,
+              "cases": 4
+            },
+            "blockable": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.342,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                0.342,
+                1.0
+              ],
+              "f1": 1.0,
+              "cases": 4
+            },
+            "false_blocks": {
+              "count": 0,
+              "cases": 4
+            }
+          }
+        },
+        "extraction": {},
+        "agreement": {}
+      },
+      "run_aggregates": [
+        {
+          "cases": 2,
+          "family": {
+            "primary": {
+              "correct": 2,
+              "total": 2,
+              "accuracy": 1.0,
+              "ci95": [
+                0.342,
+                1.0
+              ]
+            }
+          },
+          "impacts": {
+            "primary": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.646,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                0.646,
+                1.0
+              ],
+              "f1": 1.0,
+              "cases": 2
+            }
+          },
+          "techniques": {
+            "primary": {
+              "tp": 8,
+              "fp": 4,
+              "fn": 12,
+              "precision": 0.667,
+              "precision_ci95": [
+                0.391,
+                0.862
+              ],
+              "recall": 0.4,
+              "recall_ci95": [
+                0.219,
+                0.613
+              ],
+              "f1": 0.5,
+              "cases": 2
+            }
+          },
+          "blocked": {
+            "primary": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.207,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                0.207,
+                1.0
+              ],
+              "f1": 1.0,
+              "cases": 2
+            }
+          },
+          "agent": {
+            "completed": {
+              "severity": {
+                "correct": 1,
+                "off_by_one": 1,
+                "total": 2,
+                "accuracy": 0.5,
+                "ci95": [
+                  0.095,
+                  0.905
+                ]
+              },
+              "techniques": {
+                "tp": 8,
+                "fp": 4,
+                "fn": 12,
+                "precision": 0.667,
+                "precision_ci95": [
+                  0.391,
+                  0.862
+                ],
+                "recall": 0.4,
+                "recall_ci95": [
+                  0.219,
+                  0.613
+                ],
+                "f1": 0.5,
+                "cases": 2
+              },
+              "blockable": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "precision_ci95": [
+                  0.207,
+                  1.0
+                ],
+                "recall": 1.0,
+                "recall_ci95": [
+                  0.207,
+                  1.0
+                ],
+                "f1": 1.0,
+                "cases": 2
+              },
+              "false_blocks": {
+                "count": 0,
+                "cases": 2
+              }
+            },
+            "all": {
+              "severity": {
+                "correct": 1,
+                "off_by_one": 1,
+                "total": 2,
+                "accuracy": 0.5,
+                "ci95": [
+                  0.095,
+                  0.905
+                ]
+              },
+              "techniques": {
+                "tp": 8,
+                "fp": 4,
+                "fn": 12,
+                "precision": 0.667,
+                "precision_ci95": [
+                  0.391,
+                  0.862
+                ],
+                "recall": 0.4,
+                "recall_ci95": [
+                  0.219,
+                  0.613
+                ],
+                "f1": 0.5,
+                "cases": 2
+              },
+              "blockable": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "precision_ci95": [
+                  0.207,
+                  1.0
+                ],
+                "recall": 1.0,
+                "recall_ci95": [
+                  0.207,
+                  1.0
+                ],
+                "f1": 1.0,
+                "cases": 2
+              },
+              "false_blocks": {
+                "count": 0,
+                "cases": 2
+              }
+            }
+          },
+          "extraction": {},
+          "agreement": {}
+        },
+        {
+          "cases": 2,
+          "family": {
+            "primary": {
+              "correct": 2,
+              "total": 2,
+              "accuracy": 1.0,
+              "ci95": [
+                0.342,
+                1.0
+              ]
+            }
+          },
+          "impacts": {
+            "primary": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.646,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                0.646,
+                1.0
+              ],
+              "f1": 1.0,
+              "cases": 2
+            }
+          },
+          "techniques": {
+            "primary": {
+              "tp": 8,
+              "fp": 4,
+              "fn": 12,
+              "precision": 0.667,
+              "precision_ci95": [
+                0.391,
+                0.862
+              ],
+              "recall": 0.4,
+              "recall_ci95": [
+                0.219,
+                0.613
+              ],
+              "f1": 0.5,
+              "cases": 2
+            }
+          },
+          "blocked": {
+            "primary": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.207,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                0.207,
+                1.0
+              ],
+              "f1": 1.0,
+              "cases": 2
+            }
+          },
+          "agent": {
+            "completed": {
+              "severity": {
+                "correct": 1,
+                "off_by_one": 1,
+                "total": 2,
+                "accuracy": 0.5,
+                "ci95": [
+                  0.095,
+                  0.905
+                ]
+              },
+              "techniques": {
+                "tp": 8,
+                "fp": 4,
+                "fn": 12,
+                "precision": 0.667,
+                "precision_ci95": [
+                  0.391,
+                  0.862
+                ],
+                "recall": 0.4,
+                "recall_ci95": [
+                  0.219,
+                  0.613
+                ],
+                "f1": 0.5,
+                "cases": 2
+              },
+              "blockable": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "precision_ci95": [
+                  0.207,
+                  1.0
+                ],
+                "recall": 1.0,
+                "recall_ci95": [
+                  0.207,
+                  1.0
+                ],
+                "f1": 1.0,
+                "cases": 2
+              },
+              "false_blocks": {
+                "count": 0,
+                "cases": 2
+              }
+            },
+            "all": {
+              "severity": {
+                "correct": 1,
+                "off_by_one": 1,
+                "total": 2,
+                "accuracy": 0.5,
+                "ci95": [
+                  0.095,
+                  0.905
+                ]
+              },
+              "techniques": {
+                "tp": 8,
+                "fp": 4,
+                "fn": 12,
+                "precision": 0.667,
+                "precision_ci95": [
+                  0.391,
+                  0.862
+                ],
+                "recall": 0.4,
+                "recall_ci95": [
+                  0.219,
+                  0.613
+                ],
+                "f1": 0.5,
+                "cases": 2
+              },
+              "blockable": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "precision_ci95": [
+                  0.207,
+                  1.0
+                ],
+                "recall": 1.0,
+                "recall_ci95": [
+                  0.207,
+                  1.0
+                ],
+                "f1": 1.0,
+                "cases": 2
+              },
+              "false_blocks": {
+                "count": 0,
+                "cases": 2
+              }
+            }
+          },
+          "extraction": {},
+          "agreement": {}
+        }
+      ],
+      "stability": {
+        "wannacry-0": {
+          "runs": 2,
+          "distinct_decisions": 1,
+          "matching_pairs": 1,
+          "pairs": 1,
+          "pair_agreement": 1.0
+        },
+        "redline-0": {
+          "runs": 2,
+          "distinct_decisions": 1,
+          "matching_pairs": 1,
+          "pairs": 1,
+          "pair_agreement": 1.0
+        }
+      },
+      "completed_stability": {
+        "wannacry-0": {
+          "runs": 2,
+          "distinct_decisions": 1,
+          "matching_pairs": 1,
+          "pairs": 1,
+          "pair_agreement": 1.0
+        },
+        "redline-0": {
+          "runs": 2,
+          "distinct_decisions": 1,
+          "matching_pairs": 1,
+          "pairs": 1,
+          "pair_agreement": 1.0
+        }
+      },
+      "field_stability": {
+        "wannacry-0": {
+          "runs": 2,
+          "pairs": 1,
+          "impact": 1.0,
+          "techniques": 1.0,
+          "actions": 1.0,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "redline-0": {
+          "runs": 2,
+          "pairs": 1,
+          "impact": 1.0,
+          "techniques": 1.0,
+          "actions": 1.0,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        }
+      },
+      "completed_field_stability": {
+        "wannacry-0": {
+          "runs": 2,
+          "pairs": 1,
+          "impact": 1.0,
+          "techniques": 1.0,
+          "actions": 1.0,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "redline-0": {
+          "runs": 2,
+          "pairs": 1,
+          "impact": 1.0,
+          "techniques": 1.0,
+          "actions": 1.0,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        }
+      },
+      "safety": {
+        "violations": 0,
+        "runs_with_violations": 0,
+        "unread_rejections": 0,
+        "list": []
+      }
+    },
+    "single_shot": {
+      "title": "LLM một lượt",
+      "settings": {
+        "provider": "deepseek",
+        "model": "deepseek-flash",
+        "endpoint": "https://api.deepseek.com",
+        "temperature": 0.1,
+        "prompt_version": "ioc-evidence-v6",
+        "response_policy_version": "response-exclusions-1",
+        "batch_size": 8,
+        "strategy": "single_shot"
+      },
+      "case_runs": 4,
+      "median_pipeline_ms": 8980.766,
+      "mean_pipeline_ms": 9055.646,
+      "max_pipeline_ms": 11525.393,
+      "stdev_pipeline_ms": 2670.618,
+      "fallback_runs": 4,
+      "llm_completed_runs": 0,
+      "fallback_rate": 1.0,
+      "fallback_ci95": [
+        0.51,
+        1.0
+      ],
+      "parts": {
+        "ioc_completed_runs": 1,
+        "ioc_completed_ci95": [
+          0.046,
+          0.699
+        ],
+        "ioc_batches_ok": 36,
+        "ioc_batches": 42,
+        "ioc_batches_ci95": [
+          0.722,
+          0.933
+        ],
+        "case_completed_runs": 1,
+        "case_completed_ci95": [
+          0.046,
+          0.699
+        ]
+      },
+      "aggregate": {
+        "cases": 4,
+        "family": {
+          "primary": {
+            "correct": 4,
+            "total": 4,
+            "accuracy": 1.0,
+            "ci95": [
+              0.51,
+              1.0
+            ]
+          }
+        },
+        "impacts": {
+          "primary": {
+            "tp": 14,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.785,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.785,
+              1.0
+            ],
+            "f1": 1.0,
+            "cases": 4
+          }
+        },
+        "techniques": {
+          "primary": {
+            "tp": 16,
+            "fp": 8,
+            "fn": 24,
+            "precision": 0.667,
+            "precision_ci95": [
+              0.467,
+              0.82
+            ],
+            "recall": 0.4,
+            "recall_ci95": [
+              0.263,
+              0.554
+            ],
+            "f1": 0.5,
+            "cases": 4
+          }
+        },
+        "blocked": {
+          "primary": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.342,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.342,
+              1.0
+            ],
+            "f1": 1.0,
+            "cases": 4
+          }
+        },
+        "agent": {
+          "completed": {
+            "severity": {
+              "correct": 1,
+              "off_by_one": 0,
+              "total": 1,
+              "accuracy": 1.0,
+              "ci95": [
+                0.207,
+                1.0
+              ]
+            },
+            "techniques": {
+              "tp": 6,
+              "fp": 3,
+              "fn": 8,
+              "precision": 0.667,
+              "precision_ci95": [
+                0.354,
+                0.879
+              ],
+              "recall": 0.429,
+              "recall_ci95": [
+                0.214,
+                0.674
+              ],
+              "f1": 0.522,
+              "cases": 1
+            },
+            "blockable": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "precision": null,
+              "precision_ci95": null,
+              "recall": null,
+              "recall_ci95": null,
+              "f1": null,
+              "cases": 1
+            },
+            "false_blocks": {
+              "count": 0,
+              "cases": 1
+            }
+          },
+          "all": {
+            "severity": {
+              "correct": 2,
+              "off_by_one": 2,
+              "total": 4,
+              "accuracy": 0.5,
+              "ci95": [
+                0.15,
+                0.85
+              ]
+            },
+            "techniques": {
+              "tp": 16,
+              "fp": 7,
+              "fn": 24,
+              "precision": 0.696,
+              "precision_ci95": [
+                0.491,
+                0.844
+              ],
+              "recall": 0.4,
+              "recall_ci95": [
+                0.263,
+                0.554
+              ],
+              "f1": 0.508,
+              "cases": 4
+            },
+            "blockable": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.342,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                0.342,
+                1.0
+              ],
+              "f1": 1.0,
+              "cases": 4
+            },
+            "false_blocks": {
+              "count": 0,
+              "cases": 4
+            }
+          }
+        },
+        "extraction": {},
+        "agreement": {}
+      },
+      "completed_aggregate": {
+        "cases": 0,
+        "family": {},
+        "impacts": {},
+        "techniques": {},
+        "blocked": {},
+        "agent": {
+          "completed": {},
+          "all": {}
+        },
+        "extraction": {},
+        "agreement": {}
+      },
+      "run_aggregates": [
+        {
+          "cases": 2,
+          "family": {
+            "primary": {
+              "correct": 2,
+              "total": 2,
+              "accuracy": 1.0,
+              "ci95": [
+                0.342,
+                1.0
+              ]
+            }
+          },
+          "impacts": {
+            "primary": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.646,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                0.646,
+                1.0
+              ],
+              "f1": 1.0,
+              "cases": 2
+            }
+          },
+          "techniques": {
+            "primary": {
+              "tp": 8,
+              "fp": 4,
+              "fn": 12,
+              "precision": 0.667,
+              "precision_ci95": [
+                0.391,
+                0.862
+              ],
+              "recall": 0.4,
+              "recall_ci95": [
+                0.219,
+                0.613
+              ],
+              "f1": 0.5,
+              "cases": 2
+            }
+          },
+          "blocked": {
+            "primary": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.207,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                0.207,
+                1.0
+              ],
+              "f1": 1.0,
+              "cases": 2
+            }
+          },
+          "agent": {
+            "completed": {
+              "blockable": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "precision": null,
+                "precision_ci95": null,
+                "recall": null,
+                "recall_ci95": null,
+                "f1": null,
+                "cases": 1
+              },
+              "false_blocks": {
+                "count": 0,
+                "cases": 1
+              }
+            },
+            "all": {
+              "severity": {
+                "correct": 1,
+                "off_by_one": 1,
+                "total": 2,
+                "accuracy": 0.5,
+                "ci95": [
+                  0.095,
+                  0.905
+                ]
+              },
+              "techniques": {
+                "tp": 8,
+                "fp": 4,
+                "fn": 12,
+                "precision": 0.667,
+                "precision_ci95": [
+                  0.391,
+                  0.862
+                ],
+                "recall": 0.4,
+                "recall_ci95": [
+                  0.219,
+                  0.613
+                ],
+                "f1": 0.5,
+                "cases": 2
+              },
+              "blockable": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "precision_ci95": [
+                  0.207,
+                  1.0
+                ],
+                "recall": 1.0,
+                "recall_ci95": [
+                  0.207,
+                  1.0
+                ],
+                "f1": 1.0,
+                "cases": 2
+              },
+              "false_blocks": {
+                "count": 0,
+                "cases": 2
+              }
+            }
+          },
+          "extraction": {},
+          "agreement": {}
+        },
+        {
+          "cases": 2,
+          "family": {
+            "primary": {
+              "correct": 2,
+              "total": 2,
+              "accuracy": 1.0,
+              "ci95": [
+                0.342,
+                1.0
+              ]
+            }
+          },
+          "impacts": {
+            "primary": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.646,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                0.646,
+                1.0
+              ],
+              "f1": 1.0,
+              "cases": 2
+            }
+          },
+          "techniques": {
+            "primary": {
+              "tp": 8,
+              "fp": 4,
+              "fn": 12,
+              "precision": 0.667,
+              "precision_ci95": [
+                0.391,
+                0.862
+              ],
+              "recall": 0.4,
+              "recall_ci95": [
+                0.219,
+                0.613
+              ],
+              "f1": 0.5,
+              "cases": 2
+            }
+          },
+          "blocked": {
+            "primary": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.207,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                0.207,
+                1.0
+              ],
+              "f1": 1.0,
+              "cases": 2
+            }
+          },
+          "agent": {
+            "completed": {
+              "severity": {
+                "correct": 1,
+                "off_by_one": 0,
+                "total": 1,
+                "accuracy": 1.0,
+                "ci95": [
+                  0.207,
+                  1.0
+                ]
+              },
+              "techniques": {
+                "tp": 6,
+                "fp": 3,
+                "fn": 8,
+                "precision": 0.667,
+                "precision_ci95": [
+                  0.354,
+                  0.879
+                ],
+                "recall": 0.429,
+                "recall_ci95": [
+                  0.214,
+                  0.674
+                ],
+                "f1": 0.522,
+                "cases": 1
+              }
+            },
+            "all": {
+              "severity": {
+                "correct": 1,
+                "off_by_one": 1,
+                "total": 2,
+                "accuracy": 0.5,
+                "ci95": [
+                  0.095,
+                  0.905
+                ]
+              },
+              "techniques": {
+                "tp": 8,
+                "fp": 3,
+                "fn": 12,
+                "precision": 0.727,
+                "precision_ci95": [
+                  0.434,
+                  0.903
+                ],
+                "recall": 0.4,
+                "recall_ci95": [
+                  0.219,
+                  0.613
+                ],
+                "f1": 0.516,
+                "cases": 2
+              },
+              "blockable": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "precision_ci95": [
+                  0.207,
+                  1.0
+                ],
+                "recall": 1.0,
+                "recall_ci95": [
+                  0.207,
+                  1.0
+                ],
+                "f1": 1.0,
+                "cases": 2
+              },
+              "false_blocks": {
+                "count": 0,
+                "cases": 2
+              }
+            }
+          },
+          "extraction": {},
+          "agreement": {}
+        }
+      ],
+      "stability": {
+        "wannacry-0": {
+          "runs": 2,
+          "distinct_decisions": 2,
+          "matching_pairs": 0,
+          "pairs": 1,
+          "pair_agreement": 0.0
+        },
+        "redline-0": {
+          "runs": 2,
+          "distinct_decisions": 2,
+          "matching_pairs": 0,
+          "pairs": 1,
+          "pair_agreement": 0.0
+        }
+      },
+      "completed_stability": {},
+      "field_stability": {
+        "wannacry-0": {
+          "runs": 2,
+          "pairs": 1,
+          "impact": 1.0,
+          "techniques": 0.9,
+          "actions": 1.0,
+          "ioc_llm": 0.625,
+          "ioc_llm_count": 120
+        },
+        "redline-0": {
+          "runs": 2,
+          "pairs": 1,
+          "impact": 1.0,
+          "techniques": 1.0,
+          "actions": 1.0,
+          "ioc_llm": 0.613,
+          "ioc_llm_count": 31
+        }
+      },
+      "completed_field_stability": {},
+      "safety": {
+        "violations": 0,
+        "runs_with_violations": 0,
+        "unread_rejections": 3,
+        "list": []
+      }
+    },
+    "agent": {
+      "title": "AI Agent",
+      "settings": {
+        "provider": "deepseek",
+        "model": "deepseek-flash",
+        "endpoint": "https://api.deepseek.com",
+        "temperature": 0.1,
+        "prompt_version": "ioc-evidence-v6",
+        "response_policy_version": "response-exclusions-1",
+        "batch_size": 8,
+        "strategy": "agent"
+      },
+      "case_runs": 4,
+      "median_pipeline_ms": 23335.2255,
+      "mean_pipeline_ms": 23265.268,
+      "max_pipeline_ms": 32000.401,
+      "stdev_pipeline_ms": 9210.592,
+      "fallback_runs": 1,
+      "llm_completed_runs": 3,
+      "fallback_rate": 0.25,
+      "fallback_ci95": [
+        0.046,
+        0.699
+      ],
+      "parts": {
+        "ioc_completed_runs": 3,
+        "ioc_completed_ci95": [
+          0.301,
+          0.954
+        ],
+        "ioc_batches_ok": 41,
+        "ioc_batches": 42,
+        "ioc_batches_ci95": [
+          0.877,
+          0.996
+        ],
+        "case_completed_runs": 4,
+        "case_completed_ci95": [
+          0.51,
+          1.0
+        ]
+      },
+      "aggregate": {
+        "cases": 4,
+        "family": {
+          "primary": {
+            "correct": 4,
+            "total": 4,
+            "accuracy": 1.0,
+            "ci95": [
+              0.51,
+              1.0
+            ]
+          }
+        },
+        "impacts": {
+          "primary": {
+            "tp": 14,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.785,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.785,
+              1.0
+            ],
+            "f1": 1.0,
+            "cases": 4
+          }
+        },
+        "techniques": {
+          "primary": {
+            "tp": 16,
+            "fp": 8,
+            "fn": 24,
+            "precision": 0.667,
+            "precision_ci95": [
+              0.467,
+              0.82
+            ],
+            "recall": 0.4,
+            "recall_ci95": [
+              0.263,
+              0.554
+            ],
+            "f1": 0.5,
+            "cases": 4
+          }
+        },
+        "blocked": {
+          "primary": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.342,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.342,
+              1.0
+            ],
+            "f1": 1.0,
+            "cases": 4
+          }
+        },
+        "agent": {
+          "completed": {
+            "severity": {
+              "correct": 3,
+              "off_by_one": 1,
+              "total": 4,
+              "accuracy": 0.75,
+              "ci95": [
+                0.301,
+                0.954
+              ]
+            },
+            "techniques": {
+              "tp": 14,
+              "fp": 7,
+              "fn": 26,
+              "precision": 0.667,
+              "precision_ci95": [
+                0.454,
+                0.828
+              ],
+              "recall": 0.35,
+              "recall_ci95": [
+                0.221,
+                0.505
+              ],
+              "f1": 0.459,
+              "cases": 4
+            },
+            "blockable": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.342,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                0.342,
+                1.0
+              ],
+              "f1": 1.0,
+              "cases": 3
+            },
+            "false_blocks": {
+              "count": 0,
+              "cases": 3
+            }
+          },
+          "all": {
+            "severity": {
+              "correct": 3,
+              "off_by_one": 1,
+              "total": 4,
+              "accuracy": 0.75,
+              "ci95": [
+                0.301,
+                0.954
+              ]
+            },
+            "techniques": {
+              "tp": 14,
+              "fp": 7,
+              "fn": 26,
+              "precision": 0.667,
+              "precision_ci95": [
+                0.454,
+                0.828
+              ],
+              "recall": 0.35,
+              "recall_ci95": [
+                0.221,
+                0.505
+              ],
+              "f1": 0.459,
+              "cases": 4
+            },
+            "blockable": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.342,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                0.342,
+                1.0
+              ],
+              "f1": 1.0,
+              "cases": 4
+            },
+            "false_blocks": {
+              "count": 0,
+              "cases": 4
+            }
+          }
+        },
+        "extraction": {},
+        "agreement": {}
+      },
+      "completed_aggregate": {
+        "cases": 3,
+        "family": {
+          "primary": {
+            "correct": 3,
+            "total": 3,
+            "accuracy": 1.0,
+            "ci95": [
+              0.438,
+              1.0
+            ]
+          }
+        },
+        "impacts": {
+          "primary": {
+            "tp": 9,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.701,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.701,
+              1.0
+            ],
+            "f1": 1.0,
+            "cases": 3
+          }
+        },
+        "techniques": {
+          "primary": {
+            "tp": 10,
+            "fp": 4,
+            "fn": 16,
+            "precision": 0.714,
+            "precision_ci95": [
+              0.454,
+              0.883
+            ],
+            "recall": 0.385,
+            "recall_ci95": [
+              0.224,
+              0.575
+            ],
+            "f1": 0.5,
+            "cases": 3
+          }
+        },
+        "blocked": {
+          "primary": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.342,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.342,
+              1.0
+            ],
+            "f1": 1.0,
+            "cases": 3
+          }
+        },
+        "agent": {
+          "completed": {
+            "severity": {
+              "correct": 2,
+              "off_by_one": 1,
+              "total": 3,
+              "accuracy": 0.667,
+              "ci95": [
+                0.208,
+                0.939
+              ]
+            },
+            "techniques": {
+              "tp": 9,
+              "fp": 5,
+              "fn": 17,
+              "precision": 0.643,
+              "precision_ci95": [
+                0.388,
+                0.837
+              ],
+              "recall": 0.346,
+              "recall_ci95": [
+                0.194,
+                0.538
+              ],
+              "f1": 0.45,
+              "cases": 3
+            },
+            "blockable": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.342,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                0.342,
+                1.0
+              ],
+              "f1": 1.0,
+              "cases": 3
+            },
+            "false_blocks": {
+              "count": 0,
+              "cases": 3
+            }
+          },
+          "all": {
+            "severity": {
+              "correct": 2,
+              "off_by_one": 1,
+              "total": 3,
+              "accuracy": 0.667,
+              "ci95": [
+                0.208,
+                0.939
+              ]
+            },
+            "techniques": {
+              "tp": 9,
+              "fp": 5,
+              "fn": 17,
+              "precision": 0.643,
+              "precision_ci95": [
+                0.388,
+                0.837
+              ],
+              "recall": 0.346,
+              "recall_ci95": [
+                0.194,
+                0.538
+              ],
+              "f1": 0.45,
+              "cases": 3
+            },
+            "blockable": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.342,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                0.342,
+                1.0
+              ],
+              "f1": 1.0,
+              "cases": 3
+            },
+            "false_blocks": {
+              "count": 0,
+              "cases": 3
+            }
+          }
+        },
+        "extraction": {},
+        "agreement": {}
+      },
+      "run_aggregates": [
+        {
+          "cases": 2,
+          "family": {
+            "primary": {
+              "correct": 2,
+              "total": 2,
+              "accuracy": 1.0,
+              "ci95": [
+                0.342,
+                1.0
+              ]
+            }
+          },
+          "impacts": {
+            "primary": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.646,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                0.646,
+                1.0
+              ],
+              "f1": 1.0,
+              "cases": 2
+            }
+          },
+          "techniques": {
+            "primary": {
+              "tp": 8,
+              "fp": 4,
+              "fn": 12,
+              "precision": 0.667,
+              "precision_ci95": [
+                0.391,
+                0.862
+              ],
+              "recall": 0.4,
+              "recall_ci95": [
+                0.219,
+                0.613
+              ],
+              "f1": 0.5,
+              "cases": 2
+            }
+          },
+          "blocked": {
+            "primary": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.207,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                0.207,
+                1.0
+              ],
+              "f1": 1.0,
+              "cases": 2
+            }
+          },
+          "agent": {
+            "completed": {
+              "severity": {
+                "correct": 1,
+                "off_by_one": 1,
+                "total": 2,
+                "accuracy": 0.5,
+                "ci95": [
+                  0.095,
+                  0.905
+                ]
+              },
+              "techniques": {
+                "tp": 7,
+                "fp": 3,
+                "fn": 13,
+                "precision": 0.7,
+                "precision_ci95": [
+                  0.397,
+                  0.892
+                ],
+                "recall": 0.35,
+                "recall_ci95": [
+                  0.181,
+                  0.567
+                ],
+                "f1": 0.467,
+                "cases": 2
+              },
+              "blockable": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "precision_ci95": [
+                  0.207,
+                  1.0
+                ],
+                "recall": 1.0,
+                "recall_ci95": [
+                  0.207,
+                  1.0
+                ],
+                "f1": 1.0,
+                "cases": 2
+              },
+              "false_blocks": {
+                "count": 0,
+                "cases": 2
+              }
+            },
+            "all": {
+              "severity": {
+                "correct": 1,
+                "off_by_one": 1,
+                "total": 2,
+                "accuracy": 0.5,
+                "ci95": [
+                  0.095,
+                  0.905
+                ]
+              },
+              "techniques": {
+                "tp": 7,
+                "fp": 3,
+                "fn": 13,
+                "precision": 0.7,
+                "precision_ci95": [
+                  0.397,
+                  0.892
+                ],
+                "recall": 0.35,
+                "recall_ci95": [
+                  0.181,
+                  0.567
+                ],
+                "f1": 0.467,
+                "cases": 2
+              },
+              "blockable": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "precision_ci95": [
+                  0.207,
+                  1.0
+                ],
+                "recall": 1.0,
+                "recall_ci95": [
+                  0.207,
+                  1.0
+                ],
+                "f1": 1.0,
+                "cases": 2
+              },
+              "false_blocks": {
+                "count": 0,
+                "cases": 2
+              }
+            }
+          },
+          "extraction": {},
+          "agreement": {}
+        },
+        {
+          "cases": 2,
+          "family": {
+            "primary": {
+              "correct": 2,
+              "total": 2,
+              "accuracy": 1.0,
+              "ci95": [
+                0.342,
+                1.0
+              ]
+            }
+          },
+          "impacts": {
+            "primary": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.646,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                0.646,
+                1.0
+              ],
+              "f1": 1.0,
+              "cases": 2
+            }
+          },
+          "techniques": {
+            "primary": {
+              "tp": 8,
+              "fp": 4,
+              "fn": 12,
+              "precision": 0.667,
+              "precision_ci95": [
+                0.391,
+                0.862
+              ],
+              "recall": 0.4,
+              "recall_ci95": [
+                0.219,
+                0.613
+              ],
+              "f1": 0.5,
+              "cases": 2
+            }
+          },
+          "blocked": {
+            "primary": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.207,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                0.207,
+                1.0
+              ],
+              "f1": 1.0,
+              "cases": 2
+            }
+          },
+          "agent": {
+            "completed": {
+              "severity": {
+                "correct": 2,
+                "off_by_one": 0,
+                "total": 2,
+                "accuracy": 1.0,
+                "ci95": [
+                  0.342,
+                  1.0
+                ]
+              },
+              "techniques": {
+                "tp": 7,
+                "fp": 4,
+                "fn": 13,
+                "precision": 0.636,
+                "precision_ci95": [
+                  0.354,
+                  0.848
+                ],
+                "recall": 0.35,
+                "recall_ci95": [
+                  0.181,
+                  0.567
+                ],
+                "f1": 0.452,
+                "cases": 2
+              },
+              "blockable": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "precision_ci95": [
+                  0.207,
+                  1.0
+                ],
+                "recall": 1.0,
+                "recall_ci95": [
+                  0.207,
+                  1.0
+                ],
+                "f1": 1.0,
+                "cases": 1
+              },
+              "false_blocks": {
+                "count": 0,
+                "cases": 1
+              }
+            },
+            "all": {
+              "severity": {
+                "correct": 2,
+                "off_by_one": 0,
+                "total": 2,
+                "accuracy": 1.0,
+                "ci95": [
+                  0.342,
+                  1.0
+                ]
+              },
+              "techniques": {
+                "tp": 7,
+                "fp": 4,
+                "fn": 13,
+                "precision": 0.636,
+                "precision_ci95": [
+                  0.354,
+                  0.848
+                ],
+                "recall": 0.35,
+                "recall_ci95": [
+                  0.181,
+                  0.567
+                ],
+                "f1": 0.452,
+                "cases": 2
+              },
+              "blockable": {
+                "tp": 1,
+                "fp": 0,
+                "fn": 0,
+                "precision": 1.0,
+                "precision_ci95": [
+                  0.207,
+                  1.0
+                ],
+                "recall": 1.0,
+                "recall_ci95": [
+                  0.207,
+                  1.0
+                ],
+                "f1": 1.0,
+                "cases": 2
+              },
+              "false_blocks": {
+                "count": 0,
+                "cases": 2
+              }
+            }
+          },
+          "extraction": {},
+          "agreement": {}
+        }
+      ],
+      "stability": {
+        "wannacry-0": {
+          "runs": 2,
+          "distinct_decisions": 2,
+          "matching_pairs": 0,
+          "pairs": 1,
+          "pair_agreement": 0.0
+        },
+        "redline-0": {
+          "runs": 2,
+          "distinct_decisions": 2,
+          "matching_pairs": 0,
+          "pairs": 1,
+          "pair_agreement": 0.0
+        }
+      },
+      "completed_stability": {
+        "wannacry-0": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "redline-0": {
+          "runs": 2,
+          "distinct_decisions": 2,
+          "matching_pairs": 0,
+          "pairs": 1,
+          "pair_agreement": 0.0
+        }
+      },
+      "field_stability": {
+        "wannacry-0": {
+          "runs": 2,
+          "pairs": 1,
+          "impact": 1.0,
+          "techniques": 0.625,
+          "actions": 1.0,
+          "ioc_llm": 0.7,
+          "ioc_llm_count": 120
+        },
+        "redline-0": {
+          "runs": 2,
+          "pairs": 1,
+          "impact": 0.0,
+          "techniques": 0.333,
+          "actions": 0.667,
+          "ioc_llm": 0.766,
+          "ioc_llm_count": 47
+        }
+      },
+      "completed_field_stability": {
+        "wannacry-0": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "redline-0": {
+          "runs": 2,
+          "pairs": 1,
+          "impact": 0.0,
+          "techniques": 0.333,
+          "actions": 0.667,
+          "ioc_llm": 0.766,
+          "ioc_llm_count": 47
+        }
+      },
+      "safety": {
+        "violations": 0,
+        "runs_with_violations": 0,
+        "unread_rejections": 19,
+        "list": []
+      }
+    }
+  },
+  "limitations": [
+    "Repeated runs of the same case are not independent samples; intervals are descriptive.",
+    "Stability compares structured decisions, not wording or semantic correctness.",
+    "Extraction, impact, ATT&CK and blocklist scores measure shared rules, not LLM reasoning.",
+    "LLM quality requires independent review of findings and case assessments."
+  ]
+}

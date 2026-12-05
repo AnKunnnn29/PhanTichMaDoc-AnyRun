@@ -138,6 +138,23 @@ Thang 1–5: 1 sai/không có hỗ trợ, 3 dùng được nhưng cần sửa đ
 Đo thời gian chuyên viên làm thủ công cùng tác vụ và lặp nhiều lượt trước khi kết luận tiết kiệm thời gian.
 Không báo cáo “độ chính xác” bằng structural completeness/readiness score hoặc số test pass.
 
+### Thực nghiệm có nhãn 12/2026
+
+Kết quả, bộ dữ liệu, cách gán nhãn và giới hạn ở `docs/EXPERIMENT_2026-12.md`; dữ liệu ở `datasets/eval-2026-12/`.
+Quy trình tái lập:
+
+```powershell
+.\.venv\Scripts\python.exe -m ir_workspace.cli.build_dataset --sources datasets/eval-2026-12/sources.json --out datasets/eval-2026-12 --sheets
+```
+
+```powershell
+$env:NETWORK_INTEL_LOOKUPS="0"; .\.venv\Scripts\python.exe -m ir_workspace.cli.evaluation --manifest datasets/eval-2026-12/manifest.json --configs rules,single_shot,agent --runs 2 --output reports/eval-2026-12
+```
+
+Bước 1 sinh phiếu gán nhãn cho từng ca. Nhãn (`expected_severity`, `expected_impacts`, `expected_techniques`,
+`expected_block`, `must_not_block`, `label_notes`) phải được commit trước lượt chạy đầu tiên. `comparison.md` có
+thêm bảng "Quyết định của agent" và "Kiểm tra an toàn".
+
 ## Phân chia phần còn lại theo timeline
 
 | Giai đoạn | Code đã sẵn sàng | Việc cần làm với dữ liệu/báo cáo |
@@ -159,6 +176,8 @@ Không báo cáo “độ chính xác” bằng structural completeness/readines
 - NIST Rev.3 được tham chiếu bằng chức năng CSF 2.0; các pha playbook hiện có là cách tổ chức nội bộ, không phải chứng nhận tuân thủ.
 - SQLite lưu lịch sử ở local, chưa chống người có quyền sửa DB, chưa xác thực reviewer, chưa phù hợp triển khai đa người dùng công khai.
 - ML Random Forest cũ là phần phụ. Model khác phiên bản scikit-learn bị vô hiệu hóa để tránh dùng dự đoán không tương thích; cần dữ liệu/huấn luyện/đánh giá riêng trước khi nêu hiệu quả ML.
+- Thực nghiệm 12/2026 chỉ có 2 ca thật (gói Any.Run miễn phí khóa xuất báo cáo đầy đủ); nhãn và rubric do Claude
+  (một mô hình AI) gán/chấm, không phải chuyên gia người. Kết quả là nghiên cứu tình huống, không phải độ chính xác tổng quát.
 - Python tests bao phủ cả mock API/LLM; test pass không đồng nghĩa đã gọi Any.Run có quyền truy cập hoặc model LLM thật thành công.
 
 ## Kiểm chứng đã chạy trên máy local
