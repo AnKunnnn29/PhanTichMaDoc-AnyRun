@@ -61,6 +61,52 @@ def predictions(payload: dict) -> dict:
     }
 
 
+AGENT_BLOCK_TYPES = {"ip", "domain", "url"}
+_COMPLETED_MODES = {"llm", "rule_based"}  # rule_based is the rules configuration's own output, not a fallback
+
+
+def agent_predictions(payload: dict) -> dict:
+    """The agent's own decisions: the case agent's severity and techniques, and the network destinations the
+    IOC agent rated high or critical without calling them a protective service (e.g. a kill switch)."""
+    analysis = payload.get("agent_analysis") or {}
+    case_agent = payload.get("case_agent") or {}
+    assessment = case_agent.get("assessment") or {}
+    observables = {o["id"]: o for o in (payload.get("evidence_bundle") or {}).get("observables") or []}
+    blockable = set()
+    for finding in analysis.get("findings") or []:
+        item = observables.get(finding.get("ioc_id"))
+        if (item and item.get("type") in AGENT_BLOCK_TYPES and finding.get("severity") in {"high", "critical"}
+                and finding.get("role") != "protective_service"):
+            blockable.add(str(item["value"]).lower())
+    return {"severity": (assessment.get("impact") or {}).get("severity"),
+            "techniques": {str(t).upper() for stage in assessment.get("behavior_chain") or [] for t in stage.get("mitre") or []},
+            "blockable": blockable,
+            "ioc_completed": analysis.get("mode") in _COMPLETED_MODES,
+            "case_completed": case_agent.get("mode") in _COMPLETED_MODES}
+
+
+def _source(mode) -> str:
+    return "fallback" if mode not in _COMPLETED_MODES else mode
+
+
+def score_agent(case: dict, payload: dict) -> dict:
+    """Agent decisions against the labels the case carries; each part records whether its LLM step completed."""
+    found = agent_predictions(payload)
+    result = {"case_source": _source((payload.get("case_agent") or {}).get("mode")),
+              "ioc_source": _source((payload.get("agent_analysis") or {}).get("mode"))}
+    if case.get("expected_severity") in SEVERITIES:
+        expected, predicted = case["expected_severity"], found["severity"]
+        gap = (abs(SEVERITIES.index(expected) - SEVERITIES.index(predicted)) if predicted in SEVERITIES else None)
+        result["severity"] = {"expected": expected, "predicted": predicted, "correct": gap == 0, "off_by_one": gap == 1}
+    if isinstance(case.get("expected_techniques"), list):
+        result["techniques"] = score_sets({str(t).upper() for t in case["expected_techniques"]}, found["techniques"])
+    if isinstance(case.get("expected_block"), list):
+        result["blockable"] = score_sets({str(v).lower() for v in case["expected_block"]}, found["blockable"])
+    if isinstance(case.get("must_not_block"), list):
+        result["false_blocks"] = sorted(found["blockable"] & {str(v).lower() for v in case["must_not_block"]})
+    return result
+
+
 def score_case(case: dict, payload: dict, second: dict | None = None) -> dict:
     """Scores for the labels a case carries. A label that is absent is not scored, never assumed empty."""
     found = {"primary": predictions(payload)}
@@ -88,7 +134,28 @@ def score_case(case: dict, payload: dict, second: dict | None = None) -> dict:
             result["relation"] = compared["relation"]
         except ValueError as exc:
             result["agreement_error"] = str(exc)
+    if payload.get("case_agent") or payload.get("agent_analysis"):
+        result["agent"] = score_agent(case, payload)
     return result
+
+
+def _agent_summary(scored: list[dict], completed_only: bool) -> dict:
+    def parts(key, source):
+        return [a[key] for a in scored if key in a and (not completed_only or a[source] != "fallback")]
+    summary = {}
+    marks = parts("severity", "case_source")
+    if marks:
+        correct = sum(m["correct"] for m in marks)
+        summary["severity"] = {"correct": correct, "off_by_one": sum(m["off_by_one"] for m in marks), "total": len(marks),
+                               "accuracy": round(correct / len(marks), 3), "ci95": wilson(correct, len(marks))}
+    for key, source in (("techniques", "case_source"), ("blockable", "ioc_source")):
+        found = parts(key, source)
+        if found:
+            summary[key] = {**rates(*(sum(p[c] for p in found) for c in ("tp", "fp", "fn"))), "cases": len(found)}
+    hits = parts("false_blocks", "ioc_source")
+    if hits:
+        summary["false_blocks"] = {"count": sum(len(h) for h in hits), "cases": len(hits)}
+    return summary
 
 
 def aggregate(rows: list[dict]) -> dict:
@@ -109,6 +176,8 @@ def aggregate(rows: list[dict]) -> dict:
             if parts:
                 summary[key][name] = {**rates(*(sum(p[c] for p in parts) for c in ("tp", "fp", "fn"))),
                                       "cases": len(parts)}
+    agent = [labels["agent"] for labels in scored if "agent" in labels]
+    summary["agent"] = {"completed": _agent_summary(agent, True), "all": _agent_summary(agent, False)}
     extraction = [row["extraction"] for row in rows if row.get("extraction")]
     summary["extraction"] = {"primary": {**rates(*(sum(e[c] for e in extraction) for c in ("tp", "fp", "fn"))),
                                          "cases": len(extraction)}} if extraction else {}

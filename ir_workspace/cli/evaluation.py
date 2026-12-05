@@ -288,6 +288,25 @@ def _write_comparison(output, summaries, runs, case_count, extra=None):
             lines.append(f"| {item['title']} | {_ratio(part['ioc_completed_runs'], item['case_runs'], part['ioc_completed_ci95'])} | "
                          f"{_ratio(part['ioc_batches_ok'], part['ioc_batches'], part['ioc_batches_ci95'])} | "
                          f"{_ratio(part['case_completed_runs'], item['case_runs'], part['case_completed_ci95'])} |")
+    agent_rows = [(item["title"], item["aggregate"].get("agent", {}).get("completed") or {})
+                  for item in comparison["configs"].values()]
+    if any(agent for _, agent in agent_rows):
+        lines += ["", "## Quyết định của agent", "",
+                  "Chấm theo nhãn, chỉ tính phần LLM hoàn tất (với cấu hình chỉ luật là kết quả luật). "
+                  "Đích cần chặn là IOC mạng mà agent xếp high/critical và không coi là dịch vụ bảo vệ.", "",
+                  "| Cấu hình | Mức tác động đúng (lệch 1 bậc) | ATT&CK P / R | Đích cần chặn P / R | Chặn nhầm (số ca) |",
+                  "|---|---|---|---|---|"]
+        for title, agent in agent_rows:
+            severity = agent.get("severity")
+            severity_text = (f"{_ratio(severity['correct'], severity['total'], severity['ci95'])} ({severity['off_by_one']})"
+                             if severity else "—")
+
+            def pr(key):
+                part = agent.get(key)
+                return f"{_pct(part['precision'])} / {_pct(part['recall'])}" if part else "—"
+            blocks = agent.get("false_blocks")
+            blocks_text = f"{blocks['count']} ({blocks['cases']})" if blocks else "—"
+            lines.append(f"| {title} | {severity_text} | {pr('techniques')} | {pr('blockable')} | {blocks_text} |")
     for name, item in comparison["configs"].items():
         lines += ["", f"### {item['title']}", "", results_markdown(item["aggregate"])]
         lines += ["", "Độ ổn định của quyết định có cấu trúc (gồm cả lượt dự phòng):", "",

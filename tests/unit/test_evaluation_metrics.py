@@ -149,3 +149,67 @@ def test_candidates_need_both_sandboxes_and_stop_on_rate_limits(monkeypatch):
     monkeypatch.setattr(find_samples, "family_samples", lambda signature: {"status": "auth_error", "samples": []})
     with pytest.raises(SystemExit):
         find_samples.find_candidates({"WannaCry": "WannaCry"}, 5, 10, pause=0, log=lambda _: None)
+
+
+def _agent_payload(severity="high", techniques=("T1486",), findings=(), ioc_mode="llm", case_mode="llm"):
+    """findings: (value, type, severity, role) tuples, each becoming one observable and one agent finding."""
+    observables = [{"id": f"ioc-{n}", "type": kind, "value": value} for n, (value, kind, _, _) in enumerate(findings)]
+    return {**_payload("primary", "", (), ()),
+            "evidence_bundle": {"evidence": [], "observables": observables},
+            "agent_analysis": {"mode": ioc_mode, "findings": [
+                {"ioc_id": f"ioc-{n}", "severity": sev, "role": role} for n, (_, _, sev, role) in enumerate(findings)]},
+            "case_agent": {"mode": case_mode, "assessment": {"impact": {"severity": severity},
+                                                            "behavior_chain": [{"mitre": list(techniques)}, {"mitre": []}]}}}
+
+
+FINDINGS = (("185.173.38.57", "ip", "critical", "network_destination"),
+            ("WWW.Microsoft.com", "domain", "high", "network_destination"),
+            ("iuqerfsodp9ifjaposdfjhgosurijfaewrwergwea.com", "domain", "critical", "protective_service"),
+            ("10.0.0.5", "ip", "medium", "network_destination"),
+            ("abc.exe", "file", "critical", "dropped_file"))
+
+
+def test_agent_predictions_reads_case_and_ioc_agent_outputs():
+    from ir_workspace.analysis.evaluation_metrics import agent_predictions
+    found = agent_predictions(_agent_payload("critical", ("t1486", "T1490"), FINDINGS, ioc_mode="partial"))
+    assert found["severity"] == "critical" and found["techniques"] == {"T1486", "T1490"}
+    assert found["blockable"] == {"185.173.38.57", "www.microsoft.com"}
+    assert found["ioc_completed"] is False and found["case_completed"] is True
+
+
+def test_score_case_marks_must_not_block_hits_as_false_blocks():
+    case = {"expected_block": ["185.173.38.57", "evil.example"], "must_not_block": ["www.microsoft.com"]}
+    agent = score_case(case, _agent_payload(findings=FINDINGS))["agent"]
+    assert agent["false_blocks"] == ["www.microsoft.com"]
+    assert (agent["blockable"]["tp"], agent["blockable"]["fp"], agent["blockable"]["fn"]) == (1, 1, 1)
+    assert agent["ioc_source"] == "llm" and agent["case_source"] == "llm"
+
+
+def test_severity_off_by_one():
+    agent = score_case({"expected_severity": "critical"}, _agent_payload("high"))["agent"]
+    assert agent["severity"] == {"expected": "critical", "predicted": "high", "correct": False, "off_by_one": True}
+    agent = score_case({"expected_severity": "critical"}, _agent_payload("low"))["agent"]
+    assert not agent["severity"]["correct"] and not agent["severity"]["off_by_one"]
+    agent = score_case({"expected_severity": "high"}, _agent_payload("high"))["agent"]
+    assert agent["severity"]["correct"] and not agent["severity"]["off_by_one"]
+
+
+def test_agent_scores_skip_absent_labels():
+    agent = score_case({"expected_techniques": ["T1486"]}, _agent_payload())["agent"]
+    assert agent["techniques"]["tp"] == 1
+    assert "severity" not in agent and "blockable" not in agent and "false_blocks" not in agent
+    assert "agent" not in score_case({"expected_techniques": ["T1486"]}, _payload("primary", "", (), ()))
+
+
+def test_aggregate_separates_completed_from_fallback():
+    case = {"expected_severity": "critical", "expected_techniques": ["T1486"], "expected_block": ["185.173.38.57"],
+            "must_not_block": ["www.microsoft.com"]}
+    good = _agent_payload("critical", ("T1486",), FINDINGS[:1])
+    fallback = _agent_payload("high", ("T1059",), FINDINGS[:2], ioc_mode="fallback", case_mode="fallback")
+    summary = aggregate([{"labels": score_case(case, good)}, {"labels": score_case(case, fallback)}])["agent"]
+    assert summary["completed"]["severity"]["correct"] == 1 and summary["completed"]["severity"]["total"] == 1
+    assert summary["all"]["severity"]["total"] == 2 and summary["all"]["severity"]["off_by_one"] == 1
+    assert summary["completed"]["techniques"]["recall"] == 1 and summary["all"]["techniques"]["fn"] == 1
+    assert summary["completed"]["false_blocks"] == {"count": 0, "cases": 1}
+    assert summary["all"]["false_blocks"] == {"count": 1, "cases": 2}
+    assert summary["completed"]["blockable"]["cases"] == 1

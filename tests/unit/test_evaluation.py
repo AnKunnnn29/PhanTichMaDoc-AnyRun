@@ -196,3 +196,16 @@ def test_manifest_treats_severity_as_a_label_needing_a_reviewer(tmp_path):
 def test_manifest_rejects_must_not_block_that_is_not_a_list(tmp_path):
     with pytest.raises(ValueError):
         load_manifest(_labelled_manifest(tmp_path, must_not_block="microsoft.com"))
+
+
+def test_comparison_reports_agent_decisions_against_labels(tmp_path, emotet_report):
+    from ir_workspace.cli.evaluation import compare_configs
+    case = {"id": "one", "report": emotet_report, "iocs": {}, "label_reviewer": "Claude (Anthropic)",
+            "expected_severity": "high", "expected_techniques": ["T1059.001"], "expected_block": ["203.0.113.250"],
+            "must_not_block": ["www.microsoft.com"]}
+    result = compare_configs([case], tmp_path, ["rules"], 1)
+    agent = result["configs"]["rules"]["aggregate"]["agent"]["completed"]
+    assert agent["severity"]["total"] == 1 and agent["techniques"]["cases"] == 1
+    assert agent["blockable"]["fn"] == 1 and agent["false_blocks"]["cases"] == 1
+    text = (tmp_path / "comparison.md").read_text(encoding="utf-8")
+    assert "Quyết định của agent" in text and "| Chỉ luật | " in text.split("Quyết định của agent", 1)[1]
