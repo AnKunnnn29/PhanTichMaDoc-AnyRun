@@ -24,7 +24,9 @@ from ir_workspace.ai.analysis_agent import _call_model, agent_settings, pipeline
 from ir_workspace.analysis.mitre_mapping import catalogue, replacement
 from ir_workspace.ai.response_policy import RESPONSE_INSTRUCTIONS, is_protected_destination
 
+# Part of the analysis cache key (analysis_pipeline.analysis_key): changing it re-analyses every saved case.
 CASE_PROMPT_VERSION = "case-agent-v4-single-shot"
+CASE_PROMPT_LABEL = "case-agent-v4"  # recorded with the strategy that ran, e.g. case-agent-v4-agent
 MAX_STEPS = 16
 NARRATIVE_MAX = 6
 CASE_NUDGE_REMAINING = 12  # seconds left before the deadline when the agent is asked to submit
@@ -602,7 +604,8 @@ def investigate_case(bundle, behavior, mappings, actions, threat, network_profil
                                   for a in actions if a["id"] not in planned]
     if tools.injection_ids:
         warnings.append(f"Phát hiện {len(tools.injection_ids)} evidence chứa chuỗi giống chỉ dẫn cho AI; đã xử lý như dữ liệu.")
-    return {"provider": settings["provider"], "model": settings["model"], "prompt_version": CASE_PROMPT_VERSION,
+    return {"provider": settings["provider"], "model": settings["model"],
+            "prompt_version": f"{CASE_PROMPT_LABEL}-{str(settings['strategy']).replace('_', '-')}",
             "mode": mode, "assessment": assessment, "tool_trace": trace, "warnings": warnings,
             "evidence_read": sorted(tools.seen), "external_lookups": tools.external,
             "possible_prompt_injection": sorted(tools.injection_ids),

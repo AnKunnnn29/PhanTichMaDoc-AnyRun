@@ -367,7 +367,13 @@ def investigate(bundle: dict, profiles: dict | None = None, deadline: float | No
                         local.append({"tool": "not_allowed", "status": "rejected", "requested": str(tool)[:60]})
                         messages += [{"role": "assistant", "content": json.dumps(answer, ensure_ascii=False)[:4000]},
                                      {"role": "user", "content": "Công cụ không có trong allowlist. Chỉ dùng get_evidence hoặc submit_findings."}]
-                raise ValueError(f"Agent vượt giới hạn {BATCH_STEPS} bước mỗi batch; công cụ ngoài allowlist bị từ chối")
+                # Name the limit that actually applied and why the last answer was refused.
+                last = next((row for row in reversed(local) if row.get("status") != "ok"), {})
+                why = last.get("reason") or (f"công cụ ngoài allowlist: {last['requested']}" if "requested" in last
+                                             else last.get("status", "không có câu trả lời hợp lệ"))
+                if single_shot:
+                    raise ValueError(f"Cấu hình một lượt: câu trả lời duy nhất bị từ chối ({why})")
+                raise ValueError(f"Agent dùng hết {BATCH_STEPS} bước của batch mà chưa nộp kết quả hợp lệ (lần cuối: {why})")
 
             batches = [llm_items[o:o + BATCH_SIZE] for o in range(0, len(llm_items), BATCH_SIZE)]
             # Batches are independent; running a few at once keeps the request under hosting time limits.

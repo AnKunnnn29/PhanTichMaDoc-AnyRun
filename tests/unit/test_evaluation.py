@@ -44,8 +44,11 @@ def test_comparison_restores_provider_and_excludes_fallbacks_from_llm_results(mo
         calls.append((os.environ['AGENT_PROVIDER'], os.environ['AGENT_STRATEGY']))
         output.mkdir(parents=True, exist_ok=True)
         complete = len(calls) % 2 == 1
-        row = {'id': 'one', 'pipeline_ms': 1, 'llm_completed': complete,
-               'decision_fingerprint': 'llm' if complete else 'rules', 'labels': {}}
+        mode = 'llm' if complete else 'fallback'
+        row = {'id': 'one', 'pipeline_ms': 1, 'llm_completed': complete, 'agent_mode': mode, 'case_agent_mode': mode,
+               'decision_fingerprint': 'llm' if complete else 'rules', 'labels': {},
+               **module.run_details({'agent_analysis': {'tool_trace': [
+                   {'batch': 1, 'tool': 'submit_findings', 'status': 'validated' if complete else 'rejected'}]}})}
         return {'settings': {}, 'cases': [row], 'aggregate': {}}
     monkeypatch.setattr(module, 'evaluate', fake)
     result = module.compare_configs([{'id': 'one'}], tmp_path, ['rules', 'single_shot', 'agent'], 2)
@@ -56,6 +59,9 @@ def test_comparison_restores_provider_and_excludes_fallbacks_from_llm_results(mo
         assert row['fallback_runs'] == 1 and row['fallback_rate'] == .5
         assert row['completed_aggregate']['cases'] == 1
         assert row['completed_stability']['one']['pair_agreement'] is None
+        assert row['parts']['ioc_batches_ok'] == 1 and row['parts']['ioc_batches'] == 2
+        assert row['parts']['case_completed_runs'] == 1
+    assert result['configs']['rules']['parts'] is None
 
 
 def test_configuration_is_restored_when_a_run_raises(monkeypatch, tmp_path):
@@ -103,3 +109,55 @@ def test_unlabelled_case_never_claims_accuracy(tmp_path, emotet_report):
     summary = evaluate([{"id": "demo", "report": emotet_report, "iocs": {}, "expected": None}], tmp_path)
     assert summary["cases"][0]["extraction"] is None
     assert summary["cases"][0]["cache_used"] is False
+
+
+def _payload(findings, trace, impact="high", mitre=("T1486",), plan=(("a1", "approve", 1),)):
+    return {"agent_analysis": {"findings": [{"ioc_id": i, "role": r, "severity": s, "assessment_status": "hypothesis",
+                                             "origin": o} for i, r, s, o in findings], "tool_trace": trace},
+            "case_agent": {"assessment": {"impact": {"severity": impact},
+                                          "behavior_chain": [{"mitre": list(mitre)}],
+                                          "action_plan": [{"action_id": a, "decision": d, "priority": p} for a, d, p in plan]}},
+            "playbook": {"actions": [{"id": a, "title": "Title " + a} for a, _, _ in plan]}}
+
+
+def test_run_details_counts_ioc_batches_and_keeps_structured_decisions():
+    from ir_workspace.cli.evaluation import run_details
+    trace = [{"step": 1, "tool": "interpret_observables", "status": "ok"},
+             {"step": 2, "batch": 1, "tool": "get_evidence", "status": "ok"},
+             {"step": 3, "batch": 1, "tool": "submit_findings", "status": "validated"},
+             {"step": 4, "batch": 2, "tool": "submit_findings", "status": "rejected"},
+             {"step": 5, "batch": 2, "tool": "fallback", "status": "rule_based"}]
+    details = run_details(_payload([("i1", "c2", "high", "llm_hypothesis"), ("i2", "x", "low", "rule_based")], trace))
+    assert (details["ioc_batches"], details["ioc_batches_ok"]) == (2, 1)
+    parts = details["decision_parts"]
+    assert parts["llm_iocs"] == ["i1"] and parts["ioc"]["i2"] == ["x", "low", "hypothesis"]
+    assert parts["actions"] == {"Title a1": ["approve", 1]} and parts["techniques"] == ["T1486"]
+
+
+def test_field_stability_reports_partial_agreement_instead_of_all_or_nothing():
+    from ir_workspace.cli.evaluation import field_stability, run_details
+    one = run_details(_payload([("i1", "c2", "high", "llm_hypothesis"), ("i2", "x", "low", "llm_hypothesis")], [],
+                               mitre=("T1486", "T1490"), plan=(("a1", "approve", 1), ("a2", "defer", 2))))
+    two = run_details(_payload([("i1", "c2", "high", "llm_hypothesis"), ("i2", "x", "high", "llm_hypothesis")], [],
+                               mitre=("T1486",), plan=(("a1", "approve", 1), ("a2", "approve", 2))))
+    rows = [{"id": "c", **one}, {"id": "c", **two}]
+    result = field_stability(rows)["c"]
+    assert result["pairs"] == 1 and result["impact"] == 1
+    assert result["techniques"] == .5 and result["actions"] == .5
+    assert result["ioc_llm"] == .5 and result["ioc_llm_count"] == 2
+    assert field_stability([{"id": "c", **one}])["c"]["impact"] is None
+
+
+def test_recompute_rebuilds_comparison_from_saved_runs_without_running_the_pipeline(monkeypatch, tmp_path, emotet_report):
+    from ir_workspace.cli import evaluation as module
+    module.compare_configs([{"id": "one", "report": emotet_report, "iocs": {}}], tmp_path, ["rules"], 2)
+    (tmp_path / "comparison.json").unlink()
+    monkeypatch.setattr(module, "evaluate", lambda *a: pytest.fail("recompute must not re-run analyses"))
+    monkeypatch.setattr(module, "run_pipeline", lambda *a, **k: pytest.fail("recompute must not re-run analyses"))
+    result = module.recompute(tmp_path)
+    row = result["configs"]["rules"]
+    assert result["runs_per_case"] == 2 and row["case_runs"] == 2
+    assert row["field_stability"]["one"]["impact"] == 1
+    assert "recomputed_at" in result and (tmp_path / "comparison.md").exists()
+    with pytest.raises(ValueError):
+        module.recompute(tmp_path / "missing")

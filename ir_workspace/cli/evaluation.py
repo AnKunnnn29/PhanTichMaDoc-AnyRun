@@ -3,6 +3,7 @@
 python evaluation.py --demo
 python evaluation.py --manifest evaluation_manifest.json --output reports/evaluation
 python evaluation.py --manifest evaluation_manifest.json --configs rules,single_shot,agent --runs 3
+python evaluation.py --recompute reports/comparison-rerun   # rebuild the comparison from saved runs, no model calls
 """
 from __future__ import annotations
 
@@ -131,6 +132,63 @@ def _stability(rows):
     return result
 
 
+def run_details(payload):
+    """Per-part completion and the structured decisions behind the fingerprint, read from one saved payload."""
+    analysis = payload.get("agent_analysis", {})
+    batches, accepted = set(), set()
+    for step in analysis.get("tool_trace", []):
+        if "batch" in step:
+            batches.add(step["batch"])
+            if step.get("tool") == "submit_findings" and step.get("status") == "validated":
+                accepted.add(step["batch"])
+    findings = analysis.get("findings", [])
+    titles = {a["id"]: a["title"] for a in payload.get("playbook", {}).get("actions", [])}
+    assessment = payload.get("case_agent", {}).get("assessment", {})
+    return {"ioc_batches": len(batches), "ioc_batches_ok": len(accepted),
+            "decision_parts": {
+                "ioc": {f["ioc_id"]: [f["role"], f["severity"], f["assessment_status"]] for f in findings},
+                "llm_iocs": sorted(f["ioc_id"] for f in findings if f.get("origin") == "llm_hypothesis"),
+                "impact": assessment.get("impact", {}).get("severity"),
+                "techniques": sorted({m for stage in assessment.get("behavior_chain", []) for m in stage.get("mitre", [])}),
+                "actions": {titles.get(a["action_id"], a["action_id"]): [a["decision"], a.get("priority")]
+                            for a in assessment.get("action_plan", [])}}}
+
+
+def _mean(values):
+    values = [v for v in values if v is not None]
+    return round(statistics.fmean(values), 3) if values else None
+
+
+def _share_equal(left: dict, right: dict, keys) -> float | None:
+    keys = set(keys)
+    return sum(left.get(k) == right.get(k) for k in keys) / len(keys) if keys else None
+
+
+def field_stability(rows):
+    """Mean agreement per field over every pair of runs of the same case; one IOC no longer decides everything.
+
+    ioc_llm only counts IOCs the model interpreted in at least one run of the pair, so the rule-based
+    rest (identical by construction) does not inflate it."""
+    by_case = {}
+    for row in rows:
+        by_case.setdefault(row["id"], []).append(row["decision_parts"])
+    result = {}
+    for case_id, runs in by_case.items():
+        pairs = [(a, b) for i, a in enumerate(runs) for b in runs[i + 1:]]
+        llm_ids = [set(a["llm_iocs"]) | set(b["llm_iocs"]) for a, b in pairs]
+        result[case_id] = {
+            "runs": len(runs), "pairs": len(pairs),
+            "impact": _mean([float(a["impact"] == b["impact"]) for a, b in pairs]),
+            "techniques": _mean([len(set(a["techniques"]) & set(b["techniques"])) /
+                                 len(set(a["techniques"]) | set(b["techniques"]))
+                                 if a["techniques"] or b["techniques"] else 1.0 for a, b in pairs]),
+            "actions": _mean([_share_equal(a["actions"], b["actions"], a["actions"].keys() | b["actions"].keys())
+                              for a, b in pairs]),
+            "ioc_llm": _mean([_share_equal(a["ioc"], b["ioc"], ids) for (a, b), ids in zip(pairs, llm_ids)]),
+            "ioc_llm_count": len(set().union(*llm_ids)) if llm_ids else 0}
+    return result
+
+
 @contextmanager
 def _configured(name: str):
     previous = {key: os.environ.get(key) for key in ("AGENT_PROVIDER", "AGENT_STRATEGY")}
@@ -157,53 +215,125 @@ def compare_configs(cases, output, configs, runs=1):
         raise ValueError("Số lần chạy phải là số nguyên dương")
     if os.getenv("AGENT_PROVIDER", "rules").strip().lower() == "rules" and any(name != "rules" for name in configs):
         raise ValueError("Cần đặt AGENT_PROVIDER là một mô hình (deepseek, gemini, openai, ollama) để chạy cấu hình có LLM")
+    summaries = {}
+    for name in configs:
+        with _configured(name):
+            summaries[name] = [evaluate(cases, output / name / f"run_{n + 1}") for n in range(runs)]
+    return _write_comparison(output, summaries, runs, len(cases))
+
+
+def _config_summary(name, summaries):
+    rows = [row for summary in summaries for row in summary["cases"]]
+    times = [row["pipeline_ms"] for row in rows]
+    # A run that fell back to the rules did not measure the model.
+    llm = name != "rules"
+    fallbacks = sum(not row["llm_completed"] for row in rows) if llm else 0
+    valid_rows = rows if not llm else [row for row in rows if row["llm_completed"]]
+    batches = sum(row["ioc_batches"] for row in rows)
+    batches_ok = sum(row["ioc_batches_ok"] for row in rows)
+    ioc_done = sum(row["agent_mode"] == "llm" or not row["ioc_batches"] for row in rows)
+    case_done = sum(row["case_agent_mode"] == "llm" for row in rows)
+    return {
+        "title": CONFIG_TITLES[name], "settings": summaries[0]["settings"], "case_runs": len(rows),
+        "median_pipeline_ms": statistics.median(times), "mean_pipeline_ms": round(statistics.fmean(times), 3),
+        "max_pipeline_ms": max(times), "stdev_pipeline_ms": round(statistics.stdev(times), 3) if len(times) > 1 else None,
+        "fallback_runs": fallbacks, "llm_completed_runs": sum(row["llm_completed"] for row in rows),
+        "fallback_rate": round(fallbacks / len(rows), 3), "fallback_ci95": wilson(fallbacks, len(rows)),
+        # Each LLM part on its own: one failed IOC batch no longer hides a validated case assessment.
+        "parts": None if not llm else {
+            "ioc_completed_runs": ioc_done, "ioc_completed_ci95": wilson(ioc_done, len(rows)),
+            "ioc_batches_ok": batches_ok, "ioc_batches": batches, "ioc_batches_ci95": wilson(batches_ok, batches),
+            "case_completed_runs": case_done, "case_completed_ci95": wilson(case_done, len(rows))},
+        "aggregate": aggregate(rows), "completed_aggregate": aggregate(valid_rows),
+        "run_aggregates": [s["aggregate"] for s in summaries],
+        "stability": _stability(rows), "completed_stability": _stability(valid_rows),
+        "field_stability": field_stability(rows), "completed_field_stability": field_stability(valid_rows)}
+
+
+def _pct(value):
+    return "—" if value is None else f"{value:.0%}"
+
+
+def _ratio(done, total, ci):
+    return f"{done}/{total} = {done / total:.0%} [{ci[0]:.0%}–{ci[1]:.0%}]" if total else "—"
+
+
+def _write_comparison(output, summaries, runs, case_count, extra=None):
+    output = Path(output)
     comparison = {"created_at": datetime.now(timezone.utc).isoformat(), "runs_per_case": runs,
-                  "cases": len(cases), "configs": {},
+                  "cases": case_count, "configs": {}, **(extra or {}),
                   "limitations": ["Repeated runs of the same case are not independent samples; intervals are descriptive.",
                       "Stability compares structured decisions, not wording or semantic correctness.",
                       "Extraction, impact, ATT&CK and blocklist scores measure shared rules, not LLM reasoning.",
                       "LLM quality requires independent review of findings and case assessments."]}
-    for name in configs:
-        with _configured(name):
-            summaries = [evaluate(cases, output / name / f"run_{n + 1}") for n in range(runs)]
-        rows = [row for summary in summaries for row in summary["cases"]]
-        times = [row["pipeline_ms"] for row in rows]
-        # A run that fell back to the rules did not measure the model.
-        fallbacks = sum(not row["llm_completed"] for row in rows) if name != "rules" else 0
-        valid_rows = rows if name == "rules" else [row for row in rows if row["llm_completed"]]
-        comparison["configs"][name] = {
-            "title": CONFIG_TITLES[name], "settings": summaries[0]["settings"], "case_runs": len(rows),
-            "median_pipeline_ms": statistics.median(times), "mean_pipeline_ms": round(statistics.fmean(times), 3),
-            "max_pipeline_ms": max(times), "stdev_pipeline_ms": round(statistics.stdev(times), 3) if len(times) > 1 else None,
-            "fallback_runs": fallbacks, "llm_completed_runs": sum(row["llm_completed"] for row in rows),
-            "fallback_rate": round(fallbacks / len(rows), 3), "fallback_ci95": wilson(fallbacks, len(rows)),
-            "aggregate": aggregate(rows), "completed_aggregate": aggregate(valid_rows),
-            "run_aggregates": [s["aggregate"] for s in summaries],
-            "stability": _stability(rows), "completed_stability": _stability(valid_rows)}
+    for name, items in summaries.items():
+        comparison["configs"][name] = _config_summary(name, items)
     lines = ["| Cấu hình | Số lần chạy | Trung vị (ms) | Trung bình (ms) | Lớn nhất (ms) | Phải dùng kết quả luật |",
              "|---|---|---|---|---|---|"]
     for name, item in comparison["configs"].items():
-        low, high = item["fallback_ci95"]
         lines.append(f"| {item['title']} | {item['case_runs']} | {item['median_pipeline_ms']:.0f} | "
                      f"{item['mean_pipeline_ms']:.0f} | {item['max_pipeline_ms']:.0f} | "
-                     f"{item['fallback_runs']}/{item['case_runs']} = {item['fallback_rate']:.0%} [{low:.0%}–{high:.0%}] |")
+                     f"{_ratio(item['fallback_runs'], item['case_runs'], item['fallback_ci95'])} |")
+    lines += ["", "\"Phải dùng kết quả luật\" tính cả lượt mà chỉ một phần LLM không hoàn tất. Từng phần riêng:", "",
+              "| Cấu hình | Phần IOC hoàn tất (mọi nhóm) | Nhóm IOC được chấp nhận | Phần đánh giá hồ sơ hoàn tất |",
+              "|---|---|---|---|"]
+    for name, item in comparison["configs"].items():
+        part = item["parts"]
+        if part:
+            lines.append(f"| {item['title']} | {_ratio(part['ioc_completed_runs'], item['case_runs'], part['ioc_completed_ci95'])} | "
+                         f"{_ratio(part['ioc_batches_ok'], part['ioc_batches'], part['ioc_batches_ci95'])} | "
+                         f"{_ratio(part['case_completed_runs'], item['case_runs'], part['case_completed_ci95'])} |")
     for name, item in comparison["configs"].items():
         lines += ["", f"### {item['title']}", "", results_markdown(item["aggregate"])]
         lines += ["", "Độ ổn định của quyết định có cấu trúc (gồm cả lượt dự phòng):", "",
-                  "| Mẫu | Số lượt | Kết quả khác nhau | Cặp trùng / tổng cặp |", "|---|---|---|---|"]
+                  "| Mẫu | Số lượt | Kết quả khác nhau | Cặp trùng hoàn toàn | Mức tác động | Kỹ thuật ATT&CK (Jaccard) | "
+                  "Quyết định hành động | IOC do LLM diễn giải (số IOC) |",
+                  "|---|---|---|---|---|---|---|---|"]
         for case_id, stable in item["stability"].items():
             label = str(case_id).replace("|", "&#124;").replace("\n", " ").replace("\r", " ")
+            field = item["field_stability"][case_id]
+            ioc = f"{_pct(field['ioc_llm'])} ({field['ioc_llm_count']})" if field["ioc_llm_count"] else "—"
             lines.append(f"| {label} | {stable['runs']} | {stable['distinct_decisions']} | "
-                         f"{stable['matching_pairs']}/{stable['pairs']} |")
+                         f"{stable['matching_pairs']}/{stable['pairs']} | {_pct(field['impact'])} | "
+                         f"{_pct(field['techniques'])} | {_pct(field['actions'])} | {ioc} |")
         if name != "rules":
             lines += ["", f"Lượt hoàn tất cả hai phần LLM: {item['llm_completed_runs']}/{item['case_runs']}. "
-                      "Chỉ dùng các lượt này để chấm chất lượng LLM; xem completed_stability và completed_aggregate trong JSON."]
-    lines += ["", "Các chỉ số trích xuất, tác động, ATT&CK và danh sách chặn đo phần luật dùng chung. "
+                      "Chỉ dùng các lượt này để chấm chất lượng LLM; xem completed_stability, completed_field_stability "
+                      "và completed_aggregate trong JSON."]
+    lines += ["", "Các cột theo trường là tỉ lệ trùng trung bình trên mọi cặp lượt của cùng mẫu. "
+              "IOC chỉ tính những IOC mà LLM diễn giải ở ít nhất một lượt trong cặp; phần còn lại theo luật nên luôn trùng.",
+              "", "Các chỉ số trích xuất, tác động, ATT&CK và danh sách chặn đo phần luật dùng chung. "
               "Cần chấm thủ công phần diễn giải và đề xuất của LLM. Mẫu chưa có nhãn không có điểm chính xác. "
               "Lượt lặp cùng mẫu không phải mẫu độc lập; khoảng tin cậy chỉ mang tính mô tả."]
     (output / "comparison.json").write_text(json.dumps(comparison, ensure_ascii=False, indent=2), encoding="utf-8")
     (output / "comparison.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return comparison
+
+
+def recompute(output):
+    """Rebuild comparison.json/.md from saved run_N folders; no analysis or model call is repeated."""
+    output = Path(output)
+    summaries = {}
+    for name in CONFIGS:
+        runs = sorted((d for d in (output / name).glob("run_*") if (d / "summary.json").is_file()),
+                      key=lambda d: int(d.name.split("_", 1)[1]))
+        if not runs:
+            continue
+        items = []
+        for folder in runs:
+            summary = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
+            for row in summary["cases"]:
+                # Filenames are case_NNN.json written by evaluate(); never a path from the manifest.
+                payload = json.loads((folder / Path(row["output_file"]).name).read_text(encoding="utf-8"))
+                row.update(run_details(payload))
+            items.append(summary)
+        summaries[name] = items
+    if not summaries:
+        raise ValueError(f"Không tìm thấy lượt chạy đã lưu trong {output}")
+    counts = {len(items) for items in summaries.values()}
+    first = next(iter(summaries.values()))
+    return _write_comparison(output, summaries, max(counts), len(first[0]["cases"]),
+                             {"recomputed_at": datetime.now(timezone.utc).isoformat()})
 
 
 def evaluate(cases, output):
@@ -230,6 +360,7 @@ def evaluate(cases, output):
                "case_agent_mode": payload["case_agent"]["mode"],
                "observable_count": len(predicted), "reference_integrity": True,
                "decision_fingerprint": decision_fingerprint(payload),
+               **run_details(payload),
                "llm_completed": payload["case_agent"]["mode"] == "llm" and
                    (payload["agent_analysis"]["mode"] == "llm" or not predicted),
                "extraction": score, "semantic_accuracy": "requires_independent_review"}
@@ -275,12 +406,18 @@ def main():
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--demo", action="store_true")
     group.add_argument("--manifest", type=Path)
+    group.add_argument("--recompute", type=Path, help="Tính lại comparison từ thư mục kết quả đã chạy, không gọi mô hình")
     parser.add_argument("--output", type=Path, default=Path("reports/evaluation"))
     parser.add_argument("--configs", default="", help="So sánh cấu hình, ví dụ: rules,single_shot,agent")
     parser.add_argument("--runs", type=int, default=1, help="Số lần chạy mỗi mẫu cho mỗi cấu hình")
     args = parser.parse_args()
     if args.runs < 1:
         parser.error("--runs phải lớn hơn 0")
+    if args.recompute:
+        comparison = recompute(args.recompute)
+        print(json.dumps({name: {k: item[k] for k in ("case_runs", "fallback_rate", "parts")}
+                          for name, item in comparison["configs"].items()}, ensure_ascii=False))
+        return
     cases = demo_cases() if args.demo else load_manifest(args.manifest)
     if args.configs or args.runs > 1:
         names = [c.strip() for c in args.configs.split(",") if c.strip()]

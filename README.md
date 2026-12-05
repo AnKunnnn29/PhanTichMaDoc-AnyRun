@@ -163,6 +163,8 @@ Trường `mode` trong kết quả cho biết `llm`, `partial`, `fallback` hay `
 ```powershell
 .\.venv\Scripts\python.exe -m pytest          # Kiểm thử và đo độ phủ
 .\.venv\Scripts\python.exe evaluation.py --demo
+.\.venv\Scripts\python.exe evaluation.py --manifest cases.json --configs rules,single_shot,agent --runs 3 --output reports/comparison
+.\.venv\Scripts\python.exe evaluation.py --recompute reports/comparison   # Tính lại bảng từ lượt đã lưu, không gọi mô hình
 ```
 
 Test không gọi mạng thật (tra cứu threat intel bị tắt, model được giả lập). CI chạy trên GitHub Actions.

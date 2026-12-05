@@ -214,3 +214,19 @@ def test_one_failing_batch_keeps_the_other_llm_findings(monkeypatch, emotet_repo
     result = investigate(bundle)
     assert result["mode"] == "partial" and any("1/2" in w for w in result["warnings"])
     assert [f["origin"] for f in result["findings"]] == ["llm_hypothesis", "rule_based"]
+
+
+def test_single_shot_failure_names_the_one_step_and_the_rejection(monkeypatch, emotet_report):
+    monkeypatch.setenv("AGENT_PROVIDER", "deepseek")
+    monkeypatch.setenv("AGENT_STRATEGY", "single_shot")
+    monkeypatch.setenv("AGENT_PARALLEL", "1")
+    bundle = collect_evidence(emotet_report, {})
+    bundle["observables"] = [o for o in bundle["observables"] if o["type"] != "mitre"][:1]
+    finding = _baseline(bundle["observables"][0])
+    unread = [e["id"] for e in bundle["evidence"] if e["id"] not in finding["evidence_ids"]][:1]
+    finding = {**finding, "evidence_ids": finding["evidence_ids"][:1] + unread}
+    monkeypatch.setattr('ir_workspace.ai.analysis_agent._call_model',
+                        lambda *_: {"tool": "submit_findings", "findings": [finding]})
+    reason = investigate(bundle)["tool_trace"][-1]["reason"]
+    assert "6 bước" not in reason and "allowlist" not in reason
+    assert "một lượt" in reason.lower()

@@ -61,6 +61,7 @@ def test_rules_mode_builds_baseline_without_model(monkeypatch, wannacry):
     case = investigate_case(bundle, behavior, mappings, actions, threat)
     a = case["assessment"]
     assert case["mode"] == "rule_based" and not case["tool_trace"]
+    assert case["prompt_version"] == "case-agent-v4-agent"  # the label names the strategy that ran
     assert {row["action_id"] for row in a["action_plan"]} == {x["id"] for x in actions}
     assert [s["stage"] for s in a["behavior_chain"]][-1] == "impact"
     by_id = {e["id"]: e for e in bundle["evidence"]}
@@ -82,6 +83,7 @@ def test_single_shot_submits_with_preloaded_evidence_in_one_call(monkeypatch, wa
     calls = scripted(monkeypatch, [answer])
     case = investigate_case(bundle, behavior, mappings, actions, threat)
     assert len(calls) == 1 and case['mode'] == 'llm' and case['max_steps'] == 1
+    assert case['prompt_version'] == 'case-agent-v4-single-shot'
 
 
 def test_single_shot_cannot_execute_model_requested_tools(monkeypatch, wannacry):
