@@ -2,6 +2,7 @@
 
 Ngày chạy: 2026-12-05. Ảnh chụp từng bước ở `docs/screenshots/eval-2026-12/`.
 Ảnh 01–14 là output dòng lệnh dựng thành ảnh; ảnh 15–22 chụp giao diện web của ứng dụng (Chrome headless) khi mở đúng kết quả agent lượt 1 đã chấm rubric: Kết quả phân tích, Kế hoạch khắc phục, Bằng chứng nguồn, IOC & SIEM.
+Ảnh 23–30 chụp chính task Any.Run (tài khoản Free, trình duyệt tích hợp) để đối chiếu nhãn: kết nối của RedLine tới C2 `185.173.38.57:80`; cây tiến trình WannaCry (schtasks ONLOGON, loại trừ Defender, attrib +h, icacls Everyone:F, taskdl); 28 kết nối của WannaCry đều là hạ tầng hợp lệ; Key findings của hai ca. Cửa sổ cấu hình mã độc không mở được trong gói Free.
 
 ## 1. Câu hỏi
 
