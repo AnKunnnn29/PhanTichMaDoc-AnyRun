@@ -10,5 +10,53 @@
     "task": "4d6f6b46-fc90-40d9-ae47-55fe05b845b0",
     "family_hint": "RedLine Stealer",
     "file": "reports/continuation-2026-11-17/redline-report.json"
+  },
+  {
+    "id": "emotet-6",
+    "task": "322cb404-f546-447d-acc3-b2002d381b98",
+    "family_hint": "Emotet",
+    "file": "reports/eval-2026-12/anyrun/emotet-6.html"
+  },
+  {
+    "id": "emotet-7",
+    "task": "5d03cde8-ff33-4e8d-b196-ac2d0b025cf2",
+    "family_hint": "Emotet",
+    "file": "reports/eval-2026-12/anyrun/emotet-7.html"
+  },
+  {
+    "id": "emotet-8",
+    "task": "89e32576-686b-4035-b342-4af17e58ac29",
+    "family_hint": "Emotet",
+    "file": "reports/eval-2026-12/anyrun/emotet-8.html"
+  },
+  {
+    "id": "redline-6",
+    "task": "3cb72df1-1ed1-4878-9606-fce7396a7f36",
+    "family_hint": "RedLine Stealer",
+    "file": "reports/eval-2026-12/anyrun/redline-6.html"
+  },
+  {
+    "id": "redline-7",
+    "task": "81a9d7fe-1826-4d0c-8fce-25718dec8e4a",
+    "family_hint": "RedLine Stealer",
+    "file": "reports/eval-2026-12/anyrun/redline-7.html"
+  },
+  {
+    "id": "redline-8",
+    "task": "a4898949-d33c-47d3-80ce-424c73c01f55",
+    "family_hint": "RedLine Stealer",
+    "file": "reports/eval-2026-12/anyrun/redline-8.html"
+  },
+  {
+    "id": "redline-9",
+    "task": "cd2b6bef-487e-4033-9697-7ea64a777832",
+    "family_hint": "RedLine Stealer",
+    "file": "reports/eval-2026-12/anyrun/redline-9.html"
+  },
+  {
+    "id": "redline-10",
+    "task": "c4232391-bb58-43ac-bb68-0bee1edc5859",
+    "family_hint": "RedLine Stealer",
+    "file": "reports/eval-2026-12/anyrun/redline-10.html"
   }
 ]

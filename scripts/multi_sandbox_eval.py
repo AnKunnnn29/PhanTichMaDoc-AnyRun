@@ -137,7 +137,25 @@ def markdown(result: dict) -> str:
     lines.append(
         f"| **Chung** | **{_pct(result['overall']['confirmed'])}** | **{_pct(result['overall']['recall'])}** |"
     )
+    rest = without_dropped(result["dimensions"])
+    lines += [
+        f"| Chung, bỏ tệp thả ra | {_pct(rest['confirmed'])} | {_pct(rest['recall'])} |",
+        "",
+        "Tệp thả ra kéo tỉ lệ chung xuống vì hash của tệp tạm, bản sao hồ sơ trình duyệt và tệp nhật ký đổi theo "
+        "từng lần chạy và từng môi trường: Any.Run ghi lại hàng trăm tệp như vậy mỗi ca, sandbox khác gần như "
+        "không thể có cùng hash. Dòng cuối là tỉ lệ trên các chiều còn lại.",
+    ]
     return "\n".join(lines) + "\n"
+
+
+def without_dropped(dimensions: dict) -> dict:
+    from ir_workspace.analysis.sandbox_compare import _wilson
+
+    out = {}
+    for key in ("confirmed", "recall"):
+        blocks = [d[key] for k, d in dimensions.items() if k != "dropped_files" and d[key]]
+        out[key] = _wilson(sum(b["hits"] for b in blocks), sum(b["total"] for b in blocks))
+    return out
 
 
 def count_candidates(path: Path) -> list[dict]:
@@ -174,7 +192,12 @@ def main():
     parser.add_argument("--dataset", type=Path, default=ROOT / "datasets/eval-2026-12")
     parser.add_argument("--min-agree", type=int, default=2)
     parser.add_argument("--candidates", type=Path, help="Only count VT sandboxes for a candidates CSV")
+    parser.add_argument("--markdown-only", action="store_true", help="Rewrite the .md from the saved .json")
     args = parser.parse_args()
+    if args.markdown_only:
+        result = json.loads((args.dataset / "results/multi_sandbox.json").read_text(encoding="utf-8"))
+        (args.dataset / "results/multi_sandbox.md").write_text(markdown(result), encoding="utf-8")
+        return
     load_dotenv(ROOT / ".env")
     if not os.getenv("VT_API_KEY", "").strip():
         sys.exit("VT_API_KEY is not set in .env")

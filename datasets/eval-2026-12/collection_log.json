@@ -1,9 +1,17 @@
 {
-  "collected_at": "2026-12-05T04:45:23.662588+00:00",
+  "collected_at": "2026-12-08T02:34:33.948071+00:00",
   "min_evidence": 20,
   "accepted": [
     "wannacry-0",
-    "redline-0"
+    "redline-0",
+    "emotet-6",
+    "emotet-7",
+    "emotet-8",
+    "redline-6",
+    "redline-7",
+    "redline-8",
+    "redline-9",
+    "redline-10"
   ],
   "rejected": []
 }
