@@ -274,3 +274,50 @@ def test_only_notable_modules_are_kept_with_a_count():
 def test_encryption_marker_comes_from_the_case_not_a_family_list():
     assert classify_file(r'C:\Users\a\report.docx.LOCKED', markers={'locked'}) == 'encrypted_file'
     assert classify_file(r'C:\Users\a\report.docx.WNCRY', markers=set()) == 'other'
+
+
+def signature_mappings(*names):
+    data = sample()
+    data['behaviorActivities'] = [{'name': 'INFO', 'values': [{'name': n, 'values': ['dropper.exe (PID: 10)']} for n in names]}]
+    _, bundle, mappings, _ = parsed(data)
+    behavior_ids = {e['id'] for e in bundle['evidence'] if e['type'] == 'behavior'}
+    return {m['technique_id']: m for m in mappings if m['origin'] == 'behavior_signature_hypothesis'}, behavior_ids
+
+
+@pytest.mark.parametrize('name,expected', [
+    ('Reads the machine GUID from the registry', {'T1082', 'T1012'}),
+    ('Reads security settings of Internet Explorer', {'T1012'}),
+    ('Reads the software policy settings', {'T1012'}),
+    ('Checks supported languages', {'T1614.001'}),
+    ('Process checks computer location settings', {'T1614'}),
+    ('Checks proxy server information', {'T1016'}),
+    ('Reads CPU info', {'T1082'}),
+    ('Reads the date of Windows installation', {'T1082'}),
+    ('The process checks if it is being run in the virtual environment', {'T1497.001'}),
+    ('Uses REG/REGEDIT.EXE to modify registry', {'T1112'}),
+    ('Changes the autorun value in the registry', {'T1112'}),
+    ('Runs injected code in another process', {'T1055'}),
+    ('Application was injected by another process', {'T1055'}),
+    ('UPX packer has been detected', {'T1027.002'}),
+    ('Themida protector has been detected', {'T1027.002'}),
+    ('Confuser has been detected (YARA)', {'T1027.002'}),
+    ('Starts CMD.EXE for commands execution', {'T1059.003'}),
+    ('The process creates files with name similar to system file names', {'T1036.005'}),
+])
+def test_sandbox_behavior_signature_maps_to_its_attack_technique(name, expected):
+    found, behavior_ids = signature_mappings(name)
+    assert set(found) == expected
+    for m in found.values():
+        assert m['assessment_status'] == 'hypothesis' and set(m['evidence_ids']) <= behavior_ids and m['evidence_ids']
+
+
+def test_signatures_without_a_clear_technique_add_none():
+    found, _ = signature_mappings('Application launched itself', 'Possible stealing from crypto wallets',
+                                  'Contacting a server suspected of hosting an CnC', 'Found regular expressions for crypto-addresses (YARA)',
+                                  'Drops script file', 'Manual execution by a user')
+    assert found == {}
+
+
+def test_signature_named_case_insensitively_and_merged_per_technique():
+    found, behavior_ids = signature_mappings('reads the computer name', 'Reads the BIOS version')
+    assert set(found) == {'T1082'} and len(found['T1082']['evidence_ids']) == 2

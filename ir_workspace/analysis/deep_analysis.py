@@ -30,6 +30,31 @@ LOL_RULES = [
     ("powershell.exe", r"(?:-enc\w*\b|invoke-expression|downloadstring|add-mppreference|set-mppreference)", "T1059.001", "PowerShell có nội dung cần kiểm tra"),
     ("schtasks.exe", r"/create\b", "T1053.005", "Tạo scheduled task"),
 ]
+# Sandbox behaviour signature (lower-case substring) -> techniques whose ATT&CK definition is that behaviour.
+# Signatures that only suggest an intent (crypto-address regex, "suspected CnC", "launched itself") map to nothing.
+SIGNATURE_TECHNIQUES = [
+    ("functionality for taking screenshot", ("T1113",)),
+    ("reads the machine guid", ("T1082", "T1012")),
+    ("reads the bios version", ("T1082",)),
+    ("reads the computer name", ("T1082",)),
+    ("reads cpu info", ("T1082",)),
+    ("reads the date of windows installation", ("T1082",)),
+    ("reads security settings of internet explorer", ("T1012",)),
+    ("reads the software policy settings", ("T1012",)),
+    ("checks supported languages", ("T1614.001",)),
+    ("checks computer location settings", ("T1614",)),
+    ("checks proxy server information", ("T1016",)),
+    ("run in the virtual environment", ("T1497.001",)),
+    ("to modify registry", ("T1112",)),
+    ("changes the autorun value in the registry", ("T1112",)),
+    ("runs injected code in another process", ("T1055",)),
+    ("was injected by another process", ("T1055",)),
+    ("upx packer", ("T1027.002",)),
+    ("themida protector", ("T1027.002",)),
+    ("confuser has been detected", ("T1027.002",)),
+    ("starts cmd.exe for commands execution", ("T1059.003",)),
+    ("creates files with name similar to system file names", ("T1036.005",)),
+]
 
 
 def path_key(value):
@@ -321,9 +346,8 @@ def enrich_mappings(mappings, story, bundle=None):
         if e["type"] != "behavior":
             continue
         value = e["value"].lower()
-        tid = "T1113" if "functionality for taking screenshot" in value else "T1082" if any(
-            text in value for text in ("reads the bios version", "reads the machine guid", "reads the computer name")) else None
-        if tid:
+        tids = dict.fromkeys(t for needle, ids in SIGNATURE_TECHNIQUES if needle in value for t in ids)
+        for tid in tids:
             candidates.append({"technique_id": tid, "summary": "Chữ ký nguồn, chưa xác minh sự kiện: " + e["value"],
                                "evidence_ids": [e["id"]], "origin": "behavior_signature_hypothesis"})
     for finding in candidates:

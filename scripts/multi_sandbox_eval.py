@@ -193,10 +193,11 @@ def main():
     parser.add_argument("--min-agree", type=int, default=2)
     parser.add_argument("--candidates", type=Path, help="Only count VT sandboxes for a candidates CSV")
     parser.add_argument("--markdown-only", action="store_true", help="Rewrite the .md from the saved .json")
+    parser.add_argument("--name", default="multi_sandbox", help="Result file stem in <dataset>/results (keeps old runs)")
     args = parser.parse_args()
     if args.markdown_only:
-        result = json.loads((args.dataset / "results/multi_sandbox.json").read_text(encoding="utf-8"))
-        (args.dataset / "results/multi_sandbox.md").write_text(markdown(result), encoding="utf-8")
+        result = json.loads((args.dataset / "results" / f"{args.name}.json").read_text(encoding="utf-8"))
+        (args.dataset / "results" / f"{args.name}.md").write_text(markdown(result), encoding="utf-8")
         return
     load_dotenv(ROOT / ".env")
     if not os.getenv("VT_API_KEY", "").strip():
@@ -220,10 +221,10 @@ def main():
         )
         return
     result = evaluate(args.dataset, args.min_agree)
-    (args.dataset / "results/multi_sandbox.json").write_text(
+    (args.dataset / "results" / f"{args.name}.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    (args.dataset / "results/multi_sandbox.md").write_text(markdown(result), encoding="utf-8")
+    (args.dataset / "results" / f"{args.name}.md").write_text(markdown(result), encoding="utf-8")
 
 
 if __name__ == "__main__":
