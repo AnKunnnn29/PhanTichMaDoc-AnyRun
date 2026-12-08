@@ -1,6 +1,7 @@
 # Thực nghiệm 12/2026: AI Agent so với luật và LLM một lượt
 
 Ngày chạy: 2026-12-05. Ảnh chụp từng bước ở `docs/screenshots/eval-2026-12/`.
+Ảnh 01–14 là output dòng lệnh dựng thành ảnh; ảnh 15–22 chụp giao diện web của ứng dụng (Chrome headless) khi mở đúng kết quả agent lượt 1 đã chấm rubric: Kết quả phân tích, Kế hoạch khắc phục, Bằng chứng nguồn, IOC & SIEM.
 
 ## 1. Câu hỏi
 
