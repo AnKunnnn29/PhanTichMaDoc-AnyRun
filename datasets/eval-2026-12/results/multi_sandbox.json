@@ -1,0 +1,1365 @@
+{
+  "created_at": "2026-12-08T02:15:28.483368+00:00",
+  "min_agree": 2,
+  "method": "multi_source_summary per case, pooled counts, Wilson 95%",
+  "cases": [
+    {
+      "id": "wannacry-0",
+      "sha256": "0b0db30f2727dc44b6f6380c9cf2e333346c1b2593e4a943b7017fbe485a87fd",
+      "status": "other_scope",
+      "summary": {
+        "project_source": "Any.Run",
+        "sources": [
+          "VT · C2AE",
+          "VT · CAPE Sandbox",
+          "VT · Dr.Web vxCube",
+          "VT · Rising MOVES",
+          "VT · VirusTotal Jujubox",
+          "VT · Zenbox"
+        ],
+        "min_agree": 2,
+        "samples": {
+          "project": "86f393d07fa3fe2d6027a59bbcea97747908f5aed1fa9fcfc6511b779c8dae3b",
+          "others": [
+            "0b0db30f2727dc44b6f6380c9cf2e333346c1b2593e4a943b7017fbe485a87fd"
+          ]
+        },
+        "relation": "sample_in_other_run",
+        "dimensions": [
+          {
+            "id": "family",
+            "title": "Họ mã độc",
+            "project": 1,
+            "observing_sources": [],
+            "confirmed": null,
+            "recall": null,
+            "items": [
+              {
+                "value": "wannacry",
+                "in_project": true,
+                "seen_by": []
+              }
+            ]
+          },
+          {
+            "id": "suspicious_destinations",
+            "title": "Đích mạng đáng ngờ",
+            "project": 0,
+            "observing_sources": [
+              "VT · Zenbox"
+            ],
+            "confirmed": null,
+            "recall": null,
+            "items": [
+              {
+                "value": "92.223.96.6",
+                "in_project": false,
+                "seen_by": [
+                  "VT · Zenbox"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "title": "C2 (cấu hình hoặc nguồn tình báo)",
+            "project": 0,
+            "observing_sources": [],
+            "confirmed": null,
+            "recall": null,
+            "items": []
+          },
+          {
+            "id": "dropped_files",
+            "title": "Tệp thả ra (SHA256)",
+            "project": 184,
+            "observing_sources": [
+              "VT · CAPE Sandbox",
+              "VT · Dr.Web vxCube",
+              "VT · Zenbox"
+            ],
+            "confirmed": {
+              "hits": 2,
+              "total": 184,
+              "rate": 0.011,
+              "ci95": [
+                0.003,
+                0.039
+              ]
+            },
+            "recall": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci95": [
+                0.207,
+                1.0
+              ]
+            },
+            "items": [
+              {
+                "value": "96ad1146eb96877eab5942ae0736b82d8b5e2039a80d3d6932665c1a4c87dcf7",
+                "in_project": true,
+                "seen_by": [
+                  "VT · CAPE Sandbox",
+                  "VT · Zenbox"
+                ]
+              },
+              {
+                "value": "26b4699a7b9eeb16e76305d843d4ab05e94d43f3201436927e13b3ebafa90739",
+                "in_project": true,
+                "seen_by": [
+                  "VT · Dr.Web vxCube"
+                ]
+              },
+              {
+                "value": "48ae28c7de9611210f418ada4a5f5a283020c3c6024230825df19208a8baf3b4",
+                "in_project": false,
+                "seen_by": [
+                  "VT · Dr.Web vxCube"
+                ]
+              },
+              {
+                "value": "98600d9ca3c51a843005cd7a498a4a18fd85c933ac6001f7c4e313dcc8443c6b",
+                "in_project": false,
+                "seen_by": [
+                  "VT · Dr.Web vxCube"
+                ]
+              },
+              {
+                "value": "d25a9cacdbf3f1104792ad0b7a8b61a456181bf49d4e34520aa9b1dfc80cbfdb",
+                "in_project": false,
+                "seen_by": [
+                  "VT · Dr.Web vxCube"
+                ]
+              },
+              {
+                "value": "02623b90cf679f98bb47a0ed1e2a3b314fd741c93a610a0c5bdd93a0db1bd5c9",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "02932052fafe97e6acaaf9f391738a3a826f5434b1a013abbfa7a6c1ade1e078",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "02befd86643a4f4a40116c2ad0dce064a070e17512f989c3b88b0df0fc3a905f",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "03a6ece8bedd0c83985eb60721e46a5fd7cc6ab44296493a2684ee0afe3f7d79",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "051de8d95f8b372edecaae472b7f1786f0838bb51905d93337c82a905c42f924",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "055c7760512c98c8d51e4427227fe2a7ea3b34ee63178fe78631fa8aa6d15622",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "057607b8f507242beec770a938e0c2fdb2ebea87151be0c4a3fe031915f8fe20",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "06ead5607b7b33b258d3c9a635eedccfaa5927b524f6f13cc55c597fcdd8f2b9",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "076b375087d07466ffbc7c14feb812b00e854dfdd6ca2e94ff47d91a13c8b290",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "07b8e04501b2bec945da94aba70e0ecba808fbf0c59f157f4b8fa3a09e2cc97d",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "08a97af9b5c9f7f032ae8c6ad7af58933f310245c98a59fcc0e07fea38084bdd",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "0a5b539bd85bfd6be0cd6dba3f3f040e0216b75a8e711bbbdfb6d40bf505d9c1",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "0a66a153cdd8fe0f37f0cb48dd702b5ac3395080748a98e39510324a5c33acca",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "0b0db30f2727dc44b6f6380c9cf2e333346c1b2593e4a943b7017fbe485a87fd",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "0c4c37522f335b39fd6498c1ae813b5fb974d21f61acb33c4c4d75839a34c47e",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "10fe52803eac48a17d087f2aeb3623a5536318f3de2f5086dd4aad7232ab831e",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "146f61db72297c9c0facffd560487f8d6a2846ecec92ecc7db19c8d618dbc3a4",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "191b798f6a81569878721ec744f15bb2c1ae55bd1afda2f0cff7b1f4ffa9d35a",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "19eca2007a1df74466487f718b6954f7aa9e1d1db635fca459d433d5e0d98876",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "1adfee058b98206cb4fbe1a46d3ed62a11e1dee2c7ff521c1eef7c706e6a700e",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "1b7cd996a2966c2d36f19e739648387c18229e2a4b43460ef824028a7bced182",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "1f21838b244c80f8bed6f6977aa8a557b419cf22ba35b1fd4bf0f98989c5bdf8",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "23e5e738aad10fb8ef89aa0285269aff728070080158fd3e7792fe9ed47c51f4",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "24194f26819e9f046dd54c2c3fd69d3da24f12caed5fdc24924688058c27f835",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "24eee7428a68c46876dad2b8ea65dd54807165f2360e7927a08e8adeec6653ab",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "258b45738ac19bdd98e1f2a88cc0584b56e364ab30aea1caa51841a29d67a888",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "26fd072fda6e12f8c2d3292086ef0390785efa2c556e2a88bd4673102af703e5",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "2727831e4b2f3d0bc74c7cdfec49d5b56a5fc8e021b9695b348a1bc1deaa0497",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "272c73a25cc56e78ff991ec39850ce1b9f07562ac62a031f2cfd9390c93b2767",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "2824a343c966c77f9742ae16a2de192b1c38b2e075318e0fb9f3dd4289359887",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "2857269196f820d1cefe17e55a9c9f6cb29fb799550fa57650bc2e8ce0e7d27e",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "28b4b3331e7bcfc918505e500fd93803ccbecc8b8f7619a8686c1529a7623288",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "290040cdfdb36129801d166c84cd7c5ae808529b38c32c81271c06d8e9dc2554",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "29149752d424e3f76942988545d41085ce0ab1d34ba36a963a1ba5852504bf1f",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "29523fd676860b8e52e88f0d5e282a1846e5e615cb584d03289ff5c1df139dec",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "2adc900fafa9938d85ce53cb793271f37af40cf499bcc454f44975db533f0b61",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "2c95bef914da6c50d7bdedec601e589fbb4fda24c4863a7260f4f72bd025799c",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "2c9df07b33b28a521e5dc9b16f360162d1a80c6fcb4a17cb645dd4e2c5db3227",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "2ca2d550e603d74dedda03156023135b38da3630cb014e3d00b1263358c5f00d",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "318c2bd869933b173d5f271eadaf55b3b2db0954fcfe79cf2a4160bc288f0427",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "38004f1bf9cab847f869418f85b6b94a4f4cd7ba15b408bb853a383a666beed7",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "3f33734b2d34cce83936ce99c3494cd845f1d2c02d7f6da31d42dfc1ca15a171",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "3ff64f10603f0330fa2386ff99471ca789391ace969bd0ec1c1b8ce1b4a6db42",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "402751fa49e0cb68fe052cb3db87b05e71c1d950984d339940cf6b29409f2a7c",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "40b37e7b80cf678d7dd302aaf41b88135ade6ddf44d89bdba19cf171564444bd",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "41404850d00d1ed33da6f440eba8964a68055c56f56ee4ca5e5292d7ce6423ad",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "42b22742e742a5fcbbc8e7dce57ee49586ef0170d29913337b7676b93e159bed",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "451577a7a49ffac6e1d598a1d7a6aa303370a15aa6d7f20f8c594275f186b38b",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "45ca62373d1bac8ba23007600a0c7db05a9e1f37779853696a649124bb338ffa",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "4656bd76bb50be0245ea3467cbfecb1ab19aab031e0715da85510b37e7910b1d",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "49f2c739e7d9745c0834dc817a71bf6676ccc24a4c28dcddf8844093aab3df07",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "4a25d98c121bb3bd5b54e0b6a5348f7b09966bffeec30776e5a731813f05d49e",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "4a468603fdcb7a2eb5770705898cf9ef37aade532a7964642ecd705a74794b79",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "4c0fd9a222859f196d1bdf128ced7250d4b7ff5e8a3186f71ed5bf24a4c88186",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "4dceea94eba41ec4f41f9c75117573d46928cc593316997b605d534c5418c6bd",
+                "in_project": true,
+                "seen_by": []
+              }
+            ]
+          },
+          {
+            "id": "attack_techniques",
+            "title": "Kỹ thuật ATT&CK (mức kỹ thuật cha)",
+            "project": 8,
+            "observing_sources": [
+              "VT · C2AE",
+              "VT · CAPE Sandbox",
+              "VT · Dr.Web vxCube",
+              "VT · Zenbox"
+            ],
+            "confirmed": {
+              "hits": 6,
+              "total": 8,
+              "rate": 0.75,
+              "ci95": [
+                0.409,
+                0.929
+              ]
+            },
+            "recall": {
+              "hits": 5,
+              "total": 6,
+              "rate": 0.833,
+              "ci95": [
+                0.436,
+                0.97
+              ]
+            },
+            "items": [
+              {
+                "value": "T1059",
+                "in_project": true,
+                "seen_by": [
+                  "VT · C2AE",
+                  "VT · CAPE Sandbox",
+                  "VT · Dr.Web vxCube",
+                  "VT · Zenbox"
+                ]
+              },
+              {
+                "value": "T1036",
+                "in_project": true,
+                "seen_by": [
+                  "VT · CAPE Sandbox",
+                  "VT · Dr.Web vxCube",
+                  "VT · Zenbox"
+                ]
+              },
+              {
+                "value": "T1027",
+                "in_project": true,
+                "seen_by": [
+                  "VT · CAPE Sandbox",
+                  "VT · Zenbox"
+                ]
+              },
+              {
+                "value": "T1082",
+                "in_project": true,
+                "seen_by": [
+                  "VT · CAPE Sandbox",
+                  "VT · Zenbox"
+                ]
+              },
+              {
+                "value": "T1547",
+                "in_project": true,
+                "seen_by": [
+                  "VT · CAPE Sandbox",
+                  "VT · Dr.Web vxCube"
+                ]
+              },
+              {
+                "value": "T1562",
+                "in_project": false,
+                "seen_by": [
+                  "VT · CAPE Sandbox",
+                  "VT · Zenbox"
+                ]
+              },
+              {
+                "value": "T1053",
+                "in_project": true,
+                "seen_by": [
+                  "VT · CAPE Sandbox"
+                ]
+              },
+              {
+                "value": "T1055",
+                "in_project": false,
+                "seen_by": [
+                  "VT · CAPE Sandbox"
+                ]
+              },
+              {
+                "value": "T1057",
+                "in_project": false,
+                "seen_by": [
+                  "VT · Zenbox"
+                ]
+              },
+              {
+                "value": "T1064",
+                "in_project": false,
+                "seen_by": [
+                  "VT · CAPE Sandbox"
+                ]
+              },
+              {
+                "value": "T1071",
+                "in_project": false,
+                "seen_by": [
+                  "VT · CAPE Sandbox"
+                ]
+              },
+              {
+                "value": "T1083",
+                "in_project": false,
+                "seen_by": [
+                  "VT · Zenbox"
+                ]
+              },
+              {
+                "value": "T1106",
+                "in_project": false,
+                "seen_by": [
+                  "VT · CAPE Sandbox"
+                ]
+              },
+              {
+                "value": "T1112",
+                "in_project": false,
+                "seen_by": [
+                  "VT · CAPE Sandbox"
+                ]
+              },
+              {
+                "value": "T1202",
+                "in_project": false,
+                "seen_by": [
+                  "VT · CAPE Sandbox"
+                ]
+              },
+              {
+                "value": "T1497",
+                "in_project": false,
+                "seen_by": [
+                  "VT · Zenbox"
+                ]
+              },
+              {
+                "value": "T1564",
+                "in_project": false,
+                "seen_by": [
+                  "VT · CAPE Sandbox"
+                ]
+              },
+              {
+                "value": "T1486",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "T1685",
+                "in_project": true,
+                "seen_by": []
+              }
+            ]
+          },
+          {
+            "id": "impact_categories",
+            "title": "Nhóm tác động",
+            "project": 5,
+            "observing_sources": [
+              "VT · C2AE",
+              "VT · CAPE Sandbox",
+              "VT · Dr.Web vxCube",
+              "VT · Rising MOVES",
+              "VT · Zenbox"
+            ],
+            "confirmed": {
+              "hits": 3,
+              "total": 5,
+              "rate": 0.6,
+              "ci95": [
+                0.231,
+                0.882
+              ]
+            },
+            "recall": {
+              "hits": 2,
+              "total": 2,
+              "rate": 1.0,
+              "ci95": [
+                0.342,
+                1.0
+              ]
+            },
+            "items": [
+              {
+                "value": "Vô hiệu hóa/né tránh phòng thủ",
+                "in_project": true,
+                "seen_by": [
+                  "VT · C2AE",
+                  "VT · CAPE Sandbox",
+                  "VT · Rising MOVES",
+                  "VT · Zenbox"
+                ]
+              },
+              {
+                "value": "Cơ chế tự khởi động",
+                "in_project": true,
+                "seen_by": [
+                  "VT · CAPE Sandbox",
+                  "VT · Dr.Web vxCube"
+                ]
+              },
+              {
+                "value": "Đánh cắp thông tin đăng nhập/dữ liệu",
+                "in_project": false,
+                "seen_by": [
+                  "VT · CAPE Sandbox"
+                ]
+              },
+              {
+                "value": "Thả tệp thực thi",
+                "in_project": true,
+                "seen_by": [
+                  "VT · Dr.Web vxCube"
+                ]
+              },
+              {
+                "value": "Mã hóa dữ liệu (ransomware)",
+                "in_project": true,
+                "seen_by": []
+              },
+              {
+                "value": "Thực thi lệnh/script",
+                "in_project": true,
+                "seen_by": []
+              }
+            ]
+          }
+        ],
+        "overall": {
+          "confirmed": {
+            "hits": 11,
+            "total": 197,
+            "rate": 0.056,
+            "ci95": [
+              0.031,
+              0.097
+            ]
+          },
+          "recall": {
+            "hits": 8,
+            "total": 9,
+            "rate": 0.889,
+            "ci95": [
+              0.565,
+              0.98
+            ]
+          }
+        },
+        "jaccard": {
+          "VT · C2AE": {
+            "family": 0.0,
+            "suspicious_destinations": null,
+            "c2": null,
+            "dropped_files": 0.0,
+            "attack_techniques": 0.125,
+            "impact_categories": 0.2
+          },
+          "VT · CAPE Sandbox": {
+            "family": 0.0,
+            "suspicious_destinations": null,
+            "c2": null,
+            "dropped_files": 0.005,
+            "attack_techniques": 0.375,
+            "impact_categories": 0.333
+          },
+          "VT · Dr.Web vxCube": {
+            "family": 0.0,
+            "suspicious_destinations": null,
+            "c2": null,
+            "dropped_files": 0.005,
+            "attack_techniques": 0.375,
+            "impact_categories": 0.4
+          },
+          "VT · Rising MOVES": {
+            "family": 0.0,
+            "suspicious_destinations": null,
+            "c2": null,
+            "dropped_files": 0.0,
+            "attack_techniques": 0.0,
+            "impact_categories": 0.2
+          },
+          "VT · VirusTotal Jujubox": {
+            "family": 0.0,
+            "suspicious_destinations": null,
+            "c2": null,
+            "dropped_files": 0.0,
+            "attack_techniques": 0.0,
+            "impact_categories": 0.0
+          },
+          "VT · Zenbox": {
+            "family": 0.0,
+            "suspicious_destinations": 0.0,
+            "c2": null,
+            "dropped_files": 0.005,
+            "attack_techniques": 0.333,
+            "impact_categories": 0.2
+          }
+        },
+        "note": "Tham chiếu là đồng thuận của các sandbox độc lập với nguồn mà dự án đã phân tích, không phải nhãn của người. Tỉ lệ được xác nhận: phần kết luận của dự án mà ít nhất một sandbox khác cũng thấy. Độ phủ: phần mục mà ít nhất 2 sandbox khác cùng thấy và dự án cũng tìm ra. Một chiều chỉ được tính khi có sandbox khác quan sát được chiều đó; khoảng tin cậy 95% theo Wilson.",
+        "sandbox_url": "https://www.virustotal.com/gui/file/0b0db30f2727dc44b6f6380c9cf2e333346c1b2593e4a943b7017fbe485a87fd/behavior",
+        "virustotal_sha256": "0b0db30f2727dc44b6f6380c9cf2e333346c1b2593e4a943b7017fbe485a87fd"
+      }
+    },
+    {
+      "id": "redline-0",
+      "sha256": "28c6a16b95f2ac819fcafd58f2d9cc4462450b4e4a8be2dd028fffc3422acd3c",
+      "status": "ok",
+      "summary": {
+        "project_source": "Any.Run",
+        "sources": [
+          "VT · C2AE",
+          "VT · CAPE Sandbox",
+          "VT · Dr.Web vxCube",
+          "VT · SecondWrite",
+          "VT · VMRay",
+          "VT · VirusTotal Cuckoofork",
+          "VT · VirusTotal Jujubox"
+        ],
+        "min_agree": 2,
+        "samples": {
+          "project": "28c6a16b95f2ac819fcafd58f2d9cc4462450b4e4a8be2dd028fffc3422acd3c",
+          "others": [
+            "28c6a16b95f2ac819fcafd58f2d9cc4462450b4e4a8be2dd028fffc3422acd3c"
+          ]
+        },
+        "relation": "same_file",
+        "dimensions": [
+          {
+            "id": "family",
+            "title": "Họ mã độc",
+            "project": 1,
+            "observing_sources": [
+              "VT · C2AE"
+            ],
+            "confirmed": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci95": [
+                0.207,
+                1.0
+              ]
+            },
+            "recall": null,
+            "items": [
+              {
+                "value": "redlinestealer",
+                "in_project": true,
+                "seen_by": [
+                  "VT · C2AE"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "suspicious_destinations",
+            "title": "Đích mạng đáng ngờ",
+            "project": 2,
+            "observing_sources": [
+              "VT · C2AE",
+              "VT · CAPE Sandbox",
+              "VT · Dr.Web vxCube",
+              "VT · SecondWrite",
+              "VT · VMRay",
+              "VT · VirusTotal Jujubox"
+            ],
+            "confirmed": {
+              "hits": 1,
+              "total": 2,
+              "rate": 0.5,
+              "ci95": [
+                0.095,
+                0.905
+              ]
+            },
+            "recall": {
+              "hits": 1,
+              "total": 5,
+              "rate": 0.2,
+              "ci95": [
+                0.036,
+                0.624
+              ]
+            },
+            "items": [
+              {
+                "value": "185.173.38.57",
+                "in_project": true,
+                "seen_by": [
+                  "VT · C2AE",
+                  "VT · Dr.Web vxCube",
+                  "VT · SecondWrite",
+                  "VT · VMRay",
+                  "VT · VirusTotal Jujubox"
+                ]
+              },
+              {
+                "value": "104.26.13.31",
+                "in_project": false,
+                "seen_by": [
+                  "VT · SecondWrite",
+                  "VT · VMRay",
+                  "VT · VirusTotal Jujubox"
+                ]
+              },
+              {
+                "value": "104.26.12.31",
+                "in_project": false,
+                "seen_by": [
+                  "VT · VMRay",
+                  "VT · VirusTotal Jujubox"
+                ]
+              },
+              {
+                "value": "172.67.75.172",
+                "in_project": false,
+                "seen_by": [
+                  "VT · VMRay",
+                  "VT · VirusTotal Jujubox"
+                ]
+              },
+              {
+                "value": "api.ip.sb",
+                "in_project": false,
+                "seen_by": [
+                  "VT · C2AE",
+                  "VT · VMRay"
+                ]
+              },
+              {
+                "value": "40.119.148.38",
+                "in_project": false,
+                "seen_by": [
+                  "VT · SecondWrite"
+                ]
+              },
+              {
+                "value": "69.164.0.128",
+                "in_project": false,
+                "seen_by": [
+                  "VT · CAPE Sandbox"
+                ]
+              },
+              {
+                "value": "https://api.ip.sb/ip",
+                "in_project": false,
+                "seen_by": [
+                  "VT · VMRay"
+                ]
+              },
+              {
+                "value": "https://api.ip.sb:443/ip",
+                "in_project": false,
+                "seen_by": [
+                  "VT · C2AE"
+                ]
+              },
+              {
+                "value": "40.127.240.158",
+                "in_project": true,
+                "seen_by": []
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "title": "C2 (cấu hình hoặc nguồn tình báo)",
+            "project": 1,
+            "observing_sources": [],
+            "confirmed": null,
+            "recall": null,
+            "items": [
+              {
+                "value": "185.173.38.57",
+                "in_project": true,
+                "seen_by": []
+              }
+            ]
+          },
+          {
+            "id": "dropped_files",
+            "title": "Tệp thả ra (SHA256)",
+            "project": 0,
+            "observing_sources": [
+              "VT · VMRay"
+            ],
+            "confirmed": null,
+            "recall": null,
+            "items": [
+              {
+                "value": "03aa093b0f8b2fd7a918e5ba6ffeae6206783d63f6f90529be626f48d9429c85",
+                "in_project": false,
+                "seen_by": [
+                  "VT · VMRay"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "attack_techniques",
+            "title": "Kỹ thuật ATT&CK (mức kỹ thuật cha)",
+            "project": 2,
+            "observing_sources": [
+              "VT · CAPE Sandbox",
+              "VT · SecondWrite",
+              "VT · VMRay"
+            ],
+            "confirmed": {
+              "hits": 2,
+              "total": 2,
+              "rate": 1.0,
+              "ci95": [
+                0.342,
+                1.0
+              ]
+            },
+            "recall": {
+              "hits": 1,
+              "total": 8,
+              "rate": 0.125,
+              "ci95": [
+                0.022,
+                0.471
+              ]
+            },
+            "items": [
+              {
+                "value": "T1045",
+                "in_project": false,
+                "seen_by": [
+                  "VT · CAPE Sandbox",
+                  "VT · SecondWrite",
+                  "VT · VMRay"
+                ]
+              },
+              {
+                "value": "T1057",
+                "in_project": false,
+                "seen_by": [
+                  "VT · CAPE Sandbox",
+                  "VT · SecondWrite",
+                  "VT · VMRay"
+                ]
+              },
+              {
+                "value": "T1497",
+                "in_project": false,
+                "seen_by": [
+                  "VT · CAPE Sandbox",
+                  "VT · SecondWrite",
+                  "VT · VMRay"
+                ]
+              },
+              {
+                "value": "T1010",
+                "in_project": false,
+                "seen_by": [
+                  "VT · CAPE Sandbox",
+                  "VT · VMRay"
+                ]
+              },
+              {
+                "value": "T1012",
+                "in_project": false,
+                "seen_by": [
+                  "VT · CAPE Sandbox",
+                  "VT · VMRay"
+                ]
+              },
+              {
+                "value": "T1027",
+                "in_project": false,
+                "seen_by": [
+                  "VT · CAPE Sandbox",
+                  "VT · VMRay"
+                ]
+              },
+              {
+                "value": "T1063",
+                "in_project": false,
+                "seen_by": [
+                  "VT · SecondWrite",
+                  "VT · VMRay"
+                ]
+              },
+              {
+                "value": "T1082",
+                "in_project": true,
+                "seen_by": [
+                  "VT · CAPE Sandbox",
+                  "VT · VMRay"
+                ]
+              },
+              {
+                "value": "T1005",
+                "in_project": false,
+                "seen_by": [
+                  "VT · VMRay"
+                ]
+              },
+              {
+                "value": "T1047",
+                "in_project": false,
+                "seen_by": [
+                  "VT · VMRay"
+                ]
+              },
+              {
+                "value": "T1056",
+                "in_project": false,
+                "seen_by": [
+                  "VT · VMRay"
+                ]
+              },
+              {
+                "value": "T1071",
+                "in_project": false,
+                "seen_by": [
+                  "VT · CAPE Sandbox"
+                ]
+              },
+              {
+                "value": "T1081",
+                "in_project": false,
+                "seen_by": [
+                  "VT · VMRay"
+                ]
+              },
+              {
+                "value": "T1083",
+                "in_project": false,
+                "seen_by": [
+                  "VT · VMRay"
+                ]
+              },
+              {
+                "value": "T1089",
+                "in_project": false,
+                "seen_by": [
+                  "VT · CAPE Sandbox"
+                ]
+              },
+              {
+                "value": "T1106",
+                "in_project": false,
+                "seen_by": [
+                  "VT · CAPE Sandbox"
+                ]
+              },
+              {
+                "value": "T1113",
+                "in_project": true,
+                "seen_by": [
+                  "VT · VMRay"
+                ]
+              },
+              {
+                "value": "T1119",
+                "in_project": false,
+                "seen_by": [
+                  "VT · VMRay"
+                ]
+              },
+              {
+                "value": "T1562",
+                "in_project": false,
+                "seen_by": [
+                  "VT · CAPE Sandbox"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "impact_categories",
+            "title": "Nhóm tác động",
+            "project": 2,
+            "observing_sources": [
+              "VT · Dr.Web vxCube",
+              "VT · SecondWrite",
+              "VT · VMRay",
+              "VT · VirusTotal Jujubox"
+            ],
+            "confirmed": {
+              "hits": 1,
+              "total": 2,
+              "rate": 0.5,
+              "ci95": [
+                0.095,
+                0.905
+              ]
+            },
+            "recall": {
+              "hits": 1,
+              "total": 1,
+              "rate": 1.0,
+              "ci95": [
+                0.207,
+                1.0
+              ]
+            },
+            "items": [
+              {
+                "value": "Đánh cắp thông tin đăng nhập/dữ liệu",
+                "in_project": true,
+                "seen_by": [
+                  "VT · Dr.Web vxCube",
+                  "VT · SecondWrite",
+                  "VT · VMRay",
+                  "VT · VirusTotal Jujubox"
+                ]
+              },
+              {
+                "value": "Liên lạc với hạ tầng tấn công",
+                "in_project": true,
+                "seen_by": []
+              }
+            ]
+          }
+        ],
+        "overall": {
+          "confirmed": {
+            "hits": 5,
+            "total": 7,
+            "rate": 0.714,
+            "ci95": [
+              0.359,
+              0.918
+            ]
+          },
+          "recall": {
+            "hits": 3,
+            "total": 14,
+            "rate": 0.214,
+            "ci95": [
+              0.076,
+              0.476
+            ]
+          }
+        },
+        "jaccard": {
+          "VT · C2AE": {
+            "family": 1.0,
+            "suspicious_destinations": 0.25,
+            "c2": 0.0,
+            "dropped_files": null,
+            "attack_techniques": 0.0,
+            "impact_categories": 0.0
+          },
+          "VT · CAPE Sandbox": {
+            "family": 0.0,
+            "suspicious_destinations": 0.0,
+            "c2": 0.0,
+            "dropped_files": null,
+            "attack_techniques": 0.083,
+            "impact_categories": 0.0
+          },
+          "VT · Dr.Web vxCube": {
+            "family": 0.0,
+            "suspicious_destinations": 0.5,
+            "c2": 0.0,
+            "dropped_files": null,
+            "attack_techniques": 0.0,
+            "impact_categories": 0.5
+          },
+          "VT · SecondWrite": {
+            "family": 0.0,
+            "suspicious_destinations": 0.25,
+            "c2": 0.0,
+            "dropped_files": null,
+            "attack_techniques": 0.0,
+            "impact_categories": 0.5
+          },
+          "VT · VMRay": {
+            "family": 0.0,
+            "suspicious_destinations": 0.143,
+            "c2": 0.0,
+            "dropped_files": 0.0,
+            "attack_techniques": 0.133,
+            "impact_categories": 0.5
+          },
+          "VT · VirusTotal Cuckoofork": {
+            "family": 0.0,
+            "suspicious_destinations": 0.0,
+            "c2": 0.0,
+            "dropped_files": null,
+            "attack_techniques": 0.0,
+            "impact_categories": 0.0
+          },
+          "VT · VirusTotal Jujubox": {
+            "family": 0.0,
+            "suspicious_destinations": 0.2,
+            "c2": 0.0,
+            "dropped_files": null,
+            "attack_techniques": 0.0,
+            "impact_categories": 0.5
+          }
+        },
+        "note": "Tham chiếu là đồng thuận của các sandbox độc lập với nguồn mà dự án đã phân tích, không phải nhãn của người. Tỉ lệ được xác nhận: phần kết luận của dự án mà ít nhất một sandbox khác cũng thấy. Độ phủ: phần mục mà ít nhất 2 sandbox khác cùng thấy và dự án cũng tìm ra. Một chiều chỉ được tính khi có sandbox khác quan sát được chiều đó; khoảng tin cậy 95% theo Wilson.",
+        "sandbox_url": "https://www.virustotal.com/gui/file/28c6a16b95f2ac819fcafd58f2d9cc4462450b4e4a8be2dd028fffc3422acd3c/behavior",
+        "virustotal_sha256": "28c6a16b95f2ac819fcafd58f2d9cc4462450b4e4a8be2dd028fffc3422acd3c"
+      }
+    }
+  ],
+  "dimensions": {
+    "family": {
+      "title": "Họ mã độc",
+      "confirmed": {
+        "hits": 1,
+        "total": 1,
+        "rate": 1.0,
+        "ci95": [
+          0.207,
+          1.0
+        ]
+      },
+      "recall": {
+        "hits": 0,
+        "total": 0,
+        "rate": null,
+        "ci95": null
+      }
+    },
+    "suspicious_destinations": {
+      "title": "Đích mạng đáng ngờ",
+      "confirmed": {
+        "hits": 1,
+        "total": 2,
+        "rate": 0.5,
+        "ci95": [
+          0.095,
+          0.905
+        ]
+      },
+      "recall": {
+        "hits": 1,
+        "total": 5,
+        "rate": 0.2,
+        "ci95": [
+          0.036,
+          0.624
+        ]
+      }
+    },
+    "c2": {
+      "title": "C2 (cấu hình hoặc nguồn tình báo)",
+      "confirmed": {
+        "hits": 0,
+        "total": 0,
+        "rate": null,
+        "ci95": null
+      },
+      "recall": {
+        "hits": 0,
+        "total": 0,
+        "rate": null,
+        "ci95": null
+      }
+    },
+    "dropped_files": {
+      "title": "Tệp thả ra (SHA256)",
+      "confirmed": {
+        "hits": 0,
+        "total": 0,
+        "rate": null,
+        "ci95": null
+      },
+      "recall": {
+        "hits": 0,
+        "total": 0,
+        "rate": null,
+        "ci95": null
+      }
+    },
+    "attack_techniques": {
+      "title": "Kỹ thuật ATT&CK (mức kỹ thuật cha)",
+      "confirmed": {
+        "hits": 2,
+        "total": 2,
+        "rate": 1.0,
+        "ci95": [
+          0.342,
+          1.0
+        ]
+      },
+      "recall": {
+        "hits": 1,
+        "total": 8,
+        "rate": 0.125,
+        "ci95": [
+          0.022,
+          0.471
+        ]
+      }
+    },
+    "impact_categories": {
+      "title": "Nhóm tác động",
+      "confirmed": {
+        "hits": 1,
+        "total": 2,
+        "rate": 0.5,
+        "ci95": [
+          0.095,
+          0.905
+        ]
+      },
+      "recall": {
+        "hits": 1,
+        "total": 1,
+        "rate": 1.0,
+        "ci95": [
+          0.207,
+          1.0
+        ]
+      }
+    }
+  },
+  "overall": {
+    "confirmed": {
+      "hits": 5,
+      "total": 7,
+      "rate": 0.714,
+      "ci95": [
+        0.359,
+        0.918
+      ]
+    },
+    "recall": {
+      "hits": 3,
+      "total": 14,
+      "rate": 0.214,
+      "ci95": [
+        0.076,
+        0.476
+      ]
+    }
+  }
+}

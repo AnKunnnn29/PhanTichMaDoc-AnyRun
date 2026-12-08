@@ -1205,6 +1205,94 @@ function renderSandboxComparison(data, root, add, fold) {
   viaFile.onclick = () => compareWithTriage(overview.files[0], dynamic.files[0], true);
 }
 
+async function compareWithVirusTotal() {
+  toast('Đang lấy báo cáo các sandbox trên VirusTotal và đối chiếu (có thể mất 1–2 phút)...');
+  try {
+    const r = await fetch(`/api/cases/${encodeURIComponent(G.data.case_id)}/compare/virustotal`, { method: 'POST' });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error);
+    G.data.multi_source = j.data.multi_source;
+    renderEvidencePanel(G.data);
+    toast(`Đã đối chiếu với ${j.data.multi_source.sources.length} sandbox`);
+  } catch (e) {
+    toast(e.message, 'err');
+  }
+}
+
+function pctText(block) {
+  if (!block || block.rate == null) return 'chưa đủ dữ liệu';
+  const [low, high] = block.ci95;
+  return `${(block.rate * 100).toFixed(1)}% (${block.hits}/${block.total}) · KTC95% ${Math.round(low * 100)}–${Math.round(high * 100)}%`;
+}
+
+function renderMultiSource(data, root, add, fold) {
+  if (!data.case_id) return;
+  const section = add(root, 'section', undefined, 'card case-agent');
+  add(section, 'h3', 'Đối chiếu nhiều sandbox (VirusTotal)');
+  const multi = data.multi_source;
+  if (multi) {
+    add(section, 'p', `${multi.project_source} so với ${multi.sources.length} sandbox độc lập chạy cùng mẫu: ${multi.sources.join(', ')}`);
+    if (multi.relation && multi.relation !== 'same_file') {
+      add(section, 'p', 'Lưu ý: VirusTotal chỉ có báo cáo cho một tệp con trong lần chạy của hồ sơ này (ví dụ một payload trong tệp nén), '
+        + 'nên phạm vi hẹp hơn hồ sơ. Không dùng số liệu dưới đây làm độ chính xác chung.', 'compare-warning');
+    }
+    const tiles = add(section, 'div', undefined, 'multi-tiles');
+    for (const [label, block, hint] of [
+      ['Tỉ lệ được xác nhận', multi.overall.confirmed, 'Kết luận của dự án được ≥1 sandbox khác thấy'],
+      [`Độ phủ so với đồng thuận ≥${multi.min_agree} sandbox`, multi.overall.recall, 'Mục nhiều sandbox cùng thấy mà dự án tìm ra'],
+    ]) {
+      const tile = add(tiles, 'div', undefined, 'multi-tile');
+      add(tile, 'div', label, 'multi-tile-label');
+      add(tile, 'div', block && block.rate != null ? `${(block.rate * 100).toFixed(1)}%` : '—', 'multi-tile-value');
+      add(tile, 'div', block && block.rate != null
+        ? `${block.hits}/${block.total} · KTC95% ${Math.round(block.ci95[0] * 100)}–${Math.round(block.ci95[1] * 100)}%`
+        : 'chưa đủ dữ liệu', 'multi-tile-ci');
+      add(tile, 'div', hint, 'multi-tile-hint');
+    }
+    const table = add(section, 'table', undefined, 'compare-table');
+    const head = add(add(table, 'thead'), 'tr');
+    for (const title of ['Chiều', 'Dự án', 'Được xác nhận', `Độ phủ (≥${multi.min_agree})`, 'Sandbox quan sát']) add(head, 'th', title);
+    const body = add(table, 'tbody');
+    for (const d of multi.dimensions) {
+      const tr = add(body, 'tr');
+      add(tr, 'td', d.title);
+      add(tr, 'td', d.project);
+      add(tr, 'td', pctText(d.confirmed));
+      add(tr, 'td', pctText(d.recall));
+      add(tr, 'td', d.observing_sources.length);
+    }
+    const matrixFold = fold(section, 'Jaccard từng cặp: dự án với từng sandbox');
+    const matrix = add(matrixFold, 'table', undefined, 'compare-table multi-matrix');
+    const mhead = add(add(matrix, 'thead'), 'tr');
+    add(mhead, 'th', 'Chiều');
+    for (const label of multi.sources) add(mhead, 'th', label.replace(/^VT · /, ''));
+    const mbody = add(matrix, 'tbody');
+    for (const d of multi.dimensions) {
+      const tr = add(mbody, 'tr');
+      add(tr, 'td', d.title);
+      for (const label of multi.sources) {
+        const value = (multi.jaccard[label] || {})[d.id];
+        add(tr, 'td', value == null ? '—' : value.toFixed(2));
+      }
+    }
+    const detail = fold(section, 'Chi tiết từng mục và sandbox đã thấy');
+    for (const d of multi.dimensions) {
+      if (!d.items.length) continue;
+      add(detail, 'b', d.title);
+      const list = add(detail, 'ul', undefined, 'multi-items');
+      for (const item of d.items.slice(0, 12)) {
+        add(list, 'li', `${item.in_project ? '✓ dự án' : '✗ dự án'} · ${item.seen_by.length} sandbox · ${item.value}`);
+      }
+    }
+    add(fold(section, 'Cách đọc số liệu'), 'p', multi.note);
+  } else {
+    add(section, 'p', 'Chưa đối chiếu với các sandbox của VirusTotal.');
+  }
+  const button = add(add(section, 'div', undefined, 'compare-controls'), 'button', 'Lấy từ VirusTotal và đối chiếu', 'btn btn-outline');
+  button.type = 'button';
+  button.onclick = () => compareWithVirusTotal();
+}
+
 function renderEvidencePanel(data) {
   const root = document.getElementById('evidence-content');
   if (!root) return;
@@ -1274,6 +1362,7 @@ function renderEvidencePanel(data) {
     }
   }
   renderSandboxComparison(data, root, add, fold);
+  renderMultiSource(data, root, add, fold);
   const caseAgent = data.case_agent;
   if (caseAgent) {
     const section = add(root, 'section', undefined, 'card case-agent');

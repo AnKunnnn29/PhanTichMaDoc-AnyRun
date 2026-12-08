@@ -116,7 +116,10 @@ def test_candidates_need_both_sandboxes_and_stop_on_rate_limits(monkeypatch):
     def vendors(*names):
         links = {"ANY.RUN": "https://app.any.run/tasks/3b429407-e9be-4a57-bb33-9b673e4852da",
                  "Triage": "https://tria.ge/reports/260317-xlg6lafz9j/", "CAPE": "https://www.capesandbox.com/a/1/"}
-        return [{"vendor": n, "family": "", "verdict": "", "score": "", "link": links[n]} for n in names]
+        ran = {"ANY.RUN": {"family": "wannacry", "verdict": "Malicious activity"},
+               "Triage": {"family": "wannacry", "score": "10"}, "CAPE": {"family": "WannaCry"}}
+        return [{"vendor": n, "family": "", "verdict": "", "score": "", "link": links[n], **ran[n]}
+                for n in names]
 
     samples = [{"sha256": f"{i:064x}", "file_name": f"s{i}.exe", "file_type": kind, "file_size": 10,
                 "first_seen": "", "dotnet": dotnet}
@@ -139,6 +142,8 @@ def test_candidates_need_both_sandboxes_and_stop_on_rate_limits(monkeypatch):
     assert [c["sha256"] for c in result["candidates"]] == [samples[2]["sha256"]]
     assert result["candidates"][0]["triage_id"] == "260317-xlg6lafz9j"
     assert result["candidates"][0]["other_vendors"] == "CAPE"
+    assert result["candidates"][0]["confirmed_by"] == "ANY.RUN;CAPE;Triage"
+    assert result["candidates"][0]["triage_score"] == 10
     assert result["families"]["WannaCry"] == {"signature": "WannaCry", "listing_status": "ok", "listed": 4,
                                               "looked_up": 4, "candidates": 1}
 
@@ -149,6 +154,33 @@ def test_candidates_need_both_sandboxes_and_stop_on_rate_limits(monkeypatch):
     monkeypatch.setattr(find_samples, "family_samples", lambda signature: {"status": "auth_error", "samples": []})
     with pytest.raises(SystemExit):
         find_samples.find_candidates({"WannaCry": "WannaCry"}, 5, 10, pause=0, log=lambda _: None)
+
+
+def test_candidates_must_have_run_and_be_confirmed_by_other_vendors():
+    sample = {"sha256": "a" * 64, "file_name": "s.exe", "file_type": "exe", "file_size": 1, "first_seen": "",
+              "dotnet": False}
+
+    def lookup(anyrun_verdict, triage_score, families):
+        rows = [{"vendor": "ANY.RUN", "family": families.get("ANY.RUN", ""), "verdict": anyrun_verdict, "score": "",
+                 "link": "https://app.any.run/tasks/3b429407-e9be-4a57-bb33-9b673e4852da"},
+                {"vendor": "Triage", "family": families.get("Triage", ""), "verdict": "", "score": triage_score,
+                 "link": "https://tria.ge/reports/260317-xlg6lafz9j/"}]
+        rows += [{"vendor": v, "family": f, "verdict": "", "score": "", "link": ""}
+                 for v, f in families.items() if v not in {"ANY.RUN", "Triage"}]
+        return {"status": "found", "vendors": rows}
+
+    # Tagged WannaCry, but neither sandbox saw it run (kill switch): static detection alone is not enough.
+    assert find_samples.candidate("WannaCry", "WannaCry", sample, lookup(
+        "No threats detected", "3", {"ReversingLabs": "Win64.Ransomware.WannaCry", "Intezer": "Mimikatz"})) is None
+    # Tagged Heodo, ran, but the sandboxes name another family.
+    assert find_samples.candidate("Emotet", "Heodo", sample, lookup(
+        "Malicious activity", "10", {"ANY.RUN": "danabot", "Triage": "danabot"})) is None
+    # One vendor agreeing is below the default of two.
+    assert find_samples.candidate("RedLine", "RedLineStealer", sample, lookup(
+        "Malicious activity", "10", {"Triage": "redline"})) is None
+    row = find_samples.candidate("RedLine", "RedLineStealer", sample, lookup(
+        "Malicious activity", "10", {"Triage": "redline", "Intezer": "RedLine Stealer", "Spamhaus_HBL": "suspicious"}))
+    assert row["confirmed_by"] == "Intezer;Triage" and row["anyrun_verdict"] == "Malicious activity"
 
 
 def _agent_payload(severity="high", techniques=("T1486",), findings=(), ioc_mode="llm", case_mode="llm"):

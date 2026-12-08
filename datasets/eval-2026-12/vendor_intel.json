@@ -1,0 +1,2862 @@
+{
+  "retrieved_at": "2026-12-08T01:48:18Z",
+  "source": "https://mb-api.abuse.ch/api/v1/ get_info",
+  "samples": [
+    {
+      "id": "wannacry-0",
+      "kind": "case",
+      "sha256": "86f393d07fa3fe2d6027a59bbcea97747908f5aed1fa9fcfc6511b779c8dae3b",
+      "query_status": "hash_not_found"
+    },
+    {
+      "id": "redline-0",
+      "kind": "case",
+      "sha256": "28c6a16b95f2ac819fcafd58f2d9cc4462450b4e4a8be2dd028fffc3422acd3c",
+      "query_status": "ok",
+      "signature": "RedLineStealer",
+      "tags": [
+        "exe",
+        "RedLineStealer"
+      ],
+      "vendor_intel": {
+        "ANY.RUN": [
+          {
+            "malware_family": "redline",
+            "verdict": "Malicious activity",
+            "file_name": "28c6a16b95f2ac819fcafd58f2d9cc4462450b4e4a8be2dd028fffc3422acd3c.zip",
+            "date": "2023-11-03 02:15:33",
+            "analysis_url": "https://app.any.run/tasks/b6ce783f-3bc1-4ed0-9736-0cd9b20f4a8a",
+            "tags": [
+              "stealer",
+              "redline"
+            ]
+          }
+        ],
+        "CERT-PL_MWDB": {
+          "detection": "redlinestealer",
+          "link": "https://mwdb.cert.pl/sample/28c6a16b95f2ac819fcafd58f2d9cc4462450b4e4a8be2dd028fffc3422acd3c/"
+        },
+        "YOROI_YOMI": {
+          "detection": "Malicious File",
+          "score": "1.00"
+        },
+        "vxCube": {
+          "verdict": "malware2",
+          "maliciousness": "100",
+          "behaviour": [
+            {
+              "threat_level": "suspicious",
+              "rule": "Sending a TCP request to an infection source"
+            },
+            {
+              "threat_level": "suspicious",
+              "rule": "Stealing user critical data"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Searching for the window"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Searching for analyzing tools"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a window"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Сreating synchronization primitives"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "DNS request"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Sending a custom TCP request"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Using the Windows Management Instrumentation requests"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Reading critical registry keys"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a file"
+            }
+          ]
+        },
+        "Intezer": {
+          "verdict": "unknown",
+          "family_name": null,
+          "analysis_url": "https://analyze.intezer.com/analyses/ff08ba21-f840-487a-b3a9-145b314491a4?utm_source=MalwareBazaar"
+        },
+        "InQuest": {
+          "verdict": "MALICIOUS",
+          "url": null,
+          "details": [
+            {
+              "category": "info",
+              "title": "Windows PE Executable",
+              "description": "Found a Windows Portable Executable (PE) binary. Depending on context, the presence of a binary is suspicious or malicious."
+            }
+          ]
+        },
+        "CAPE": {
+          "detection": null,
+          "link": "https://www.capesandbox.com/analysis/457766/"
+        },
+        "Triage": {
+          "malware_family": null,
+          "score": "9",
+          "link": "https://tria.ge/reports/231102-l3x3lacd37/",
+          "tags": [
+            "discovery",
+            "evasion",
+            "spyware",
+            "stealer",
+            "themida",
+            "trojan"
+          ],
+          "signatures": [
+            {
+              "signature": "Identifies VirtualBox via ACPI registry values (likely anti-VM)",
+              "score": "9"
+            },
+            {
+              "signature": "Checks BIOS information in registry",
+              "score": "7"
+            },
+            {
+              "signature": "Reads user/profile data of web browsers",
+              "score": "7"
+            },
+            {
+              "signature": "Themida packer",
+              "score": "7"
+            },
+            {
+              "signature": "Accesses cryptocurrency files/wallets, possible credential harvesting",
+              "score": "6"
+            },
+            {
+              "signature": "Checks installed software on the system",
+              "score": "6"
+            },
+            {
+              "signature": "Checks whether UAC is enabled",
+              "score": "6"
+            },
+            {
+              "signature": "Suspicious use of NtSetInformationThreadHideFromDebugger",
+              "score": "5"
+            },
+            {
+              "signature": "Suspicious behavior: EnumeratesProcesses",
+              "score": null
+            },
+            {
+              "signature": "Suspicious use of AdjustPrivilegeToken",
+              "score": null
+            }
+          ],
+          "malware_config": []
+        },
+        "ReversingLabs": {
+          "threat_name": "Win32.Trojan.Privateloader",
+          "status": "MALICIOUS",
+          "first_seen": "2023-11-02 11:01:53",
+          "scanner_count": "24",
+          "scanner_match": "20",
+          "scanner_percent": "83.33"
+        },
+        "Spamhaus_HBL": [
+          {
+            "detection": "suspicious",
+            "link": "https://www.spamhaus.org/hbl/"
+          }
+        ],
+        "UnpacMe": [
+          {
+            "sha256_hash": "6851e02d3f4b8179b975f00bbc86602a2f2f84524f548876eb656db7ea5eaa9c",
+            "md5_hash": "c5124caf4aea3a83b63a9108fe0dcef8",
+            "sha1_hash": "a43a5a59038fca5a63fa526277f241f855177ce6",
+            "detections": [],
+            "link": "https://www.unpac.me/results/0661a1b8-bcd2-4bad-a7e7-6fd51003f9c1/"
+          },
+          {
+            "sha256_hash": "28c6a16b95f2ac819fcafd58f2d9cc4462450b4e4a8be2dd028fffc3422acd3c",
+            "md5_hash": "ef6701ae3422f881eb14ade7b2d15f32",
+            "sha1_hash": "604ef9bc6268bd7b319c779926588692362d186e",
+            "detections": [],
+            "link": "https://www.unpac.me/results/0661a1b8-bcd2-4bad-a7e7-6fd51003f9c1/"
+          }
+        ],
+        "VMRay": {
+          "verdict": "malicious",
+          "malware_family": null,
+          "report_link": "https://www.vmray.com/analyses/_mb/28c6a16b95f2/report/overview.html"
+        },
+        "FileScan-IO": {
+          "verdict": "SUSPICIOUS",
+          "threatlevel": "0.5",
+          "confidence": "0.8888888888888888",
+          "report_link": "https://www.filescan.io/uploads/65437413a6fa5eab936d6e93/reports/40624dd9-7b1c-445c-91bf-08af8485896d/overview"
+        }
+      }
+    },
+    {
+      "id": "wannacry-1",
+      "kind": "candidate",
+      "sha256": "c08c3354bea091ba3ab640b8131ebf750eb35c064accb95d8d4d7a2760ac1bd1",
+      "query_status": "ok",
+      "signature": "WannaCry",
+      "tags": [
+        "dionaea",
+        "exe",
+        "WannaCry"
+      ],
+      "vendor_intel": {
+        "ANY.RUN": [
+          {
+            "malware_family": null,
+            "verdict": "No threats detected",
+            "file_name": "exe",
+            "date": "2026-11-16 12:17:13",
+            "analysis_url": "https://app.any.run/tasks/a4c8d0e3-2dd6-4501-96d6-b4bc00b28ddf",
+            "tags": []
+          }
+        ],
+        "CERT-PL_MWDB": {
+          "detection": null,
+          "link": "https://mwdb.cert.pl/sample/c08c3354bea091ba3ab640b8131ebf750eb35c064accb95d8d4d7a2760ac1bd1/"
+        },
+        "YOROI_YOMI": {
+          "detection": "Malicious File",
+          "score": "1.00"
+        },
+        "vxCube": {
+          "verdict": "malware2",
+          "maliciousness": "100",
+          "behaviour": []
+        },
+        "Intezer": {
+          "verdict": "malicious",
+          "family_name": "Mimikatz",
+          "analysis_url": "https://analyze.intezer.com/analyses/bcd1abef-595c-4a48-9cd6-41b9af7cc14f?utm_source=MalwareBazaar"
+        },
+        "CAPE": {
+          "detection": null,
+          "link": "https://www.capesandbox.com/analysis/100310/"
+        },
+        "Triage": {
+          "malware_family": null,
+          "score": "3",
+          "link": "https://tria.ge/reports/261116-pfhaeadx7p/",
+          "tags": [],
+          "signatures": [],
+          "malware_config": []
+        },
+        "ReversingLabs": {
+          "threat_name": "Win64.Ransomware.WannaCry",
+          "status": "MALICIOUS",
+          "first_seen": "2026-11-16 13:10:07",
+          "scanner_count": "23",
+          "scanner_match": "21",
+          "scanner_percent": "91.30"
+        },
+        "Spamhaus_HBL": [
+          {
+            "detection": "suspicious",
+            "link": "https://www.spamhaus.org/hbl/"
+          }
+        ],
+        "UnpacMe": [
+          {
+            "sha256_hash": "c08c3354bea091ba3ab640b8131ebf750eb35c064accb95d8d4d7a2760ac1bd1",
+            "md5_hash": "7a672ed109ee10c8978443a0695049aa",
+            "sha1_hash": "e394007ba55f30b696e14d4c91bc2d5ba07d1fd1",
+            "detections": [
+              "triage_wannacry_ransomware",
+              "WannaCry_Ransomware"
+            ],
+            "link": "https://www.unpac.me/results/8e527f76-ecb8-4406-b899-d1a944e63b43/"
+          }
+        ],
+        "FileScan-IO": {
+          "verdict": "MALICIOUS",
+          "threatlevel": "1.0",
+          "confidence": "1.0",
+          "report_link": "https://www.filescan.io/uploads/6afaf4073c963e7aa9f26389/reports/0980c787-d15c-4094-89fd-ab79f41ecf42/overview"
+        },
+        "Kaspersky": {
+          "verdict": "Malware",
+          "file_type": "dll x64",
+          "first_seen": "",
+          "last_seen": "",
+          "hitscount": 0,
+          "report_link": "https://opentip.kaspersky.com/c08c3354bea091ba3ab640b8131ebf750eb35c064accb95d8d4d7a2760ac1bd1/results?tab=lookup",
+          "detections": []
+        }
+      }
+    },
+    {
+      "id": "wannacry-2",
+      "kind": "candidate",
+      "sha256": "aa1405a9371c9101b37b4e334ebb3fb226ded2374d18c6bebe9fe26cd9a73cc2",
+      "query_status": "ok",
+      "signature": "WannaCry",
+      "tags": [
+        "dionaea",
+        "exe",
+        "WannaCry"
+      ],
+      "vendor_intel": {
+        "ANY.RUN": [
+          {
+            "malware_family": null,
+            "verdict": "No threats detected",
+            "file_name": "exe",
+            "date": "2026-11-16 07:19:10",
+            "analysis_url": "https://app.any.run/tasks/30be0527-4636-41f9-b183-ced48c5aac25",
+            "tags": []
+          }
+        ],
+        "CERT-PL_MWDB": {
+          "detection": null,
+          "link": "https://mwdb.cert.pl/sample/aa1405a9371c9101b37b4e334ebb3fb226ded2374d18c6bebe9fe26cd9a73cc2/"
+        },
+        "YOROI_YOMI": {
+          "detection": "Malicious File",
+          "score": "1.00"
+        },
+        "vxCube": {
+          "verdict": "malware2",
+          "maliciousness": "100",
+          "behaviour": [
+            {
+              "threat_level": "neutral",
+              "rule": "Sending a custom TCP request"
+            }
+          ]
+        },
+        "Intezer": {
+          "verdict": "malicious",
+          "family_name": "Mimikatz",
+          "analysis_url": "https://analyze.intezer.com/analyses/0077a790-6d6c-4b76-b416-94ef3daf9c41?utm_source=MalwareBazaar"
+        },
+        "CAPE": {
+          "detection": null,
+          "link": "https://www.capesandbox.com/analysis/100251/"
+        },
+        "Triage": {
+          "malware_family": null,
+          "score": "3",
+          "link": "https://tria.ge/reports/261116-h3epgafs9t/",
+          "tags": [],
+          "signatures": [],
+          "malware_config": []
+        },
+        "ReversingLabs": {
+          "threat_name": "Win64.Ransomware.WannaCry",
+          "status": "MALICIOUS",
+          "first_seen": "2020-11-19 04:40:00",
+          "scanner_count": "39",
+          "scanner_match": "31",
+          "scanner_percent": "79.49"
+        },
+        "Spamhaus_HBL": [
+          {
+            "detection": "suspicious",
+            "link": "https://www.spamhaus.org/hbl/"
+          }
+        ],
+        "UnpacMe": [
+          {
+            "sha256_hash": "aa1405a9371c9101b37b4e334ebb3fb226ded2374d18c6bebe9fe26cd9a73cc2",
+            "md5_hash": "0c68b0e9ae5b0a180e1d7a4439ecb925",
+            "sha1_hash": "8fb057d965f89a34b785a21a1d379e320f1b30d0",
+            "detections": [
+              "WannaCry",
+              "ransomware_windows_wannacry",
+              "WannaCry_Ransomware"
+            ],
+            "link": "https://www.unpac.me/results/35cf88c7-a487-48c3-a016-a42b12607d38/"
+          }
+        ],
+        "FileScan-IO": {
+          "verdict": "MALICIOUS",
+          "threatlevel": "1.0",
+          "confidence": "1.0",
+          "report_link": "https://www.filescan.io/uploads/6afaad8ca572a7df9bc1477e/reports/0934c3b3-58e6-4663-ade6-4bff4a1b861f/overview"
+        },
+        "Kaspersky": {
+          "verdict": "Malware",
+          "file_type": "dll x64",
+          "first_seen": "2020-08-13T00:22:00Z",
+          "last_seen": "2020-10-02T04:16:00Z",
+          "hitscount": 10,
+          "report_link": "https://opentip.kaspersky.com/aa1405a9371c9101b37b4e334ebb3fb226ded2374d18c6bebe9fe26cd9a73cc2/results?tab=lookup",
+          "detections": []
+        }
+      }
+    },
+    {
+      "id": "wannacry-3",
+      "kind": "candidate",
+      "sha256": "7c47f9d4b9496f75a37f5faae7c182da88c486de1025f2ad19ffe0fa6a61d8b3",
+      "query_status": "ok",
+      "signature": "WannaCry",
+      "tags": [
+        "dionaea",
+        "exe",
+        "WannaCry"
+      ],
+      "vendor_intel": {
+        "ANY.RUN": [
+          {
+            "malware_family": null,
+            "verdict": "No threats detected",
+            "file_name": "exe",
+            "date": "2026-11-16 02:17:42",
+            "analysis_url": "https://app.any.run/tasks/27df4b1f-e1e4-482a-a6b8-804a62ba6423",
+            "tags": []
+          }
+        ],
+        "CERT-PL_MWDB": {
+          "detection": null,
+          "link": "https://mwdb.cert.pl/sample/7c47f9d4b9496f75a37f5faae7c182da88c486de1025f2ad19ffe0fa6a61d8b3/"
+        },
+        "YOROI_YOMI": {
+          "detection": "Malicious File",
+          "score": "1.00"
+        },
+        "vxCube": {
+          "verdict": "malware2",
+          "maliciousness": "100",
+          "behaviour": [
+            {
+              "threat_level": "neutral",
+              "rule": "Sending a custom TCP request"
+            }
+          ]
+        },
+        "Intezer": {
+          "verdict": "malicious",
+          "family_name": "Mimikatz",
+          "analysis_url": "https://analyze.intezer.com/analyses/c365d99e-e437-499c-afda-1129c59ee9b1?utm_source=MalwareBazaar"
+        },
+        "CAPE": {
+          "detection": null,
+          "link": "https://www.capesandbox.com/analysis/100243/"
+        },
+        "Triage": {
+          "malware_family": null,
+          "score": "3",
+          "link": "https://tria.ge/reports/261116-cwyacaws8p/",
+          "tags": [],
+          "signatures": [],
+          "malware_config": []
+        },
+        "ReversingLabs": {
+          "threat_name": "Win64.Ransomware.WannaCry",
+          "status": "MALICIOUS",
+          "first_seen": "2026-11-16 02:16:21",
+          "scanner_count": "24",
+          "scanner_match": "22",
+          "scanner_percent": "91.67"
+        },
+        "Spamhaus_HBL": [
+          {
+            "detection": "suspicious",
+            "link": "https://www.spamhaus.org/hbl/"
+          }
+        ],
+        "UnpacMe": [
+          {
+            "sha256_hash": "7c47f9d4b9496f75a37f5faae7c182da88c486de1025f2ad19ffe0fa6a61d8b3",
+            "md5_hash": "b2c7385fdef634c89a6531a7450f3711",
+            "sha1_hash": "7a79726f7ec9d1f77f04238b46c08f1193987e02",
+            "detections": [
+              "WannaCry",
+              "ransomware_windows_wannacry",
+              "WannaCry_Ransomware"
+            ],
+            "link": "https://www.unpac.me/results/c8b812e9-8954-4359-b1b7-0b43011676d5/"
+          }
+        ],
+        "FileScan-IO": {
+          "verdict": null,
+          "threatlevel": null,
+          "confidence": null,
+          "report_link": "https://www.filescan.io/uploads/6afa676d809c534f4fe005cf/reports//overview"
+        },
+        "Kaspersky": {
+          "verdict": "Malware",
+          "file_type": "dll x64",
+          "first_seen": "2018-12-01T17:30:00Z",
+          "last_seen": "2022-07-28T19:33:00Z",
+          "hitscount": 100,
+          "report_link": "https://opentip.kaspersky.com/7c47f9d4b9496f75a37f5faae7c182da88c486de1025f2ad19ffe0fa6a61d8b3/results?tab=lookup",
+          "detections": []
+        }
+      }
+    },
+    {
+      "id": "wannacry-4",
+      "kind": "candidate",
+      "sha256": "742aa247d5a8a4766fd7daedc8b8b281f6321fe425f19a2e311a53fdc9e7dd12",
+      "query_status": "ok",
+      "signature": "WannaCry",
+      "tags": [
+        "dionaea",
+        "exe",
+        "WannaCry"
+      ],
+      "vendor_intel": {
+        "ANY.RUN": [
+          {
+            "malware_family": null,
+            "verdict": "No threats detected",
+            "file_name": "exe",
+            "date": "2026-11-16 02:17:42",
+            "analysis_url": "https://app.any.run/tasks/521d6069-da61-4c8d-977f-084c5ded971b",
+            "tags": []
+          }
+        ],
+        "CERT-PL_MWDB": {
+          "detection": null,
+          "link": "https://mwdb.cert.pl/sample/742aa247d5a8a4766fd7daedc8b8b281f6321fe425f19a2e311a53fdc9e7dd12/"
+        },
+        "YOROI_YOMI": {
+          "detection": "Malicious File",
+          "score": "1.00"
+        },
+        "vxCube": {
+          "verdict": "malware2",
+          "maliciousness": "100",
+          "behaviour": []
+        },
+        "Intezer": {
+          "verdict": "malicious",
+          "family_name": "Mimikatz",
+          "analysis_url": "https://analyze.intezer.com/analyses/6b69c5c1-b160-4fb1-ad33-bfa179d22d49?utm_source=MalwareBazaar"
+        },
+        "CAPE": {
+          "detection": null,
+          "link": "https://www.capesandbox.com/analysis/100242/"
+        },
+        "Triage": {
+          "malware_family": null,
+          "score": "3",
+          "link": "https://tria.ge/reports/261116-cwyacaws8n/",
+          "tags": [],
+          "signatures": [],
+          "malware_config": []
+        },
+        "ReversingLabs": {
+          "threat_name": "Win64.Ransomware.WannaCry",
+          "status": "MALICIOUS",
+          "first_seen": "2026-11-16 02:16:20",
+          "scanner_count": "24",
+          "scanner_match": "22",
+          "scanner_percent": "91.67"
+        },
+        "Spamhaus_HBL": [
+          {
+            "detection": "suspicious",
+            "link": "https://www.spamhaus.org/hbl/"
+          }
+        ],
+        "UnpacMe": [
+          {
+            "sha256_hash": "742aa247d5a8a4766fd7daedc8b8b281f6321fe425f19a2e311a53fdc9e7dd12",
+            "md5_hash": "439cd9a053509a47c340df134f88b0a2",
+            "sha1_hash": "c5c01876e0f49233c3979d7371d61f55b095ffa3",
+            "detections": [
+              "WannaCry",
+              "ransomware_windows_wannacry",
+              "WannaCry_Ransomware"
+            ],
+            "link": "https://www.unpac.me/results/b66690cf-db9d-421e-985c-8b7c0aae7720/"
+          }
+        ],
+        "FileScan-IO": {
+          "verdict": "MALICIOUS",
+          "threatlevel": "1.0",
+          "confidence": "1.0",
+          "report_link": "https://www.filescan.io/uploads/6afa676c8954ab808b14a6ae/reports/7d9d7366-abaa-4128-8c9f-14050674893b/overview"
+        },
+        "Kaspersky": {
+          "verdict": "Malware",
+          "file_type": "dll x64",
+          "first_seen": "",
+          "last_seen": "",
+          "hitscount": 0,
+          "report_link": "https://opentip.kaspersky.com/742aa247d5a8a4766fd7daedc8b8b281f6321fe425f19a2e311a53fdc9e7dd12/results?tab=lookup",
+          "detections": []
+        }
+      }
+    },
+    {
+      "id": "wannacry-5",
+      "kind": "candidate",
+      "sha256": "107bde9126611222a6c6622985635e3c5bcf8cc11a080a1a1431facc19897eee",
+      "query_status": "ok",
+      "signature": "WannaCry",
+      "tags": [
+        "dionaea",
+        "exe",
+        "WannaCry"
+      ],
+      "vendor_intel": {
+        "ANY.RUN": [
+          {
+            "malware_family": null,
+            "verdict": "No threats detected",
+            "file_name": "exe",
+            "date": "2026-11-15 01:23:54",
+            "analysis_url": "https://app.any.run/tasks/d094c34e-6e85-4677-ae05-273ff65edf1b",
+            "tags": []
+          }
+        ],
+        "CERT-PL_MWDB": {
+          "detection": null,
+          "link": "https://mwdb.cert.pl/sample/107bde9126611222a6c6622985635e3c5bcf8cc11a080a1a1431facc19897eee/"
+        },
+        "vxCube": {
+          "verdict": "malware2",
+          "maliciousness": "100",
+          "behaviour": [
+            {
+              "threat_level": "neutral",
+              "rule": "Sending a custom TCP request"
+            }
+          ]
+        },
+        "Intezer": {
+          "verdict": "malicious",
+          "family_name": "Mimikatz",
+          "analysis_url": "https://analyze.intezer.com/analyses/0da5e8a0-a4a4-464a-96f4-a24e4bff451f?utm_source=MalwareBazaar"
+        },
+        "CAPE": {
+          "detection": null,
+          "link": "https://www.capesandbox.com/analysis/100097/"
+        },
+        "Triage": {
+          "malware_family": null,
+          "score": "3",
+          "link": "https://tria.ge/reports/261115-bmcrlsfy8y/",
+          "tags": [],
+          "signatures": [],
+          "malware_config": []
+        },
+        "ReversingLabs": {
+          "threat_name": "Win64.Ransomware.WannaCry",
+          "status": "MALICIOUS",
+          "first_seen": "2026-11-15 01:15:27",
+          "scanner_count": "24",
+          "scanner_match": "23",
+          "scanner_percent": "95.83"
+        },
+        "Spamhaus_HBL": [
+          {
+            "detection": "suspicious",
+            "link": "https://www.spamhaus.org/hbl/"
+          }
+        ],
+        "UnpacMe": [
+          {
+            "sha256_hash": "107bde9126611222a6c6622985635e3c5bcf8cc11a080a1a1431facc19897eee",
+            "md5_hash": "f3512a1f3d2220e9bfe5914e91364398",
+            "sha1_hash": "c613ccce8d3fc089e4ace08002dcadd97d051d0f",
+            "detections": [
+              "WannaCry",
+              "ransomware_windows_wannacry",
+              "WannaCry_Ransomware"
+            ],
+            "link": "https://www.unpac.me/results/5525a55e-735a-4ea8-9399-d491a7877b4b/"
+          }
+        ],
+        "FileScan-IO": {
+          "verdict": "MALICIOUS",
+          "threatlevel": "1.0",
+          "confidence": "1.0",
+          "report_link": "https://www.filescan.io/uploads/6af907a5c37481829193a788/reports/d79deee8-0fac-4864-a097-d251d1d35e26/overview"
+        },
+        "Kaspersky": {
+          "verdict": "Malware",
+          "file_type": "dll x64",
+          "first_seen": "",
+          "last_seen": "",
+          "hitscount": 0,
+          "report_link": "https://opentip.kaspersky.com/107bde9126611222a6c6622985635e3c5bcf8cc11a080a1a1431facc19897eee/results?tab=lookup",
+          "detections": []
+        }
+      }
+    },
+    {
+      "id": "emotet-1",
+      "kind": "candidate",
+      "sha256": "76dbfc90cc9071aecfccf8fc7a866aa4c5cc5e26a229d9ab887eee67256435b3",
+      "query_status": "ok",
+      "signature": "Heodo",
+      "tags": [
+        "134-122-204-169",
+        "156-247-41-94",
+        "com",
+        "Emotet",
+        "Heodo",
+        "KHM"
+      ],
+      "vendor_intel": {
+        "ANY.RUN": [
+          {
+            "malware_family": "danabot",
+            "verdict": "Malicious activity",
+            "file_name": "exe",
+            "date": "2026-09-26 00:45:16",
+            "analysis_url": "https://app.any.run/tasks/bfcab105-14e7-45a5-b80e-a1ba14f24977",
+            "tags": [
+              "generic",
+              "stealer",
+              "danabot",
+              "loader",
+              "lua"
+            ]
+          }
+        ],
+        "CERT-PL_MWDB": {
+          "detection": null,
+          "link": "https://mwdb.cert.pl/sample/76dbfc90cc9071aecfccf8fc7a866aa4c5cc5e26a229d9ab887eee67256435b3/"
+        },
+        "YOROI_YOMI": {
+          "detection": "Malicious File",
+          "score": "1.00"
+        },
+        "vxCube": {
+          "verdict": "malware2",
+          "maliciousness": "100",
+          "behaviour": [
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a file in the %temp% subdirectories"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a window"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a process from a recently created file"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Сreating synchronization primitives"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Searching for synchronization primitives"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a file"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Restart of the analyzed sample"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a process with a hidden window"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Deleting a recently created file"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Moving a file to the %temp% subdirectory"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Connection attempt"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Sending a custom TCP request"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Using the Windows Management Instrumentation requests"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a file in the %AppData% subdirectories"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Launching a process"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Forced system process termination"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Sending an HTTP GET request"
+            }
+          ]
+        },
+        "Intezer": {
+          "verdict": "unknown",
+          "family_name": null,
+          "analysis_url": "https://analyze.intezer.com/analyses/149c0a8f-a0c8-405a-a1d5-0eb091eaf080?utm_source=MalwareBazaar"
+        },
+        "CAPE": {
+          "detection": null,
+          "link": "https://www.capesandbox.com/analysis/89080/"
+        },
+        "Triage": {
+          "malware_family": "danabot",
+          "score": "10",
+          "link": "https://tria.ge/reports/260926-azrkvsaf59/",
+          "tags": [
+            "family:danabot",
+            "banker",
+            "discovery",
+            "execution",
+            "installer",
+            "trojan"
+          ],
+          "signatures": [
+            {
+              "signature": "Family: Danabot",
+              "score": "10"
+            },
+            {
+              "signature": "Downloads MZ/PE file",
+              "score": "8"
+            },
+            {
+              "signature": "Checks computer location settings",
+              "score": "7"
+            },
+            {
+              "signature": "Executes dropped EXE",
+              "score": "7"
+            },
+            {
+              "signature": "Loads dropped DLL",
+              "score": "7"
+            },
+            {
+              "signature": "Executes a VBScript file via the Windows Script Host.",
+              "score": "5"
+            },
+            {
+              "signature": "Enumerates physical storage devices",
+              "score": "3"
+            },
+            {
+              "signature": "Reads the TCP/IP host and domain name from the registry",
+              "score": "3"
+            },
+            {
+              "signature": "System Location Discovery: System Language Discovery",
+              "score": "3"
+            },
+            {
+              "signature": "Inno Setup is an open-source installation builder for Windows applications.",
+              "score": "1"
+            },
+            {
+              "signature": "Suspicious behavior: EnumeratesProcesses",
+              "score": null
+            },
+            {
+              "signature": "Suspicious use of FindShellTrayWindow",
+              "score": null
+            },
+            {
+              "signature": "Suspicious use of SetWindowsHookEx",
+              "score": null
+            },
+            {
+              "signature": "Suspicious use of WriteProcessMemory",
+              "score": null
+            }
+          ],
+          "malware_config": []
+        },
+        "ReversingLabs": {
+          "threat_name": "Win32.Dropper.Generic",
+          "status": "SUSPICIOUS",
+          "first_seen": "2026-09-24 07:02:47",
+          "scanner_count": "38",
+          "scanner_match": "18",
+          "scanner_percent": "47.37"
+        },
+        "Spamhaus_HBL": [
+          {
+            "detection": "suspicious",
+            "link": "https://www.spamhaus.org/hbl/"
+          }
+        ],
+        "UnpacMe": [
+          {
+            "sha256_hash": "76dbfc90cc9071aecfccf8fc7a866aa4c5cc5e26a229d9ab887eee67256435b3",
+            "md5_hash": "58dcca92f169a9d3da4c7c986ebababe",
+            "sha1_hash": "ee6ba8bf7a43f6fc7281ec0d9f6e108afba448a1",
+            "detections": [],
+            "link": "https://www.unpac.me/results/b0b180a1-67e7-4468-8081-d4cef4994f9d/"
+          },
+          {
+            "sha256_hash": "eccdf06d8d7f47802514248c3950ec1971cb29a88f554c6baf9e462765beed7c",
+            "md5_hash": "416b3a26e9fd0d093231dfdbb5012574",
+            "sha1_hash": "a7a2903d6098da141e88dec34e6f94c36e76be3d",
+            "detections": [],
+            "link": "https://www.unpac.me/results/b0b180a1-67e7-4468-8081-d4cef4994f9d/"
+          },
+          {
+            "sha256_hash": "388a796580234efc95f3b1c70ad4cb44bfddc7ba0f9203bf4902b9929b136f95",
+            "md5_hash": "e4211d6d009757c078a9fac7ff4f03d4",
+            "sha1_hash": "019cd56ba687d39d12d4b13991c9a42ea6ba03da",
+            "detections": [],
+            "link": "https://www.unpac.me/results/b0b180a1-67e7-4468-8081-d4cef4994f9d/"
+          },
+          {
+            "sha256_hash": "eb1df662af7bee797540e2ea4a81669d89c218c4c4eddbeb075629c66badade6",
+            "md5_hash": "1c6e400c4019eb97f5ec705bf885adfe",
+            "sha1_hash": "1d0588ef4ef106e0a9c88136472022982842c884",
+            "detections": [],
+            "link": "https://www.unpac.me/results/b0b180a1-67e7-4468-8081-d4cef4994f9d/"
+          },
+          {
+            "sha256_hash": "b151f3a640a645f09c12bd7f867b2aa184a2f82ab007e254b3e665687d604910",
+            "md5_hash": "2dbdcee67965c63b0a6fa2511d5c01b2",
+            "sha1_hash": "95e8ab3f7d3c82fd06d545ecf3b7d80aaddc5bce",
+            "detections": [],
+            "link": "https://www.unpac.me/results/b0b180a1-67e7-4468-8081-d4cef4994f9d/"
+          }
+        ],
+        "FileScan-IO": {
+          "verdict": null,
+          "threatlevel": null,
+          "confidence": null,
+          "report_link": "https://www.filescan.io/uploads/6ab71437af6d4f9f2bfe3dd0/reports//overview"
+        },
+        "Kaspersky": {
+          "verdict": "Malware",
+          "file_type": "exe x32",
+          "first_seen": "2026-09-24T02:46:00Z",
+          "last_seen": "2026-09-27T18:11:00Z",
+          "hitscount": 100,
+          "report_link": "https://opentip.kaspersky.com/76dbfc90cc9071aecfccf8fc7a866aa4c5cc5e26a229d9ab887eee67256435b3/results?tab=lookup",
+          "detections": []
+        }
+      }
+    },
+    {
+      "id": "emotet-2",
+      "kind": "candidate",
+      "sha256": "4aed0f0c266ad694c47c0661bb5c0a4519d02fdeb9d76abade9145ec6791f77f",
+      "query_status": "ok",
+      "signature": "Heodo",
+      "tags": [
+        "Emotet",
+        "exe",
+        "Heodo",
+        "Kryptik",
+        "Packed",
+        "PyInstaller",
+        "Python"
+      ],
+      "vendor_intel": {
+        "ANY.RUN": [
+          {
+            "malware_family": null,
+            "verdict": "Malicious activity",
+            "file_name": "2025-07-25_7316a36c619c7e42918e03aacf74783c_black-basta_cobalt-strike_luca-stealer_satacom_vidar.exe",
+            "date": "2025-07-25 21:33:07",
+            "analysis_url": "https://app.any.run/tasks/da651916-7c82-47cc-a813-324045bec3de",
+            "tags": [
+              "python",
+              "exela",
+              "stealer",
+              "auto-startup",
+              "evasion",
+              "screenshot",
+              "discord",
+              "arch-doc",
+              "pyinstaller",
+              "susp-powershell",
+              "generic",
+              "ims-api",
+              "upx",
+              "rust"
+            ]
+          }
+        ],
+        "CERT-PL_MWDB": {
+          "detection": null,
+          "link": "https://mwdb.cert.pl/sample/4aed0f0c266ad694c47c0661bb5c0a4519d02fdeb9d76abade9145ec6791f77f/"
+        },
+        "YOROI_YOMI": {
+          "detection": "Malicious File",
+          "score": "1.00"
+        },
+        "vxCube": {
+          "verdict": "malware2",
+          "maliciousness": "100",
+          "behaviour": [
+            {
+              "threat_level": "malicious",
+              "rule": "Forced shutdown of a browser"
+            },
+            {
+              "threat_level": "suspicious",
+              "rule": "Launching a tool to kill processes"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a file in the %temp% subdirectories"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Restart of the analyzed sample"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a window"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Running batch commands"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a process with a hidden window"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Сreating synchronization primitives"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Connection attempt"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a file"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Launching a process"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Loading a suspicious library"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "DNS request"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Using the Windows Management Instrumentation requests"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Searching for synchronization primitives"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Enabling the 'hidden' option for recently created files"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Searching for the window"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Changing a file"
+            }
+          ]
+        },
+        "Intezer": {
+          "verdict": "suspicious",
+          "family_name": null,
+          "analysis_url": "https://analyze.intezer.com/analyses/f47fa515-b400-4bd4-bc70-dd6e136368a2?utm_source=MalwareBazaar"
+        },
+        "CAPE": {
+          "detection": "Emotet",
+          "link": "https://www.capesandbox.com/analysis/60236/"
+        },
+        "Triage": {
+          "malware_family": "exelastealer",
+          "score": "10",
+          "link": "https://tria.ge/reports/260402-vkvdesct6v/",
+          "tags": [
+            "family:exelastealer",
+            "collection",
+            "credential_access",
+            "defense_evasion",
+            "discovery",
+            "persistence",
+            "privilege_escalation",
+            "pyinstaller",
+            "spyware",
+            "stealer",
+            "upx"
+          ],
+          "signatures": [
+            {
+              "signature": "Exela Stealer",
+              "score": "10"
+            },
+            {
+              "signature": "Exelastealer family",
+              "score": "10"
+            },
+            {
+              "signature": "Grants admin privileges",
+              "score": "9"
+            },
+            {
+              "signature": "Modifies Windows Firewall",
+              "score": "8"
+            },
+            {
+              "signature": "Clipboard Data",
+              "score": "7"
+            },
+            {
+              "signature": "Loads dropped DLL",
+              "score": "7"
+            },
+            {
+              "signature": "Reads user/profile data of web browsers",
+              "score": "7"
+            },
+            {
+              "signature": "Unsecured Credentials: Credentials In Files",
+              "score": "7"
+            },
+            {
+              "signature": "Accesses cryptocurrency files/wallets, possible credential harvesting",
+              "score": "6"
+            },
+            {
+              "signature": "Contacts third-party web service commonly abused for C2",
+              "score": "6"
+            },
+            {
+              "signature": "Looks up external IP address via web service",
+              "score": "6"
+            },
+            {
+              "signature": "Network Service Discovery",
+              "score": "6"
+            },
+            {
+              "signature": "Obfuscated Files or Information: Command Obfuscation",
+              "score": "6"
+            },
+            {
+              "signature": "Enumerates processes with tasklist",
+              "score": "5"
+            },
+            {
+              "signature": "Hide Artifacts: Hidden Files and Directories",
+              "score": "5"
+            },
+            {
+              "signature": "UPX packed file",
+              "score": "5"
+            },
+            {
+              "signature": "Launches sc.exe",
+              "score": "4"
+            },
+            {
+              "signature": "Browser Information Discovery",
+              "score": "3"
+            },
+            {
+              "signature": "Event Triggered Execution: Netsh Helper DLL",
+              "score": "3"
+            },
+            {
+              "signature": "Permission Groups Discovery: Local Groups",
+              "score": "3"
+            },
+            {
+              "signature": "System Network Configuration Discovery: Wi-Fi Discovery",
+              "score": "3"
+            },
+            {
+              "signature": "System Network Connections Discovery",
+              "score": "3"
+            },
+            {
+              "signature": "Collects information from the system",
+              "score": null
+            },
+            {
+              "signature": "Detects videocard installed",
+              "score": null
+            },
+            {
+              "signature": "Gathers network information",
+              "score": null
+            },
+            {
+              "signature": "Gathers system information",
+              "score": null
+            },
+            {
+              "signature": "Runs net.exe",
+              "score": null
+            },
+            {
+              "signature": "Suspicious behavior: EnumeratesProcesses",
+              "score": null
+            },
+            {
+              "signature": "Suspicious use of AdjustPrivilegeToken",
+              "score": null
+            },
+            {
+              "signature": "Suspicious use of WriteProcessMemory",
+              "score": null
+            },
+            {
+              "signature": "Views/modifies file attributes",
+              "score": null
+            }
+          ],
+          "malware_config": []
+        },
+        "ReversingLabs": {
+          "threat_name": "Win64.Trojan.Egairtigado",
+          "status": "MALICIOUS",
+          "first_seen": "2025-07-24 18:06:03",
+          "scanner_count": "36",
+          "scanner_match": "18",
+          "scanner_percent": "50.00"
+        },
+        "Spamhaus_HBL": [
+          {
+            "detection": "suspicious",
+            "link": "https://www.spamhaus.org/hbl/"
+          }
+        ],
+        "UnpacMe": [
+          {
+            "sha256_hash": "4aed0f0c266ad694c47c0661bb5c0a4519d02fdeb9d76abade9145ec6791f77f",
+            "md5_hash": "7316a36c619c7e42918e03aacf74783c",
+            "sha1_hash": "4e29920b2d81831f74bf4babe8d08791fdfd13b0",
+            "detections": [],
+            "link": "https://www.unpac.me/results/cd8c7f14-5566-4fac-9ded-6c3cabbf3a1e/"
+          },
+          {
+            "sha256_hash": "8d5e09791b8b251676e16bdd66a7118d88b10b66ad80a87d5897fadbefb91790",
+            "md5_hash": "a5471f05fd616b0f8e582211ea470a15",
+            "sha1_hash": "cb5f8bf048dc4fc58f80bdfd2e04570dbef4730e",
+            "detections": [],
+            "link": "https://www.unpac.me/results/cd8c7f14-5566-4fac-9ded-6c3cabbf3a1e/"
+          },
+          {
+            "sha256_hash": "e1d6f78a72836ea120bd27a33ae89cbdc3f3ca7d9d0231aaa3aac91996d2fa4e",
+            "md5_hash": "11d9ac94e8cb17bd23dea89f8e757f18",
+            "sha1_hash": "d4fb80a512486821ad320c4fd67abcae63005158",
+            "detections": [],
+            "link": "https://www.unpac.me/results/cd8c7f14-5566-4fac-9ded-6c3cabbf3a1e/"
+          }
+        ],
+        "FileScan-IO": {
+          "verdict": "LIKELY_MALICIOUS",
+          "threatlevel": "0.75",
+          "confidence": "1.0",
+          "report_link": "https://www.filescan.io/uploads/69cea1a52346b9da57b9c577/reports/d220d5cb-ec15-47fe-b5a1-f4aac60c2221/overview"
+        },
+        "Kaspersky": {
+          "verdict": "Malware",
+          "file_type": "exe x64",
+          "first_seen": "2025-07-24T13:32:00Z",
+          "last_seen": "2026-04-04T13:18:00Z",
+          "hitscount": 100,
+          "report_link": "https://opentip.kaspersky.com/4aed0f0c266ad694c47c0661bb5c0a4519d02fdeb9d76abade9145ec6791f77f/results?tab=lookup",
+          "detections": []
+        }
+      }
+    },
+    {
+      "id": "emotet-3",
+      "kind": "candidate",
+      "sha256": "6da36358a6d614bd0c98973ee18b7963054c7ef085414e7e45f110fa9308ef74",
+      "query_status": "ok",
+      "signature": "Heodo",
+      "tags": [
+        "D",
+        "dropped-by-GCleaner",
+        "Emotet",
+        "EU.file",
+        "exe",
+        "Heodo"
+      ],
+      "vendor_intel": {
+        "ANY.RUN": [
+          {
+            "malware_family": null,
+            "verdict": "Malicious activity",
+            "file_name": "file",
+            "date": "2026-03-28 19:22:42",
+            "analysis_url": "https://app.any.run/tasks/43937829-124c-4757-9a35-1c2b024f4aa4",
+            "tags": [
+              "hijackloader",
+              "loader",
+              "stealer",
+              "auto-startup"
+            ]
+          }
+        ],
+        "CERT-PL_MWDB": {
+          "detection": null,
+          "link": "https://mwdb.cert.pl/sample/6da36358a6d614bd0c98973ee18b7963054c7ef085414e7e45f110fa9308ef74/"
+        },
+        "YOROI_YOMI": {
+          "detection": "Malicious File",
+          "score": "1.00"
+        },
+        "vxCube": {
+          "verdict": "malware2",
+          "maliciousness": "100",
+          "behaviour": [
+            {
+              "threat_level": "suspicious",
+              "rule": "Enabling autorun with the shell\\open\\command registry branches"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a file in the %temp% subdirectories"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a window"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a process from a recently created file"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Сreating synchronization primitives"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Searching for synchronization primitives"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a file"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a file in the %AppData% subdirectories"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Unauthorized injection to a recently created process"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Using the Windows Management Instrumentation requests"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Connection attempt"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Sending a custom TCP request"
+            }
+          ]
+        },
+        "Intezer": {
+          "verdict": "unknown",
+          "family_name": null,
+          "analysis_url": "https://analyze.intezer.com/analyses/02fb35a1-13dd-4e6f-9a6d-8a0da229d373?utm_source=MalwareBazaar"
+        },
+        "CAPE": {
+          "detection": "HijackLoader",
+          "link": "https://www.capesandbox.com/analysis/59621/"
+        },
+        "Triage": {
+          "malware_family": "hijackloader",
+          "score": "10",
+          "link": "https://tria.ge/reports/260328-x3djqscs7q/",
+          "tags": [
+            "family:hijackloader",
+            "credential_access",
+            "discovery",
+            "installer",
+            "loader",
+            "spyware",
+            "stealer"
+          ],
+          "signatures": [
+            {
+              "signature": "Detects HijackLoader (aka IDAT Loader)",
+              "score": "10"
+            },
+            {
+              "signature": "HijackLoader, IDAT loader, Ghostulse,",
+              "score": "10"
+            },
+            {
+              "signature": "Hijackloader family",
+              "score": "10"
+            },
+            {
+              "signature": "Drops file in Drivers directory",
+              "score": "8"
+            },
+            {
+              "signature": "Executes dropped EXE",
+              "score": "7"
+            },
+            {
+              "signature": "Loads dropped DLL",
+              "score": "7"
+            },
+            {
+              "signature": "Reads user/profile data of web browsers",
+              "score": "7"
+            },
+            {
+              "signature": "Unsecured Credentials: Credentials In Files",
+              "score": "7"
+            },
+            {
+              "signature": "Accesses cryptocurrency files/wallets, possible credential harvesting",
+              "score": "6"
+            },
+            {
+              "signature": "Drops file in System32 directory",
+              "score": "5"
+            },
+            {
+              "signature": "Suspicious use of SetThreadContext",
+              "score": "5"
+            },
+            {
+              "signature": "Drops file in Program Files directory",
+              "score": "4"
+            },
+            {
+              "signature": "Drops file in Windows directory",
+              "score": "4"
+            },
+            {
+              "signature": "Browser Information Discovery",
+              "score": "3"
+            },
+            {
+              "signature": "Enumerates physical storage devices",
+              "score": "3"
+            },
+            {
+              "signature": "System Location Discovery: System Language Discovery",
+              "score": "3"
+            },
+            {
+              "signature": "System Time Discovery",
+              "score": "3"
+            },
+            {
+              "signature": "Inno Setup is an open-source installation builder for Windows applications.",
+              "score": "1"
+            },
+            {
+              "signature": "Checks processor information in registry",
+              "score": null
+            },
+            {
+              "signature": "Enumerates system info in registry",
+              "score": null
+            },
+            {
+              "signature": "Modifies data under HKEY_USERS",
+              "score": null
+            },
+            {
+              "signature": "Modifies registry class",
+              "score": null
+            },
+            {
+              "signature": "Suspicious behavior: AddClipboardFormatListener",
+              "score": null
+            },
+            {
+              "signature": "Suspicious behavior: EnumeratesProcesses",
+              "score": null
+            },
+            {
+              "signature": "Suspicious behavior: GetForegroundWindowSpam",
+              "score": null
+            },
+            {
+              "signature": "Suspicious behavior: MapViewOfSection",
+              "score": null
+            },
+            {
+              "signature": "Suspicious behavior: NtCreateUserProcessBlockNonMicrosoftBinary",
+              "score": null
+            },
+            {
+              "signature": "Suspicious use of AdjustPrivilegeToken",
+              "score": null
+            },
+            {
+              "signature": "Suspicious use of FindShellTrayWindow",
+              "score": null
+            },
+            {
+              "signature": "Suspicious use of SendNotifyMessage",
+              "score": null
+            },
+            {
+              "signature": "Suspicious use of WriteProcessMemory",
+              "score": null
+            }
+          ],
+          "malware_config": []
+        },
+        "ReversingLabs": {
+          "threat_name": "Win32.Trojan.Generic",
+          "status": "SUSPICIOUS",
+          "first_seen": "2026-03-28 19:22:33",
+          "scanner_count": "24",
+          "scanner_match": "12",
+          "scanner_percent": "50.00"
+        },
+        "Spamhaus_HBL": [
+          {
+            "detection": "suspicious",
+            "link": "https://www.spamhaus.org/hbl/"
+          }
+        ],
+        "UnpacMe": [
+          {
+            "sha256_hash": "6da36358a6d614bd0c98973ee18b7963054c7ef085414e7e45f110fa9308ef74",
+            "md5_hash": "b6299145009e19412777b20cbbf99771",
+            "sha1_hash": "2c3517d490792a52b1e283457a1d31c417ba5e37",
+            "detections": [],
+            "link": "https://www.unpac.me/results/b65cf39f-a54b-4323-a1b8-9d89c8207a6e/"
+          },
+          {
+            "sha256_hash": "388a796580234efc95f3b1c70ad4cb44bfddc7ba0f9203bf4902b9929b136f95",
+            "md5_hash": "e4211d6d009757c078a9fac7ff4f03d4",
+            "sha1_hash": "019cd56ba687d39d12d4b13991c9a42ea6ba03da",
+            "detections": [],
+            "link": "https://www.unpac.me/results/b65cf39f-a54b-4323-a1b8-9d89c8207a6e/"
+          },
+          {
+            "sha256_hash": "44b8e6a310564338968158a1ed88c8535dece20acb06c5e22d87953c261dfed0",
+            "md5_hash": "9c8886759e736d3f27674e0fff63d40a",
+            "sha1_hash": "ceff6a7b106c3262d9e8496d2ab319821b100541",
+            "detections": [],
+            "link": "https://www.unpac.me/results/b65cf39f-a54b-4323-a1b8-9d89c8207a6e/"
+          },
+          {
+            "sha256_hash": "8f0beb5863d190b7b2cfe7f506f3b721ab6b9e892337a133364f2ba710931b25",
+            "md5_hash": "be3cc5717f5951662adb399d613f20cc",
+            "sha1_hash": "f776bc4344ad59fbd6950d24d3aa6dddb3df215a",
+            "detections": [],
+            "link": "https://www.unpac.me/results/b65cf39f-a54b-4323-a1b8-9d89c8207a6e/"
+          }
+        ],
+        "VMRay": {
+          "verdict": "malicious",
+          "malware_family": "GHOSTPULSE,SHADOWLADDER,HijackLoader,IDATLoader",
+          "report_link": "https://www.vmray.com/analyses/_mb/6da36358a6d6/report/overview.html"
+        },
+        "FileScan-IO": {
+          "verdict": "MALICIOUS",
+          "threatlevel": "1.0",
+          "confidence": "1.0",
+          "report_link": "https://www.filescan.io/uploads/69c82a6d972c219c8d70c5e1/reports/f168fb49-7470-461b-8f6e-9526926e9cc1/overview"
+        },
+        "Kaspersky": {
+          "verdict": "Malware",
+          "file_type": "exe x32",
+          "first_seen": "2026-03-28T13:38:00Z",
+          "last_seen": "2026-03-30T13:13:00Z",
+          "hitscount": 100,
+          "report_link": "https://opentip.kaspersky.com/6da36358a6d614bd0c98973ee18b7963054c7ef085414e7e45f110fa9308ef74/results?tab=lookup",
+          "detections": [
+            "Trojan.Win32.Penguish.sb",
+            "Trojan.Win32.Delf.sb",
+            "Trojan.Win32.Agent.sb",
+            "Trojan-PSW.Win32.Stealer.sb",
+            "Trojan.Win32.Strab.sb",
+            "Trojan-Spy.Win32.Stealer.sb",
+            "Trojan-PSW.Win32.Coins.sb",
+            "Trojan.Win32.Penguish.gvu",
+            "Trojan.Win32.Injector.sb",
+            "Trojan-PSW.Win32.Greedy.sb"
+          ]
+        }
+      }
+    },
+    {
+      "id": "emotet-4",
+      "kind": "candidate",
+      "sha256": "66406a9f58f42fb6f7d1e31e3aee159641ca5e257521dc325e49ccaec4aeba22",
+      "query_status": "ok",
+      "signature": "Heodo",
+      "tags": [
+        "Emotet",
+        "exe",
+        "Heodo",
+        "SilverFox",
+        "Trojan/SilverFox.sae",
+        "Trojan:Win32/Malgent!MSR"
+      ],
+      "vendor_intel": {
+        "ANY.RUN": [
+          {
+            "malware_family": null,
+            "verdict": "No threats detected",
+            "file_name": "Arma SE7.exe",
+            "date": "2026-03-08 07:24:59",
+            "analysis_url": "https://app.any.run/tasks/06ef5d1f-1cf9-46c5-bc00-55d9cde49391",
+            "tags": []
+          }
+        ],
+        "YOROI_YOMI": {
+          "detection": "Malicious File",
+          "score": "1.00"
+        },
+        "Triage": {
+          "malware_family": null,
+          "score": "3",
+          "link": "https://tria.ge/reports/260308-h19rtsc13v/",
+          "tags": [],
+          "signatures": [],
+          "malware_config": []
+        },
+        "ReversingLabs": {
+          "threat_name": "Win64.Trojan.Malgent",
+          "status": "MALICIOUS",
+          "first_seen": "2026-03-08 07:13:27",
+          "scanner_count": "24",
+          "scanner_match": "8",
+          "scanner_percent": "33.33"
+        },
+        "Spamhaus_HBL": [
+          {
+            "detection": "suspicious",
+            "link": "https://www.spamhaus.org/hbl/"
+          }
+        ],
+        "FileScan-IO": {
+          "verdict": "NO_THREAT",
+          "threatlevel": "0.25",
+          "confidence": "1.0",
+          "report_link": "https://www.filescan.io/uploads/69ad219510e80629d40278e8/reports/f397c625-a2cd-4ec7-983d-aa7592b6a39c/overview"
+        },
+        "Kaspersky": {
+          "verdict": "Malware",
+          "file_type": "exe x64",
+          "first_seen": "",
+          "last_seen": "",
+          "hitscount": 0,
+          "report_link": "https://opentip.kaspersky.com/66406a9f58f42fb6f7d1e31e3aee159641ca5e257521dc325e49ccaec4aeba22/results?tab=lookup",
+          "detections": [
+            "Trojan.Win64.Agent.smfrau"
+          ]
+        }
+      }
+    },
+    {
+      "id": "emotet-5",
+      "kind": "candidate",
+      "sha256": "14af010225b7dd959745a1cece3631b9a4154c6d16143873c15b04d6a3e8f6ca",
+      "query_status": "ok",
+      "signature": "Heodo",
+      "tags": [
+        "Emotet",
+        "exe",
+        "Heodo"
+      ],
+      "vendor_intel": {
+        "ANY.RUN": [
+          {
+            "malware_family": null,
+            "verdict": "No threats detected",
+            "file_name": "onetwo.exe",
+            "date": "2026-02-23 14:25:29",
+            "analysis_url": "https://app.any.run/tasks/f8e72c73-9f06-4c1f-b2e5-160ab7927ba6",
+            "tags": []
+          }
+        ],
+        "CERT-PL_MWDB": {
+          "detection": null,
+          "link": "https://mwdb.cert.pl/sample/14af010225b7dd959745a1cece3631b9a4154c6d16143873c15b04d6a3e8f6ca/"
+        },
+        "YOROI_YOMI": {
+          "detection": "Suspicious File",
+          "score": "0.50"
+        },
+        "vxCube": {
+          "verdict": "malware2",
+          "maliciousness": "100",
+          "behaviour": []
+        },
+        "Intezer": {
+          "verdict": "unknown",
+          "family_name": null,
+          "analysis_url": "https://analyze.intezer.com/analyses/360e71c5-f673-4f57-85fd-22f60117d80a?utm_source=MalwareBazaar"
+        },
+        "CAPE": {
+          "detection": null,
+          "link": "https://www.capesandbox.com/analysis/54215/"
+        },
+        "Triage": {
+          "malware_family": null,
+          "score": "7",
+          "link": "https://tria.ge/reports/260223-rp8j3afy2a/",
+          "tags": [
+            "credential_access",
+            "discovery",
+            "spyware",
+            "stealer"
+          ],
+          "signatures": [
+            {
+              "signature": "Reads data files stored by FTP clients",
+              "score": "7"
+            },
+            {
+              "signature": "Reads user/profile data of local email clients",
+              "score": "7"
+            },
+            {
+              "signature": "Reads user/profile data of web browsers",
+              "score": "7"
+            },
+            {
+              "signature": "Unsecured Credentials: Credentials In Files",
+              "score": "7"
+            },
+            {
+              "signature": "Accesses cryptocurrency files/wallets, possible credential harvesting",
+              "score": "6"
+            },
+            {
+              "signature": "Checks installed software on the system",
+              "score": "6"
+            },
+            {
+              "signature": "Browser Information Discovery",
+              "score": "3"
+            },
+            {
+              "signature": "Checks processor information in registry",
+              "score": null
+            },
+            {
+              "signature": "Suspicious behavior: EnumeratesProcesses",
+              "score": null
+            },
+            {
+              "signature": "Suspicious use of WriteProcessMemory",
+              "score": null
+            }
+          ],
+          "malware_config": []
+        },
+        "ReversingLabs": {
+          "threat_name": "Win64.Trojan.StealC",
+          "status": "MALICIOUS",
+          "first_seen": "2026-02-23 07:56:11",
+          "scanner_count": "36",
+          "scanner_match": "21",
+          "scanner_percent": "58.33"
+        },
+        "Spamhaus_HBL": [
+          {
+            "detection": "suspicious",
+            "link": "https://www.spamhaus.org/hbl/"
+          }
+        ],
+        "UnpacMe": [
+          {
+            "sha256_hash": "14af010225b7dd959745a1cece3631b9a4154c6d16143873c15b04d6a3e8f6ca",
+            "md5_hash": "1595f4b9cccabe80b6546ccd1290738c",
+            "sha1_hash": "3470a95ad0dacf62aa83c47543180ad29bf36d24",
+            "detections": [],
+            "link": "https://www.unpac.me/results/10f7eb28-43b5-4f5d-8b36-523562ef24b1/"
+          }
+        ],
+        "FileScan-IO": {
+          "verdict": "LIKELY_MALICIOUS",
+          "threatlevel": "0.75",
+          "confidence": "1.0",
+          "report_link": "https://www.filescan.io/uploads/699c62d197feb4afd653e990/reports/e6b29a12-974d-416c-a3b0-fa02fead99e3/overview"
+        },
+        "Kaspersky": {
+          "verdict": "Malware",
+          "file_type": "exe x64",
+          "first_seen": "",
+          "last_seen": "",
+          "hitscount": 0,
+          "report_link": "https://opentip.kaspersky.com/14af010225b7dd959745a1cece3631b9a4154c6d16143873c15b04d6a3e8f6ca/results?tab=lookup",
+          "detections": [
+            "Trojan-PSW.Win32.Coins.sb",
+            "HEUR:Trojan.Win64.Cryptagent.gen"
+          ]
+        }
+      }
+    },
+    {
+      "id": "redline-1",
+      "kind": "candidate",
+      "sha256": "f7856dc0d9a74e8bccfc47b55b24fe170f568b87feb7a8cb9c54fd81eee0f68d",
+      "query_status": "ok",
+      "signature": "RedLineStealer",
+      "tags": [
+        "exe",
+        "RedLineStealer"
+      ],
+      "vendor_intel": {
+        "ANY.RUN": [
+          {
+            "malware_family": null,
+            "verdict": "No threats detected",
+            "file_name": "exe",
+            "date": "2026-10-19 12:33:32",
+            "analysis_url": "https://app.any.run/tasks/522d16fd-39f3-4169-9280-8313f2b465ce",
+            "tags": []
+          }
+        ],
+        "CERT-PL_MWDB": {
+          "detection": null,
+          "link": "https://mwdb.cert.pl/sample/f7856dc0d9a74e8bccfc47b55b24fe170f568b87feb7a8cb9c54fd81eee0f68d/"
+        },
+        "YOROI_YOMI": {
+          "detection": "Malicious File",
+          "score": "1.00"
+        },
+        "vxCube": {
+          "verdict": "malware2",
+          "maliciousness": "100",
+          "behaviour": [
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a file"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Sending a custom TCP request"
+            }
+          ]
+        },
+        "Intezer": {
+          "verdict": "malicious",
+          "family_name": "RedLine Stealer",
+          "analysis_url": "https://analyze.intezer.com/analyses/2dc5434a-6113-4b71-a3f4-664cd6f337b4?utm_source=MalwareBazaar"
+        },
+        "CAPE": {
+          "detection": "RedLine",
+          "link": "https://www.capesandbox.com/analysis/92843/"
+        },
+        "Triage": {
+          "malware_family": "redline",
+          "score": "10",
+          "link": "https://tria.ge/reports/261019-j21e8az15l/",
+          "tags": [
+            "family:redline",
+            "botnet:test",
+            "infostealer"
+          ],
+          "signatures": [
+            {
+              "signature": "Family: RedLine",
+              "score": "10"
+            },
+            {
+              "signature": "RedLine payload",
+              "score": "10"
+            }
+          ],
+          "malware_config": [
+            {
+              "extraction": "c2",
+              "family": "redline",
+              "c2": "127.0.0.1:1912"
+            }
+          ]
+        },
+        "ReversingLabs": {
+          "threat_name": "ByteCode-MSIL.Spyware.Metastealer",
+          "status": "MALICIOUS",
+          "first_seen": "2026-09-15 19:47:39",
+          "scanner_count": "36",
+          "scanner_match": "24",
+          "scanner_percent": "66.67"
+        },
+        "Spamhaus_HBL": [
+          {
+            "detection": "suspicious",
+            "link": "https://www.spamhaus.org/hbl/"
+          }
+        ],
+        "UnpacMe": [
+          {
+            "sha256_hash": "f7856dc0d9a74e8bccfc47b55b24fe170f568b87feb7a8cb9c54fd81eee0f68d",
+            "md5_hash": "8cb63ec528985e59a1f67c5527d5adad",
+            "sha1_hash": "35849158ce2e24dbd14ce444b30fd4507bcd2fd9",
+            "detections": [
+              "triage_redlinestealer_rat_crime",
+              "INDICATOR_SUSPICIOUS_Binary_Embedded_Crypto_Wallet_Browser_Extension_IDs",
+              "INDICATOR_SUSPICIOUS_EXE_Embedded_Gzip_B64Encoded_File",
+              "MALWARE_Win_MetaStealer",
+              "MALWARE_Win_RedLine"
+            ],
+            "link": "https://www.unpac.me/results/8aaf9a62-4b13-4eca-b68a-ae79f42c6e93/"
+          },
+          {
+            "sha256_hash": "9ac0f1863b43f2329c040bd084029a9ca63b7e6ef3aca16186b1b30627b8c0fe",
+            "md5_hash": "c9fcc10d4d1da0ac429708435614ae70",
+            "sha1_hash": "b674a77985940060e99b54bb0167c359e78626c8",
+            "detections": [],
+            "link": "https://www.unpac.me/results/8aaf9a62-4b13-4eca-b68a-ae79f42c6e93/"
+          }
+        ],
+        "FileScan-IO": {
+          "verdict": null,
+          "threatlevel": null,
+          "confidence": null,
+          "report_link": "https://www.filescan.io/uploads/6ad5d078dfcccb3e2ee77079/reports//overview"
+        },
+        "Kaspersky": {
+          "verdict": "Malware",
+          "file_type": "exe x64",
+          "first_seen": "2026-10-19T06:40:00Z",
+          "last_seen": "2026-10-21T03:50:00Z",
+          "hitscount": 10,
+          "report_link": "https://opentip.kaspersky.com/f7856dc0d9a74e8bccfc47b55b24fe170f568b87feb7a8cb9c54fd81eee0f68d/results?tab=lookup",
+          "detections": []
+        }
+      }
+    },
+    {
+      "id": "redline-2",
+      "kind": "candidate",
+      "sha256": "4f1271f35cb5bfdb456481302e219e5b8e7341bf1e871bd5f4cdc6636da18929",
+      "query_status": "ok",
+      "signature": "RedLineStealer",
+      "tags": [
+        "exe",
+        "RedLineStealer"
+      ],
+      "vendor_intel": {
+        "ANY.RUN": [
+          {
+            "malware_family": null,
+            "verdict": "No threats detected",
+            "file_name": "exe",
+            "date": "2026-10-19 11:09:29",
+            "analysis_url": "https://app.any.run/tasks/df26f83a-92c3-4092-b41f-ef951933c41d",
+            "tags": []
+          }
+        ],
+        "CERT-PL_MWDB": {
+          "detection": null,
+          "link": "https://mwdb.cert.pl/sample/4f1271f35cb5bfdb456481302e219e5b8e7341bf1e871bd5f4cdc6636da18929/"
+        },
+        "YOROI_YOMI": {
+          "detection": "Malicious File",
+          "score": "1.00"
+        },
+        "vxCube": {
+          "verdict": "malware2",
+          "maliciousness": "100",
+          "behaviour": [
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a file"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Sending a custom TCP request"
+            }
+          ]
+        },
+        "Intezer": {
+          "verdict": "malicious",
+          "family_name": "RedLine Stealer",
+          "analysis_url": "https://analyze.intezer.com/analyses/f2a9c384-0223-495d-bfed-b007dace01cc?utm_source=MalwareBazaar"
+        },
+        "CAPE": {
+          "detection": "RedLine",
+          "link": "https://www.capesandbox.com/analysis/92829/"
+        },
+        "Triage": {
+          "malware_family": "redline",
+          "score": "10",
+          "link": "https://tria.ge/reports/261019-j2bf4afs5p/",
+          "tags": [
+            "family:redline",
+            "botnet:test",
+            "infostealer"
+          ],
+          "signatures": [
+            {
+              "signature": "Family: RedLine",
+              "score": "10"
+            },
+            {
+              "signature": "RedLine payload",
+              "score": "10"
+            }
+          ],
+          "malware_config": [
+            {
+              "extraction": "c2",
+              "family": "redline",
+              "c2": "127.0.0.1:1912"
+            }
+          ]
+        },
+        "ReversingLabs": {
+          "threat_name": "ByteCode-MSIL.Spyware.Metastealer",
+          "status": "MALICIOUS",
+          "first_seen": "2026-09-15 22:15:27",
+          "scanner_count": "36",
+          "scanner_match": "24",
+          "scanner_percent": "66.67"
+        },
+        "Spamhaus_HBL": [
+          {
+            "detection": "suspicious",
+            "link": "https://www.spamhaus.org/hbl/"
+          }
+        ],
+        "UnpacMe": [
+          {
+            "sha256_hash": "4f1271f35cb5bfdb456481302e219e5b8e7341bf1e871bd5f4cdc6636da18929",
+            "md5_hash": "683e2c4091b8947da3a092749bf2c12e",
+            "sha1_hash": "1ade715cb9aff73be53a066f1ff6308f8997e1b2",
+            "detections": [
+              "triage_redlinestealer_rat_crime",
+              "INDICATOR_SUSPICIOUS_Binary_Embedded_Crypto_Wallet_Browser_Extension_IDs",
+              "INDICATOR_SUSPICIOUS_EXE_Embedded_Gzip_B64Encoded_File",
+              "MALWARE_Win_MetaStealer",
+              "MALWARE_Win_RedLine"
+            ],
+            "link": "https://www.unpac.me/results/cd0e2802-17d8-40ae-a21b-1a3d0f729d4c/"
+          },
+          {
+            "sha256_hash": "9ac0f1863b43f2329c040bd084029a9ca63b7e6ef3aca16186b1b30627b8c0fe",
+            "md5_hash": "c9fcc10d4d1da0ac429708435614ae70",
+            "sha1_hash": "b674a77985940060e99b54bb0167c359e78626c8",
+            "detections": [],
+            "link": "https://www.unpac.me/results/cd0e2802-17d8-40ae-a21b-1a3d0f729d4c/"
+          }
+        ],
+        "FileScan-IO": {
+          "verdict": "MALICIOUS",
+          "threatlevel": "1.0",
+          "confidence": "1.0",
+          "report_link": "https://www.filescan.io/uploads/6ad5d031ac2587c2f9861f46/reports/f727fe92-3333-4d82-bea3-bcbeb0683cb7/overview"
+        },
+        "Kaspersky": {
+          "verdict": "Malware",
+          "file_type": "exe x64",
+          "first_seen": "2026-10-19T06:40:00Z",
+          "last_seen": "2026-10-21T03:50:00Z",
+          "hitscount": 10,
+          "report_link": "https://opentip.kaspersky.com/4f1271f35cb5bfdb456481302e219e5b8e7341bf1e871bd5f4cdc6636da18929/results?tab=lookup",
+          "detections": []
+        }
+      }
+    },
+    {
+      "id": "redline-3",
+      "kind": "candidate",
+      "sha256": "f87d5715903295e50a1c3d370d4fdc30be5128907dd660a3c3d96cde95fec7cd",
+      "query_status": "ok",
+      "signature": "RedLineStealer",
+      "tags": [
+        "exe",
+        "RedLineStealer"
+      ],
+      "vendor_intel": {
+        "ANY.RUN": [
+          {
+            "malware_family": null,
+            "verdict": "No threats detected",
+            "file_name": "exe",
+            "date": "2026-10-19 11:20:29",
+            "analysis_url": "https://app.any.run/tasks/fb3976d5-46f5-45f9-a547-2a9603428d4e",
+            "tags": []
+          }
+        ],
+        "CERT-PL_MWDB": {
+          "detection": null,
+          "link": "https://mwdb.cert.pl/sample/f87d5715903295e50a1c3d370d4fdc30be5128907dd660a3c3d96cde95fec7cd/"
+        },
+        "YOROI_YOMI": {
+          "detection": "Malicious File",
+          "score": "1.00"
+        },
+        "vxCube": {
+          "verdict": "malware2",
+          "maliciousness": "100",
+          "behaviour": [
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a file"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Sending a custom TCP request"
+            }
+          ]
+        },
+        "Intezer": {
+          "verdict": "malicious",
+          "family_name": "RedLine Stealer",
+          "analysis_url": "https://analyze.intezer.com/analyses/af157136-4a5a-4b5c-9914-a618977df12e?utm_source=MalwareBazaar"
+        },
+        "CAPE": {
+          "detection": "RedLine",
+          "link": "https://www.capesandbox.com/analysis/92828/"
+        },
+        "Triage": {
+          "malware_family": "redline",
+          "score": "10",
+          "link": "https://tria.ge/reports/261019-j2bf4afs5n/",
+          "tags": [
+            "family:redline",
+            "botnet:default",
+            "infostealer"
+          ],
+          "signatures": [
+            {
+              "signature": "Family: RedLine",
+              "score": "10"
+            },
+            {
+              "signature": "RedLine payload",
+              "score": "10"
+            }
+          ],
+          "malware_config": [
+            {
+              "extraction": "c2",
+              "family": "redline",
+              "c2": "127.0.0.1:1912"
+            }
+          ]
+        },
+        "ReversingLabs": {
+          "threat_name": "ByteCode-MSIL.Spyware.Metastealer",
+          "status": "MALICIOUS",
+          "first_seen": "2026-09-17 23:42:37",
+          "scanner_count": "36",
+          "scanner_match": "24",
+          "scanner_percent": "66.67"
+        },
+        "Spamhaus_HBL": [
+          {
+            "detection": "suspicious",
+            "link": "https://www.spamhaus.org/hbl/"
+          }
+        ],
+        "UnpacMe": [
+          {
+            "sha256_hash": "f87d5715903295e50a1c3d370d4fdc30be5128907dd660a3c3d96cde95fec7cd",
+            "md5_hash": "b28942080b8a748312a3fe374916ad79",
+            "sha1_hash": "fbd0bd60739a79944400feba0693747c908a4540",
+            "detections": [
+              "triage_redlinestealer_rat_crime",
+              "INDICATOR_SUSPICIOUS_Binary_Embedded_Crypto_Wallet_Browser_Extension_IDs",
+              "INDICATOR_SUSPICIOUS_EXE_Embedded_Gzip_B64Encoded_File",
+              "MALWARE_Win_MetaStealer",
+              "MALWARE_Win_RedLine"
+            ],
+            "link": "https://www.unpac.me/results/fa9fa557-f9e6-4b3f-bd2a-d047c10636f3/"
+          },
+          {
+            "sha256_hash": "9ac0f1863b43f2329c040bd084029a9ca63b7e6ef3aca16186b1b30627b8c0fe",
+            "md5_hash": "c9fcc10d4d1da0ac429708435614ae70",
+            "sha1_hash": "b674a77985940060e99b54bb0167c359e78626c8",
+            "detections": [],
+            "link": "https://www.unpac.me/results/fa9fa557-f9e6-4b3f-bd2a-d047c10636f3/"
+          }
+        ],
+        "FileScan-IO": {
+          "verdict": null,
+          "threatlevel": null,
+          "confidence": null,
+          "report_link": "https://www.filescan.io/uploads/6ad5d03ebb558c10b3a0c814/reports//overview"
+        },
+        "Kaspersky": {
+          "verdict": "Malware",
+          "file_type": "exe x64",
+          "first_seen": "2026-09-15T17:42:00Z",
+          "last_seen": "2026-09-15T18:05:00Z",
+          "hitscount": 10,
+          "report_link": "https://opentip.kaspersky.com/f87d5715903295e50a1c3d370d4fdc30be5128907dd660a3c3d96cde95fec7cd/results?tab=lookup",
+          "detections": []
+        }
+      }
+    },
+    {
+      "id": "redline-4",
+      "kind": "candidate",
+      "sha256": "953b808caf22274577e975b21404fcd2b69fb3e8ad266f175b100612305d5575",
+      "query_status": "ok",
+      "signature": "RedLineStealer",
+      "tags": [
+        "exe",
+        "RedLineStealer"
+      ],
+      "vendor_intel": {
+        "ANY.RUN": [
+          {
+            "malware_family": null,
+            "verdict": "Malicious activity",
+            "file_name": "exe",
+            "date": "2026-09-10 02:44:22",
+            "analysis_url": "https://app.any.run/tasks/e58bfe12-d3fc-489c-a6e7-60a018ff9a9a",
+            "tags": [
+              "maldoc",
+              "payload",
+              "loader",
+              "solaris",
+              "telegram",
+              "maskgram",
+              "stealer"
+            ]
+          }
+        ],
+        "CERT-PL_MWDB": {
+          "detection": null,
+          "link": "https://mwdb.cert.pl/sample/953b808caf22274577e975b21404fcd2b69fb3e8ad266f175b100612305d5575/"
+        },
+        "YOROI_YOMI": {
+          "detection": "Malicious File",
+          "score": "1.00"
+        },
+        "vxCube": {
+          "verdict": "malware2",
+          "maliciousness": "100",
+          "behaviour": [
+            {
+              "threat_level": "malicious",
+              "rule": "Enabling autorun by creating a file"
+            },
+            {
+              "threat_level": "malicious",
+              "rule": "Unauthorized injection to a system process"
+            },
+            {
+              "threat_level": "malicious",
+              "rule": "Sending an HTTP POST request to an infection source"
+            },
+            {
+              "threat_level": "malicious",
+              "rule": "Sending an HTTP GET request to an infection source"
+            },
+            {
+              "threat_level": "suspicious",
+              "rule": "Connection attempt to an infection source"
+            },
+            {
+              "threat_level": "suspicious",
+              "rule": "Launching a file downloaded from the Internet"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a window"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Сreating synchronization primitives"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a file in the %AppData% subdirectories"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Enabling the 'hidden' option for recently created files"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Connection attempt"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Sending an HTTP POST request"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a file in the %temp% directory"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Connecting to a non-recommended domain"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a process from a recently created file"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a process with a hidden window"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Deleting a recently created file"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Searching for synchronization primitives"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "DNS request"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Sending an HTTP GET request"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Enabling the 'hidden' option for files in the %temp% directory"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a file"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Using the Windows Management Instrumentation requests"
+            }
+          ]
+        },
+        "Intezer": {
+          "verdict": "malicious",
+          "family_name": null,
+          "analysis_url": "https://analyze.intezer.com/analyses/da982b05-1a43-484a-8ce4-d0e22bcee896?utm_source=MalwareBazaar"
+        },
+        "CAPE": {
+          "detection": null,
+          "link": "https://www.capesandbox.com/analysis/84710/"
+        },
+        "Triage": {
+          "malware_family": "solaris_loader",
+          "score": "10",
+          "link": "https://tria.ge/reports/260910-c54hqavaph/",
+          "tags": [
+            "family:solaris_loader",
+            "loader",
+            "persistence"
+          ],
+          "signatures": [
+            {
+              "signature": "Family: SolarisLoader",
+              "score": "10"
+            },
+            {
+              "signature": "Downloads MZ/PE file",
+              "score": "8"
+            },
+            {
+              "signature": "Executes dropped EXE",
+              "score": "7"
+            },
+            {
+              "signature": "Modifies registry class",
+              "score": null
+            },
+            {
+              "signature": "Suspicious behavior: EnumeratesProcesses",
+              "score": null
+            },
+            {
+              "signature": "Suspicious behavior: GetForegroundWindowSpam",
+              "score": null
+            },
+            {
+              "signature": "Suspicious use of AdjustPrivilegeToken",
+              "score": null
+            },
+            {
+              "signature": "Suspicious use of WriteProcessMemory",
+              "score": null
+            },
+            {
+              "signature": "Uses Task Scheduler COM API",
+              "score": null
+            }
+          ],
+          "malware_config": [
+            {
+              "extraction": "c2",
+              "family": "solaris_loader",
+              "c2": "196.251.107.186"
+            },
+            {
+              "extraction": "c2",
+              "family": "solaris_loader",
+              "c2": "192.162.199.186"
+            },
+            {
+              "extraction": "c2",
+              "family": "solaris_loader",
+              "c2": "196.251.107.163"
+            }
+          ]
+        },
+        "ReversingLabs": {
+          "threat_name": "Win64.Trojan.RemusStealer",
+          "status": "MALICIOUS",
+          "first_seen": "2026-07-26 16:24:14",
+          "scanner_count": "38",
+          "scanner_match": "29",
+          "scanner_percent": "76.32"
+        },
+        "Spamhaus_HBL": [
+          {
+            "detection": "malicious",
+            "link": "https://www.spamhaus.org/hbl/"
+          }
+        ],
+        "UnpacMe": [
+          {
+            "sha256_hash": "953b808caf22274577e975b21404fcd2b69fb3e8ad266f175b100612305d5575",
+            "md5_hash": "8c82f607f14980a6962993f8800cdf35",
+            "sha1_hash": "2217b5efd0ba9f67a74fe95ac7fff491816f0ddf",
+            "detections": [],
+            "link": "https://www.unpac.me/results/b823d271-a392-4c95-86c3-c38d5dccb611/"
+          }
+        ],
+        "VMRay": {
+          "verdict": "malicious",
+          "malware_family": "SolarisLoader,RedLine.F",
+          "report_link": "https://www.vmray.com/analyses/_mb/953b808caf22/report/overview.html"
+        },
+        "FileScan-IO": {
+          "verdict": "MALICIOUS",
+          "threatlevel": "1.0",
+          "confidence": "1.0",
+          "report_link": "https://www.filescan.io/uploads/6aa2189c01793202145dbf5d/reports/7186b50f-e6e0-4a73-99e9-dd80e55290b1/overview"
+        },
+        "Kaspersky": {
+          "verdict": "Malware",
+          "file_type": "exe x64",
+          "first_seen": "2026-07-25T20:23:00Z",
+          "last_seen": "2026-09-11T18:29:00Z",
+          "hitscount": 100,
+          "report_link": "https://opentip.kaspersky.com/953b808caf22274577e975b21404fcd2b69fb3e8ad266f175b100612305d5575/results?tab=lookup",
+          "detections": []
+        }
+      }
+    },
+    {
+      "id": "redline-5",
+      "kind": "candidate",
+      "sha256": "8211468fff3cd6cf858f652b53db995782d573a092d00dac648b863d1b237efd",
+      "query_status": "ok",
+      "signature": "RedLineStealer",
+      "tags": [
+        "amadey",
+        "exe",
+        "lumma",
+        "RedLineStealer",
+        "stealc"
+      ],
+      "vendor_intel": {
+        "ANY.RUN": [
+          {
+            "malware_family": "amadey",
+            "verdict": "Malicious activity",
+            "file_name": "8211468fff3cd6cf858f652b53db995782d573a092d00dac648b863d1b237efd",
+            "date": "2025-07-18 03:08:12",
+            "analysis_url": "https://app.any.run/tasks/3b74d0ac-fc29-4747-88d9-0609d7ef5312",
+            "tags": [
+              "amadey",
+              "lumma",
+              "stealer",
+              "stealc",
+              "themida"
+            ]
+          }
+        ],
+        "CERT-PL_MWDB": {
+          "detection": "lumma",
+          "link": "https://mwdb.cert.pl/sample/8211468fff3cd6cf858f652b53db995782d573a092d00dac648b863d1b237efd/"
+        },
+        "YOROI_YOMI": {
+          "detection": "Malicious File",
+          "score": "1.00"
+        },
+        "vxCube": {
+          "verdict": "malware2",
+          "maliciousness": "100",
+          "behaviour": [
+            {
+              "threat_level": "malicious",
+              "rule": "Enabling autorun by creating a file"
+            },
+            {
+              "threat_level": "suspicious",
+              "rule": "Connection attempt to an infection source"
+            },
+            {
+              "threat_level": "suspicious",
+              "rule": "Query of malicious DNS domain"
+            },
+            {
+              "threat_level": "suspicious",
+              "rule": "Sending a TCP request to an infection source"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a file in the %temp% subdirectories"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a process from a recently created file"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a process with a hidden window"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Сreating synchronization primitives"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Searching for analyzing tools"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Searching for the window"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a file"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Creating a window"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Searching for synchronization primitives"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "DNS request"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Connection attempt"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Sending an HTTP GET request"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Behavior that indicates a threat"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Sending a custom TCP request"
+            },
+            {
+              "threat_level": "neutral",
+              "rule": "Deleting a recently created file"
+            }
+          ]
+        },
+        "Intezer": {
+          "verdict": "malicious",
+          "family_name": null,
+          "analysis_url": "https://analyze.intezer.com/analyses/48670b1f-1922-42e9-abd8-abe25fb627ad?utm_source=MalwareBazaar"
+        },
+        "CAPE": {
+          "detection": "Amadey",
+          "link": "https://www.capesandbox.com/analysis/84270/"
+        },
+        "Triage": {
+          "malware_family": "stealc",
+          "score": "10",
+          "link": "https://tria.ge/reports/260906-yvjapadb24/",
+          "tags": [
+            "family:amadey",
+            "family:healer",
+            "family:lumma",
+            "family:stealc",
+            "botnet:9c9aa5",
+            "botnet:drum",
+            "defense_evasion",
+            "discovery",
+            "dropper",
+            "evasion",
+            "persistence",
+            "stealer",
+            "trojan"
+          ],
+          "signatures": [
+            {
+              "signature": "Detects Amadey x86-bit Payload",
+              "score": "10"
+            },
+            {
+              "signature": "Detects Healer an antivirus disabler dropper",
+              "score": "10"
+            },
+            {
+              "signature": "Family: Amadey",
+              "score": "10"
+            },
+            {
+              "signature": "Family: Healer",
+              "score": "10"
+            },
+            {
+              "signature": "Family: Lumma Stealer, LummaC",
+              "score": "10"
+            },
+            {
+              "signature": "Family: Stealc",
+              "score": "10"
+            },
+            {
+              "signature": "Modifies Windows Defender DisableAntiSpyware settings",
+              "score": "10"
+            },
+            {
+              "signature": "Modifies Windows Defender Real-time Protection settings",
+              "score": "10"
+            },
+            {
+              "signature": "Modifies Windows Defender TamperProtection settings",
+              "score": "10"
+            },
+            {
+              "signature": "Modifies Windows Defender notification settings",
+              "score": "10"
+            },
+            {
+              "signature": "Identifies VirtualBox via ACPI registry values (likely anti-VM)",
+              "score": "9"
+            },
+            {
+              "signature": "Checks BIOS information in registry",
+              "score": "7"
+            },
+            {
+              "signature": "Checks computer location settings",
+              "score": "7"
+            },
+            {
+              "signature": "Executes dropped EXE",
+              "score": "7"
+            },
+            {
+              "signature": "Identifies Wine through registry keys",
+              "score": "7"
+            },
+            {
+              "signature": "Windows security modification",
+              "score": "7"
+            },
+            {
+              "signature": "Adds Run key to start application",
+              "score": "6"
+            },
+            {
+              "signature": "Suspicious use of NtSetInformationThreadHideFromDebugger",
+              "score": "5"
+            },
+            {
+              "signature": "Drops file in Windows directory",
+              "score": "4"
+            },
+            {
+              "signature": "Enumerates physical storage devices",
+              "score": "3"
+            },
+            {
+              "signature": "System Location Discovery: System Language Discovery",
+              "score": "3"
+            },
+            {
+              "signature": "Suspicious behavior: EnumeratesProcesses",
+              "score": null
+            },
+            {
+              "signature": "Suspicious use of AdjustPrivilegeToken",
+              "score": null
+            },
+            {
+              "signature": "Suspicious use of FindShellTrayWindow",
+              "score": null
+            },
+            {
+              "signature": "Suspicious use of WriteProcessMemory",
+              "score": null
+            }
+          ],
+          "malware_config": [
+            {
+              "extraction": "c2",
+              "family": "amadey",
+              "c2": "http://185.215.113.43"
+            },
+            {
+              "extraction": "c2",
+              "family": "lumma",
+              "c2": "https://impend-differ.biz/api"
+            },
+            {
+              "extraction": "c2",
+              "family": "lumma",
+              "c2": "https://print-vexer.biz/api"
+            },
+            {
+              "extraction": "c2",
+              "family": "lumma",
+              "c2": "https://dare-curbys.biz/api"
+            },
+            {
+              "extraction": "c2",
+              "family": "lumma",
+              "c2": "https://covery-mover.biz/api"
+            },
+            {
+              "extraction": "c2",
+              "family": "lumma",
+              "c2": "https://formy-spill.biz/api"
+            },
+            {
+              "extraction": "c2",
+              "family": "lumma",
+              "c2": "https://dwell-exclaim.biz/api"
+            },
+            {
+              "extraction": "c2",
+              "family": "lumma",
+              "c2": "https://zinc-sneark.biz/api"
+            },
+            {
+              "extraction": "c2",
+              "family": "lumma",
+              "c2": "https://se-blurry.biz/api"
+            },
+            {
+              "extraction": "c2",
+              "family": "lumma",
+              "c2": "https://atten-supporse.biz/api"
+            },
+            {
+              "extraction": "c2",
+              "family": "stealc",
+              "c2": "http://185.215.113.206"
+            }
+          ]
+        },
+        "ReversingLabs": {
+          "threat_name": "Win32.Trojan.LummaStealer",
+          "status": "MALICIOUS",
+          "first_seen": "2024-11-29 05:13:00",
+          "scanner_count": "36",
+          "scanner_match": "27",
+          "scanner_percent": "75.00"
+        },
+        "UnpacMe": [
+          {
+            "sha256_hash": "8211468fff3cd6cf858f652b53db995782d573a092d00dac648b863d1b237efd",
+            "md5_hash": "1130fe776458c3e4f3779a8f037eaa0b",
+            "sha1_hash": "ff8b0cc9c8554eec5e5c65cc1990418ec812b8f2",
+            "detections": [],
+            "link": "https://www.unpac.me/results/408bed4c-bcee-42f0-aa50-0293ec549cbc/"
+          },
+          {
+            "sha256_hash": "9749bb8003a500d45b93d70da7016191d9ffcfdb7631a5796127a20f948f9a0c",
+            "md5_hash": "77c08795e026399e9fc87d1a65c912a6",
+            "sha1_hash": "75f1616014e83d19614f4c235fe4809730789937",
+            "detections": [
+              "Amadey",
+              "win_amadey"
+            ],
+            "link": "https://www.unpac.me/results/408bed4c-bcee-42f0-aa50-0293ec549cbc/"
+          },
+          {
+            "sha256_hash": "9c866c8648d1882977be5aac6de63a166199cb26c482ebfa3a761a4739ba8ab2",
+            "md5_hash": "308965da803d53cae771199cade46a2c",
+            "sha1_hash": "738c55b2cc40d977c85df6d613516f4ee5b6d34b",
+            "detections": [
+              "triage_lumma_infostealer"
+            ],
+            "link": "https://www.unpac.me/results/408bed4c-bcee-42f0-aa50-0293ec549cbc/"
+          },
+          {
+            "sha256_hash": "1a1f12edfdc2a6115692dc08ae7baeb9aa6dc8de465baaacbe281402a0be3d70",
+            "md5_hash": "f11fc7d1dc95744cd2e7c8372437ac71",
+            "sha1_hash": "a576c6f8fc38a84e36dd6d264df16c3f7da14fb5",
+            "detections": [
+              "stealc"
+            ],
+            "link": "https://www.unpac.me/results/408bed4c-bcee-42f0-aa50-0293ec549cbc/"
+          },
+          {
+            "sha256_hash": "18d26db7f0947e666dbc3e65b165ad0ce621f6269c637a6eb5a258f816686dfc",
+            "md5_hash": "5e6a5679a4ae9a5a634ffda70a6b26e8",
+            "sha1_hash": "5edcc20ae91fbf3ff5d9f8492b5de415621cd852",
+            "detections": [],
+            "link": "https://www.unpac.me/results/408bed4c-bcee-42f0-aa50-0293ec549cbc/"
+          }
+        ],
+        "VMRay": {
+          "verdict": "malicious",
+          "malware_family": "Amadey,Lumma",
+          "report_link": "https://www.vmray.com/analyses/_mb/8211468fff3c/report/overview.html"
+        },
+        "FileScan-IO": {
+          "verdict": "LIKELY_MALICIOUS",
+          "threatlevel": "0.75",
+          "confidence": "1.0",
+          "report_link": "https://www.filescan.io/uploads/6a9dc7b77c4a31eee0737731/reports/34d5a2a9-0bf6-4d47-a6ca-625ddded1555/overview"
+        },
+        "Kaspersky": {
+          "verdict": "Malware",
+          "file_type": "exe x32",
+          "first_seen": "2024-11-28T21:26:00Z",
+          "last_seen": "2026-09-06T19:47:00Z",
+          "hitscount": 1000,
+          "report_link": "https://opentip.kaspersky.com/8211468fff3cd6cf858f652b53db995782d573a092d00dac648b863d1b237efd/results?tab=lookup",
+          "detections": []
+        }
+      }
+    }
+  ]
+}

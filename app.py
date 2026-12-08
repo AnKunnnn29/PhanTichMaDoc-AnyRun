@@ -528,6 +528,30 @@ def compare_case_with_triage(case_id):
         return _error_response(str(e), 500, "internal_error")
 
 
+@app.route("/api/cases/<case_id>/compare/virustotal", methods=["POST"])
+@rate_limit(max_requests=4)
+def compare_case_with_virustotal(case_id):
+    """Score the case against every sandbox VirusTotal ran the same sample in."""
+    from ir_workspace.analysis.multi_sandbox import virustotal_summary
+    from ir_workspace.integrations.hash_lookup import case_hash_candidates
+    from ir_workspace.integrations.vt_client import VirusTotalError
+    from ir_workspace.storage.case_store import attach_multi_source
+    try:
+        case = load_case(case_id)
+        if not case:
+            return _error_response("Không tìm thấy phân tích", 404)
+        hashes = [value for _label, value in case_hash_candidates(case) if len(value) == 64][:3]
+        summary = virustotal_summary(case, hashes)
+        attach_multi_source(case_id, summary)
+        return jsonify({"ok": True, "data": {"multi_source": summary}})
+    except VirusTotalError as e:
+        return _error_response(str(e), e.status, e.code)
+    except (ValidationError, ValueError) as e:
+        return _error_response(str(e))
+    except Exception as e:
+        return _error_response(str(e), 500, "internal_error")
+
+
 @app.route("/api/submit/url", methods=["POST"])
 @rate_limit(max_requests=10)
 def submit_url():
@@ -1199,5 +1223,6 @@ def _write_siem(data: dict, fmt: str, path: str):
 
 if __name__ == "__main__":
     print("=== AnyRun IR Tool Web GUI ===")
-    print("Truy cập: http://localhost:5000")
-    app.run(debug=False, port=5000, host="127.0.0.1")
+    port = int(os.getenv("PORT", "5000"))
+    print(f"Truy cập: http://localhost:{port}")
+    app.run(debug=False, port=port, host="127.0.0.1")

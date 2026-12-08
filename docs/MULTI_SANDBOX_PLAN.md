@@ -14,6 +14,14 @@ Lập ngày 17/11/2026. Trạng thái: bước 0–2 đã có mã, chờ API key
 | 4. Đánh giá | `evaluation.py` nhận thêm nhãn `reference_family`, `expected_impacts`, `expected_techniques`, `expected_block` và nguồn thứ hai (`second_report_file`, `second_dynamic_file`). Kết quả chấm theo từng nguồn và khi gộp, kèm khoảng tin cậy Wilson 95%, bảng đồng thuận theo chiều, xuất `summary.json` và `results.md`. Chưa có số liệu vì chưa có nhãn. |
 | 5 | Chưa làm: viết phần thực nghiệm khi có số liệu. |
 
+### Cập nhật 08/12/2026: VirusTotal thay Triage
+
+- Trang đăng ký tria.ge bị Cloudflare chặn (403) từ mọi mạng đã thử; API vẫn trả 401, tức chỉ thiếu key. Chưa có key Triage.
+- Key VirusTotal miễn phí đọc được `/files/{sha256}/behaviours`: mỗi sandbox (CAPE, VMRay, Dr.Web vxCube, C2AE, Zenbox, Jujubox…) là một báo cáo riêng. `vt_report.py` chuyển từng báo cáo về dạng pipeline đọc, bỏ engine tĩnh (CAPA); `vt_client.py` tốn 2 request mỗi mẫu.
+- `sandbox_compare.multi_source_summary` chấm hồ sơ với tất cả sandbox còn lại: tỉ lệ được xác nhận (≥1 sandbox khác thấy) và độ phủ (mục ≥2 sandbox khác cùng thấy), Wilson 95%. ATT&CK so ở mức kỹ thuật cha; tên họ được chuẩn hóa. Route `POST /api/cases/<id>/compare/virustotal`, thẻ "Đối chiếu nhiều sandbox (VirusTotal)".
+- `scripts/multi_sandbox_eval.py` chạy cho manifest, chỉ gộp ca mà VT chạy đúng tệp của ca; kết quả ở `datasets/eval-2026-12/results/multi_sandbox.md`.
+- `find_samples` lọc chặt hơn: Any.Run "Malicious activity", Triage ≥ 8, ≥ 2 vendor gọi đúng họ. WannaCry 0/100 mẫu đạt (kill switch), Emotet 3, RedLine 5; cả 8 có 4–8 sandbox trên VT (`datasets/eval-2026-12/candidates_verified.json`). Còn thiếu báo cáo Any.Run của 8 mẫu này.
+
 Ví dụ một ca trong manifest:
 
 ```json

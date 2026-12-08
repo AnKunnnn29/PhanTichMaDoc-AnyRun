@@ -732,8 +732,8 @@ def _research_lines(data):
                   for s in a["behavior_chain"]]
         lines += [f"Action {row['action_id']}: {row['decision']} P{row['priority']} - {row['rationale']}" for row in a["action_plan"]]
     lines += deep_report_lines(data)
-    from ir_workspace.analysis.sandbox_compare import comparison_lines
-    lines += comparison_lines(data)
+    from ir_workspace.analysis.sandbox_compare import comparison_lines, multi_source_lines
+    lines += comparison_lines(data) + multi_source_lines(data)
     for row in agent["findings"]:
         lines += [f"{row['ioc_id']} | {row['role']} | {row['assessment_status']}", row["explanation"],
                   "Mục đích: " + row.get("purpose", "chưa ghi nhận"),

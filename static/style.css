@@ -387,6 +387,16 @@ details.fold[open] > summary { margin-bottom: 6px; }
 }
 .compare-table th { color: var(--text2); font-weight: 600; }
 .compare-items { margin-top: 4px; color: var(--text2); font-size: 12px; overflow-wrap: anywhere; }
+.compare-warning { color: var(--orange, #d97706); font-size: 13px; }
+.multi-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
+.multi-tile { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+.multi-tile-label { font-size: 12px; color: var(--text2); }
+.multi-tile-value { font-size: 28px; font-weight: 700; margin: 2px 0; }
+.multi-tile-ci { font-size: 12px; font-family: 'JetBrains Mono', monospace; }
+.multi-tile-hint { font-size: 12px; color: var(--text2); margin-top: 4px; }
+.multi-matrix { table-layout: auto; }
+.multi-matrix td:not(:first-child), .multi-matrix th:not(:first-child) { text-align: right; font-family: 'JetBrains Mono', monospace; }
+.multi-items { margin: 4px 0 10px; padding-left: 18px; font-size: 12px; color: var(--text2); overflow-wrap: anywhere; }
 .compare-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; font-size: 13px; }
 .ghidra-vm-import { margin-top: 16px; border: 1px dashed var(--border); border-radius: 8px; padding: 12px 16px; }
 .ghidra-vm-import summary { cursor: pointer; font-weight: 600; }

@@ -93,7 +93,8 @@ def test_comparison_reports_both_sides_and_each_side_alone():
     assert result["labels"] == {"a": "Any.Run", "b": "Triage"}
     assert result["relation"] == "sample_in_other_run"
     assert by_id["family"]["both"] == ["wannacry"] and by_id["family"]["jaccard"] == 1.0
-    assert by_id["attack_techniques"]["only_a"] == ["T1059.001"] and by_id["attack_techniques"]["jaccard"] == 0.5
+    # Techniques are compared at parent level: T1059.001 counts as T1059.
+    assert by_id["attack_techniques"]["only_a"] == ["T1059"] and by_id["attack_techniques"]["jaccard"] == 0.5
     assert by_id["impact_categories"]["only_a"] == ["Data_Encryption"]
     # Benign infrastructure is not a finding to agree or disagree on.
     assert by_id["suspicious_destinations"]["both"] == ["1.1.1.1"]

@@ -1,0 +1,126 @@
+{
+  "created_at": "2026-12-08T02:15:39.100873+00:00",
+  "source": "candidates-verified.csv",
+  "criteria": "Any.Run 'Malicious activity', Triage score >= 8, >= 2 vendors besides the MalwareBazaar tag name the family",
+  "candidates": [
+    {
+      "family": "Emotet",
+      "sha256": "6ba0bfb9532c802cfa8abb9884ace2fa917b13a11731f5a16a6ca581a966b4c3",
+      "anyrun_url": "https://app.any.run/tasks/322cb404-f546-447d-acc3-b2002d381b98",
+      "triage_url": "https://tria.ge/250812-c8ct6sdj9t",
+      "confirmed_by": "ANY.RUN;CAPE;Intezer;Triage",
+      "vt_sandboxes": [
+        "C2AE",
+        "Rising MOVES",
+        "VMRay",
+        "Yomi Hunter"
+      ]
+    },
+    {
+      "family": "Emotet",
+      "sha256": "ac2309dcfaaf6e95c5de49910db3c8fdc44ce36948ad5fa61320cab0315b0b5b",
+      "anyrun_url": "https://app.any.run/tasks/5d03cde8-ff33-4e8d-b196-ac2d0b025cf2",
+      "triage_url": "https://tria.ge/250502-cvqh4s1jv3",
+      "confirmed_by": "ANY.RUN;CAPE;CERT-PL_MWDB;Triage",
+      "vt_sandboxes": [
+        "C2AE",
+        "CAPE Sandbox",
+        "Dr.Web vxCube",
+        "Microsoft Sysinternals",
+        "Rising MOVES",
+        "VenusEye Sandbox",
+        "VirusTotal Jujubox",
+        "Zenbox"
+      ]
+    },
+    {
+      "family": "Emotet",
+      "sha256": "c3ad80d9e8443b1beae2dfe76227770b83fa852b9226f91a5628cb06624d8d9c",
+      "anyrun_url": "https://app.any.run/tasks/89e32576-686b-4035-b342-4af17e58ac29",
+      "triage_url": "https://tria.ge/241111-vcvn8avndm",
+      "confirmed_by": "ANY.RUN;CERT-PL_MWDB;Intezer;ReversingLabs;Triage",
+      "vt_sandboxes": [
+        "C2AE",
+        "CAPE Sandbox",
+        "Microsoft Sysinternals",
+        "VenusEye Sandbox",
+        "VirusTotal Jujubox",
+        "Yomi Hunter",
+        "Zenbox"
+      ]
+    },
+    {
+      "family": "RedLine",
+      "sha256": "4d598bafdcea52627cc45652e78ba810026ecbcc63a36d026733ee4ff3daf4d0",
+      "anyrun_url": "https://app.any.run/tasks/3cb72df1-1ed1-4878-9606-fce7396a7f36",
+      "triage_url": "https://tria.ge/260413-j8mspsaw2v",
+      "confirmed_by": "ANY.RUN;CAPE;Intezer;ReversingLabs;VMRay",
+      "vt_sandboxes": [
+        "C2AE",
+        "CAPE Sandbox",
+        "Dr.Web vxCube",
+        "VirusTotal Jujubox",
+        "VirusTotal Observer",
+        "Yomi Hunter",
+        "Zenbox"
+      ]
+    },
+    {
+      "family": "RedLine",
+      "sha256": "396f1cb4da29ede25ae6a96ae09db11e093c207fdbb3dd43b5b5fa1bf2828312",
+      "anyrun_url": "https://app.any.run/tasks/81a9d7fe-1826-4d0c-8fce-25718dec8e4a",
+      "triage_url": "https://tria.ge/260226-zyfveagt5c",
+      "confirmed_by": "Triage;VMRay;YOROI_YOMI",
+      "vt_sandboxes": [
+        "C2AE",
+        "VMRay",
+        "Yomi Hunter",
+        "Zenbox"
+      ]
+    },
+    {
+      "family": "RedLine",
+      "sha256": "8e75dc34d4e08c4f03db2fa125a1ecc90ad445e9a222d0ca191ba03827d823f9",
+      "anyrun_url": "https://app.any.run/tasks/a4898949-d33c-47d3-80ce-424c73c01f55",
+      "triage_url": "https://tria.ge/260225-b9ymlacs9a",
+      "confirmed_by": "ANY.RUN;Triage;VMRay;YOROI_YOMI",
+      "vt_sandboxes": [
+        "CAPE Sandbox",
+        "Rising MOVES",
+        "VMRay",
+        "VirusTotal Jujubox",
+        "VirusTotal Observer",
+        "Yomi Hunter",
+        "Zenbox"
+      ]
+    },
+    {
+      "family": "RedLine",
+      "sha256": "06f42fa9e9d8f0c01a7c560490ea71e4cc582069527a5336cdfc299ed1e67c32",
+      "anyrun_url": "https://app.any.run/tasks/cd2b6bef-487e-4033-9697-7ea64a777832",
+      "triage_url": "https://tria.ge/260219-w7c84agw8e",
+      "confirmed_by": "ReversingLabs;Triage;VMRay;YOROI_YOMI",
+      "vt_sandboxes": [
+        "CAPE Sandbox",
+        "VirusTotal Jujubox",
+        "VirusTotal Observer",
+        "Yomi Hunter",
+        "Zenbox"
+      ]
+    },
+    {
+      "family": "RedLine",
+      "sha256": "6630b43aa6aed23ad6bca86985f38e0dc5d55e0a79c13e62144dcc87a928ad2a",
+      "anyrun_url": "https://app.any.run/tasks/c4232391-bb58-43ac-bb68-0bee1edc5859",
+      "triage_url": "https://tria.ge/260218-t7v3ssev5g",
+      "confirmed_by": "ANY.RUN;ReversingLabs;VMRay",
+      "vt_sandboxes": [
+        "CAPE Sandbox",
+        "VirusTotal Jujubox",
+        "VirusTotal Observer",
+        "Yomi Hunter",
+        "Zenbox"
+      ]
+    }
+  ]
+}
