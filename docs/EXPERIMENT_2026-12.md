@@ -161,6 +161,42 @@ Sửa ở commit `806ccd8`; bảng đầy đủ ở `datasets/eval-2026-12/resul
 - Ảnh: `38`, `39` (giao diện sau sửa, dòng "Mức theo bộ luật … · Agent giữ nguyên mức này"), `40`, `41` (test),
   `42` (bảng trước/sau).
 
+### 5.8 Tăng độ phủ ATT&CK từ chữ ký hành vi (2026-12-08)
+
+Sửa ở commit `c06605b`; bảng đầy đủ ở `datasets/eval-2026-12/results/attack_coverage_before_after.md`.
+
+Báo cáo công khai của Any.Run không kèm danh sách kỹ thuật ATT&CK, nên dự án tự suy kỹ thuật từ tên chữ ký hành vi.
+Trước đây chỉ 4 chữ ký được ánh xạ (chụp màn hình → T1113; đọc BIOS, GUID máy, tên máy → T1082). Nay ánh xạ thêm các
+chữ ký mà định nghĩa của kỹ thuật ATT&CK chính là hành vi đó: đọc registry (T1012), ngôn ngữ/vị trí/proxy (T1614.001,
+T1614, T1016), kiểm tra máy ảo (T1497.001), sửa registry (T1112), tiêm mã (T1055), packer UPX/Themida/Confuser
+(T1027.002), chạy cmd.exe (T1059.003), tệp tên giống tệp hệ thống (T1036.005). Mỗi kỹ thuật vẫn là giả thuyết, gắn
+evidence chữ ký. Chữ ký chỉ gợi ý ý đồ (regex địa chỉ ví, "nghi CnC", tự khởi chạy lại) không được ánh xạ.
+
+Đối chiếu với các sandbox trên VirusTotal, cùng 9 ca cùng tệp, cùng cấu hình (tra cứu tình báo bật như lần trước):
+
+| Chiều | Được xác nhận | Độ phủ |
+|---|---|---|
+| Kỹ thuật ATT&CK | 63,0% (17/27) → 55,6% (35/63) | 15,2% (12/79) → 34,2% (27/79) |
+| Chung, bỏ tệp thả ra | 80,2% (186/232) → 76,1% (204/268) | 68,2% (161/236) → 74,6% (176/236) |
+| Chung | 35,3% (323/915) → 35,9% (341/951) | 75,9% (239/315) → 80,6% (254/315) |
+
+Trên 2 ca có nhãn, cấu hình chỉ luật (1 lượt, kết quả tất định): ATT&CK precision 66,7% → 71,4% (15/21), recall
+40,0% → 75,0% (15/20). Bảng ở `comparison-attack-signatures-rules.md`; manifest là bản lọc 2 ca có nhãn như 5.7.
+
+- Mọi chiều khác giữ nguyên số liệu, và mẫu số của độ phủ ATT&CK không đổi (79): ánh xạ mới không tạo kỹ thuật nào
+  cho phía VirusTotal (0/60 báo cáo sandbox), nên tham chiếu không bị đẩy lên bởi chính quy tắc mới.
+- Tỉ lệ được xác nhận giảm vì T1614 (8 ca) và T1016 (6 ca) không sandbox nào trên VirusTotal gắn, dù chữ ký Any.Run
+  ghi nhận đúng hành vi đó. Đây là khác biệt về cách gắn nhãn của từng sandbox, chưa chắc là kết luận sai.
+- Còn sót nhiều nhất: T1057 (7), T1071 (6), T1027 (5), T1083 (5), T1497 (4). Báo cáo Any.Run không có chữ ký tương
+  ứng cho T1057 và T1083; T1071 cần suy từ lưu lượng mạng chứ không từ chữ ký.
+- **Sửa sau khi xem kết quả:** danh sách chữ ký được chọn sau khi xem kỹ thuật bị sót trên chính 9 ca này. Ánh xạ
+  dựa trên định nghĩa của ATT&CK, không dựa trên nhãn hay kết quả sandbox, nhưng số đo lại vẫn trên cùng dữ liệu.
+  Nhiều kỹ thuật thêm vào là kỹ thuật khám phá hệ thống mà sandbox nào cũng gắn; độ phủ cao hơn không có nghĩa là
+  phân tích sâu hơn.
+- Agent không được chạy lại (tốn chi phí mô hình); agent chọn kỹ thuật từ cùng danh sách ánh xạ nên được hưởng thay đổi
+  này, nhưng số liệu của agent ở 5.2 và 5.7 vẫn là của lần chạy trước.
+- Ảnh: `43`, `44` (test), `45` (thẻ MITRE ATT&CK của `redline-0` trên giao diện, trước và sau), `46` (bảng trước/sau).
+
 ## 6. Giới hạn
 
 - Nhãn do một mô hình AI gán, không phải chuyên gia người; rubric cũng do AI chấm đầu ra của AI.
