@@ -263,7 +263,11 @@ def analyze_impact(report: dict, bundle: dict, network_profiles: dict | None = N
     profiles = list((network_profiles or {}).values())
     c2 = [p for p in profiles if p["role"] in {"config_c2", "known_c2", "malicious_reported", "malware_distribution", "payload_download"}]
     if c2:
-        categories.append(_category("c2_communication", "Liên lạc với hạ tầng tấn công", max((p["severity"] for p in c2), key=lambda s: SEVERITY_RANK.get(s, 0)),
+        # A profile's severity is how urgently to block that destination (a config C2 is "critical"), not how much
+        # damage the contact did: C2 alone is high impact; critical is kept for encrypted data and network-wide spread.
+        worst_c2 = max((p["severity"] for p in c2), key=lambda s: SEVERITY_RANK.get(s, 0))
+        c2_severity = worst_c2 if SEVERITY_RANK.get(worst_c2, 0) <= SEVERITY_RANK["high"] else "high"
+        categories.append(_category("c2_communication", "Liên lạc với hạ tầng tấn công", c2_severity,
                                     [f"{p['value']}: {p['meaning']}" for p in c2[:6]], [i for p in c2 for i in p["evidence_ids"][:2]],
                                     "Máy nhiễm có thể nhận lệnh, tải thêm mã độc hoặc gửi dữ liệu ra ngoài.",
                                     "Chặn đúng các đích này sau khi xác minh trong log; tìm máy khác đã kết nối tới chúng.", "command-and-control"))

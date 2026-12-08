@@ -113,7 +113,17 @@ def test_stealer_theft_and_c2_categories():
     cats = by_id(impact_for(STEALER)[0])
     theft = " ".join(cats["credential_theft"]["facts"])
     assert "thông tin đăng nhập" in theft and "chụp màn hình" in theft and 'botnet "200k"' in theft
-    assert cats["c2_communication"]["severity"] == "critical" and "185.173.38.57" in cats["c2_communication"]["facts"][0]
+    assert "185.173.38.57" in cats["c2_communication"]["facts"][0]
+
+
+def test_config_c2_blocking_priority_is_not_case_impact_severity():
+    # A C2 address read from the malware config is blocked first (IOC severity critical), but contacting C2
+    # is high impact: critical is kept for destroyed/encrypted data and network-wide spread.
+    result, bundle, _ = impact_for(STEALER)
+    cats = by_id(result)
+    assert cats["c2_communication"]["severity"] == "high"
+    assert any(p["role"] == "config_c2" and p["severity"] == "critical" for p in build_network_profiles(bundle).values())
+    assert result["severity"] == "high"
 
 
 def test_pipeline_feeds_impact_into_agent_baseline_and_export():

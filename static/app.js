@@ -1373,6 +1373,8 @@ function renderEvidencePanel(data) {
     const assessment = fold(section, `Nhận định · Ảnh hưởng ${sevLabel[a.impact.severity] || a.impact.severity}`);
     add(assessment, 'p', a.summary);
     add(assessment, 'p', a.impact.summary);
+    const severityNote = agentSeverityNote(a.impact, sevLabel);
+    if (severityNote) add(assessment, 'p', severityNote, 'agent-severity-anchor');
     // What the validator corrected stays one click away, with the count on the summary line.
     const fixes = a.mitre_corrections || [];
     const notes = [...(caseAgent.warnings || [])];
@@ -1543,6 +1545,17 @@ function safeLink(value) {
 
 function escAttr(s) {
   return esc(s).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+}
+
+// Plain text (rendered with textContent): the rules' impact level the agent is anchored to, and why it moved.
+function agentSeverityNote(impact, labels) {
+  const scale = ['low', 'medium', 'high', 'critical'];
+  const rule = impact?.rule_severity, own = impact?.severity;
+  if (!scale.includes(rule)) return '';
+  const head = `Mức theo bộ luật: ${labels[rule] || rule}`;
+  if (own === rule) return `${head} · Agent giữ nguyên mức này.`;
+  const up = scale.indexOf(own) > scale.indexOf(rule);
+  return `${head} · Agent ${up ? 'nâng 1 bậc lên' : 'hạ 1 bậc xuống'} ${labels[own] || own}: ${impact.severity_reason || ''}`;
 }
 
 function renderAIProactive(d) {

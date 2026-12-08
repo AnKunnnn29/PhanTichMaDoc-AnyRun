@@ -6,7 +6,7 @@ from dataclasses import asdict
 import pytest
 
 from ir_workspace.analysis.analysis_pipeline import run_pipeline
-from ir_workspace.ai.case_agent import MAX_STEPS, CaseTools, apply_case_plan, investigate_case
+from ir_workspace.ai.case_agent import MAX_STEPS, CaseTools, apply_case_plan, investigate_case, validate_assessment
 from ir_workspace.ai.response_policy import is_protected_destination
 from ir_workspace.demo.demo_data_wannacry import DEMO_WANNACRY_IOC, DEMO_WANNACRY_REPORT
 
@@ -40,7 +40,8 @@ def scripted(monkeypatch, answers):
 
 def valid_assessment(bundle, actions, ids):
     return {"summary": "Mẫu thực thi qua cmd và tạo dịch vụ; cần đối chiếu endpoint.",
-            "impact": {"severity": "high", "summary": "Có dấu hiệu mã hóa trong sandbox.", "evidence_ids": ids[:1]},
+            # The demo case has threat level 4, so the rules put its impact at critical.
+            "impact": {"severity": "critical", "summary": "Có dấu hiệu mã hóa trong sandbox.", "evidence_ids": ids[:1]},
             "behavior_chain": [{"stage": "execution", "summary": "Process được nguồn ghi nhận.", "evidence_ids": ids[:1],
                                 "mitre": [], "assessment_status": "reported"}],
             "action_plan": [{"action_id": actions[0]["id"], "decision": "recommend", "priority": 1,
@@ -417,3 +418,77 @@ def test_agent_records_repairs_and_asks_for_a_shorter_reply_when_cut(monkeypatch
     assert case["mode"] == "llm"
     assert case["tool_trace"][0]["status"] == "truncated" and "bị cắt vì quá dài" in calls[1][-1]["content"]
     assert case["tool_trace"][1]["json_repaired"] is True and "_json_repaired" not in json.dumps(case["assessment"])
+
+
+# ── Impact severity is anchored to the rules: the agent may move one step, with a reason and evidence.
+
+def anchored(wannacry, anchor="high"):
+    """Tools whose rule-derived impact is `anchor` (C2 category) plus a medium execution category."""
+    bundle, behavior, mappings, actions, threat, _ = wannacry
+    ev = [e["id"] for e in bundle["evidence"] if e["type"] == "process"]
+    impact = {"severity": anchor, "categories": [
+        {"id": "c2_communication", "title": "C2", "severity": anchor, "facts": ["x"], "impact": "", "tactic": "command-and-control",
+         "evidence_ids": ev[:1]},
+        {"id": "execution", "title": "Thực thi", "severity": "medium", "facts": ["y"], "impact": "", "tactic": "execution",
+         "evidence_ids": ev[1:2]}]}
+    tools = CaseTools(bundle, behavior, mappings, actions, threat, impact=impact)
+    tools.seen.update(ev[:3])
+    return tools, ev
+
+
+def impact_only(severity, ids, reason=None):
+    impact = {"severity": severity, "summary": "Tác động theo evidence đã đọc.", "evidence_ids": ids}
+    if reason is not None:
+        impact["severity_reason"] = reason
+    return {"summary": "Tóm tắt.", "impact": impact, "behavior_chain": [], "action_plan": [], "open_questions": []}
+
+
+def test_severity_equal_to_rules_needs_no_reason_and_records_the_anchor(wannacry):
+    tools, ev = anchored(wannacry)
+    impact = validate_assessment(impact_only("high", ev[:1]), tools)["impact"]
+    assert impact["severity"] == "high" and impact["rule_severity"] == "high"
+
+
+@pytest.mark.parametrize("severity", ["low", "unknown"])
+def test_severity_more_than_one_step_from_rules_is_rejected(wannacry, severity):
+    tools, ev = anchored(wannacry)
+    with pytest.raises(ValueError, match="lệch"):
+        validate_assessment(impact_only(severity, ev[:1], "Lý do bất kỳ."), tools)
+
+
+def test_one_step_deviation_needs_a_reason(wannacry):
+    tools, ev = anchored(wannacry)
+    with pytest.raises(ValueError, match="severity_reason"):
+        validate_assessment(impact_only("critical", ev[2:3]), tools)
+
+
+def test_raising_severity_needs_evidence_the_rules_did_not_weigh(wannacry):
+    tools, ev = anchored(wannacry)
+    # Citing only what the rules already scored (the C2 row) cannot justify a higher level.
+    with pytest.raises(ValueError, match="evidence mới"):
+        validate_assessment(impact_only("critical", ev[:1], "C2 lấy từ cấu hình mã độc."), tools)
+    impact = validate_assessment(impact_only("critical", ev[:1] + ev[2:3], "Tiến trình này mã hóa tệp."), tools)["impact"]
+    assert impact["severity"] == "critical" and impact["severity_reason"] == "Tiến trình này mã hóa tệp."
+
+
+def test_lowering_severity_must_cite_the_category_it_downgrades(wannacry):
+    tools, ev = anchored(wannacry)
+    with pytest.raises(ValueError, match="c2_communication"):
+        validate_assessment(impact_only("medium", ev[1:2], "Chỉ có thực thi lệnh."), tools)
+    impact = validate_assessment(impact_only("medium", ev[:1], "Đích C2 chỉ là DNS lỗi, không kết nối."), tools)["impact"]
+    assert impact["severity"] == "medium"
+
+
+def test_agent_is_told_the_rule_severity_and_corrects_a_rejected_level(monkeypatch, wannacry):
+    import json
+    bundle, behavior, mappings, actions, threat, _ = wannacry
+    ids = [e["id"] for e in bundle["evidence"] if e["type"] == "process"]
+    far = valid_assessment(bundle, actions, ids)
+    far["impact"]["severity"] = "medium"
+    calls = scripted(monkeypatch, [{"tool": "get_evidence", "args": {"evidence_ids": ids[:1]}},
+                                   {"tool": "submit_assessment", "assessment": far},
+                                   {"tool": "submit_assessment", "assessment": valid_assessment(bundle, actions, ids)}])
+    case = investigate_case(bundle, behavior, mappings, actions, threat)
+    assert json.loads(calls[0][1]["content"])["rule_impact"]["severity"] == "critical"
+    assert case["tool_trace"][1]["status"] == "rejected" and "lệch" in case["tool_trace"][1]["reason"]
+    assert case["mode"] == "llm" and case["assessment"]["impact"]["severity"] == "critical"

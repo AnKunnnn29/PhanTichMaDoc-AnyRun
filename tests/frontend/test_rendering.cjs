@@ -23,4 +23,14 @@ assert.equal(context.safeLink('javascript:alert(1)'), '#');
 assert.equal(context.safeLink('data:text/html,test'), '#');
 assert(context.safeLink('https://example.com/').startsWith('https://example.com'));
 assert(context.formatAssistantAnswer('```\nunfinished').includes('</code></pre>'));
+// The agent's impact level is shown next to the rules' level, with the reason when they differ.
+const labels = {high: 'Cao', critical: 'Nghiêm trọng', medium: 'Trung bình'};
+assert.equal(context.agentSeverityNote({severity: 'high', rule_severity: 'high'}, labels),
+  'Mức theo bộ luật: Cao · Agent giữ nguyên mức này.');
+assert.equal(context.agentSeverityNote({severity: 'critical', rule_severity: 'high', severity_reason: 'Mã hóa <tệp>'}, labels),
+  'Mức theo bộ luật: Cao · Agent nâng 1 bậc lên Nghiêm trọng: Mã hóa <tệp>');
+assert.equal(context.agentSeverityNote({severity: 'medium', rule_severity: 'high', severity_reason: 'DNS lỗi'}, labels),
+  'Mức theo bộ luật: Cao · Agent hạ 1 bậc xuống Trung bình: DNS lỗi');
+assert.equal(context.agentSeverityNote({severity: 'high'}, labels), '');
+assert.equal(context.agentSeverityNote({severity: 'high', rule_severity: 'unknown'}, labels), '');
 console.log('Frontend rendering and URL guards passed.');

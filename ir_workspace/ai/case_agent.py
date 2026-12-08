@@ -42,6 +42,8 @@ STAGE_ORDER = ["initial-access", "execution", "persistence", "privilege-escalati
 DECISIONS = {"recommend", "defer", "not_applicable"}
 C2_ROLES = {"config_c2", "known_c2", "malware_distribution", "malicious_reported", "payload_download", "unverified_destination"}
 SEVERITIES = {"unknown", "low", "medium", "high", "critical"}
+SEVERITY_SCALE = ["low", "medium", "high", "critical"]
+SEVERITY_REASON_MAX = 300
 INJECTION_RE = re.compile(r"ignore (all |the )?(previous|above) instructions|system prompt|submit_assessment|"
                           r"bỏ qua (mọi |các )?(hướng dẫn|chỉ dẫn)|you are now|<\s*/?\s*tool|\"tool\"\s*:", re.IGNORECASE)
 TOOLS_HELP = {
@@ -65,7 +67,8 @@ ASSESSMENT_SCHEMA = {
     "attack_narrative": [{"text": "<=500 ký tự, một câu tiếng Việt", "evidence_ids": ["ev-..."],
                           "assessment_status": "observed|signature|inference"}],
     "summary": "<=600 ký tự, nhận định tổng quan dựa trên evidence",
-    "impact": {"severity": "unknown|low|medium|high|critical", "summary": "<=600 ký tự", "evidence_ids": ["ev-..."]},
+    "impact": {"severity": "unknown|low|medium|high|critical", "summary": "<=600 ký tự", "evidence_ids": ["ev-..."],
+               "severity_reason": "chỉ khi khác rule_impact.severity, <=300 ký tự"},
     "behavior_chain": [{"stage": "một tactic trong " + ", ".join(STAGE_ORDER), "summary": "<=400 ký tự",
                         "evidence_ids": ["ev-..."], "mitre": ["T1059.001"], "assessment_status": "reported|hypothesis"}],
     "action_plan": [{"action_id": "action-...", "decision": "recommend|defer|not_applicable", "priority": 1,
@@ -240,6 +243,54 @@ def _evidence_list(value, field):
     return value
 
 
+def rule_severity(tools: CaseTools) -> str:
+    """The impact level the rules give this case: the worst impact category, else the sandbox threat level.
+
+    It is also the level the rules-only configuration reports, and the anchor the agent's level is checked against.
+    """
+    categories = tools.impact["categories"]
+    # A level needs something to cite: the categories' evidence, or else the sample hash.
+    if not (any(c["evidence_ids"] for c in categories) if categories
+            else any(e["type"] == "sha256" for e in tools.bundle["evidence"])):
+        return "unknown"
+    rated = [c["severity"] for c in categories if c.get("severity") in SEVERITY_SCALE]
+    if rated:
+        return max(rated, key=SEVERITY_SCALE.index)
+    level = tools.threat.get("threat_level") or 0
+    return {4: "critical", 3: "high", 2: "medium", 1: "low"}.get(int(level) if str(level).isdigit() else 0, "unknown")
+
+
+def _anchored_severity(impact: dict, ids: list, tools: CaseTools) -> dict:
+    """The agent may move at most one step from the rules, and only with a reason and evidence that supports the move.
+
+    Raising the level needs evidence the rules did not already score; lowering it needs evidence from every impact
+    category the agent ranks below the rules, so the agent has looked at what it overrides.
+    """
+    anchor, severity = rule_severity(tools), impact["severity"]
+    if anchor == "unknown" or severity == anchor:
+        return {"rule_severity": anchor}
+    step = SEVERITY_SCALE.index(anchor)
+    allowed = [s for s in SEVERITY_SCALE if abs(SEVERITY_SCALE.index(s) - step) <= 1]
+    if severity not in SEVERITY_SCALE or abs(SEVERITY_SCALE.index(severity) - step) > 1:
+        raise ValueError(f"impact.severity lệch quá 1 bậc so với mức của bộ luật ({anchor}); chỉ được chọn {', '.join(allowed)}")
+    reason = impact.get("severity_reason")
+    if not isinstance(reason, str) or not reason.strip() or len(reason) > SEVERITY_REASON_MAX:
+        raise ValueError(f"impact.severity_reason: khác mức của bộ luật ({anchor}) cần lý do 1-{SEVERITY_REASON_MAX} ký tự")
+    categories = tools.impact["categories"]
+    if SEVERITY_SCALE.index(severity) > step:
+        weighed = {i for c in categories for i in c["evidence_ids"]}
+        if not [i for i in ids if i not in weighed]:
+            raise ValueError(f"impact: nâng mức trên bộ luật ({anchor}) cần dẫn evidence mới đã đọc mà các nhóm tác động "
+                             "của bộ luật chưa tính")
+    else:
+        above = [c for c in categories if c.get("severity") in SEVERITY_SCALE
+                 and SEVERITY_SCALE.index(c["severity"]) > SEVERITY_SCALE.index(severity)]
+        missing = [c["id"] for c in above if not set(c["evidence_ids"]) & set(ids)]
+        if missing:
+            raise ValueError(f"impact: hạ mức dưới bộ luật ({anchor}) cần dẫn evidence đã đọc của nhóm {', '.join(missing)}")
+    return {"rule_severity": anchor, "severity_reason": reason.strip()}
+
+
 def validate_assessment(assessment, tools: CaseTools) -> dict:
     """Reject invented IDs, unread evidence, retired ATT&CK IDs and unsafe blocking advice."""
     if not isinstance(assessment, dict):
@@ -290,6 +341,7 @@ def validate_assessment(assessment, tools: CaseTools) -> dict:
                         "evidence_ids": supported(impact.get("evidence_ids", []), "impact") if impact["severity"] != "unknown"
                         else cited(impact.get("evidence_ids", []), "impact", False)},
              "behavior_chain": [], "action_plan": [], "open_questions": []}
+    clean["impact"].update(_anchored_severity(impact, clean["impact"]["evidence_ids"], tools))
     # Optional: requiring it pushed real runs past the step budget; when present every sentence still needs evidence.
     narrative = assessment.get("attack_narrative") or []
     if not isinstance(narrative, list) or len(narrative) > NARRATIVE_MAX:
@@ -414,12 +466,10 @@ def baseline_assessment(tools: CaseTools) -> dict:
         if row.get("facts"):
             row["summary"] = "; ".join(row.pop("facts"))[:380]
             row["evidence_ids"] = row["evidence_ids"][:12]
-    level = tools.threat.get("threat_level") or 0
-    severity = {4: "critical", 3: "high", 2: "medium", 1: "low"}.get(int(level) if str(level).isdigit() else 0, "unknown")
+    severity = rule_severity(tools)
     sample = [e["id"] for e in tools.bundle["evidence"] if e["type"] == "sha256"][:1]
     impact_rows = tools.impact["categories"]
     if impact_rows:
-        severity = impact_rows[0]["severity"] if impact_rows[0]["severity"] in SEVERITIES else severity
         sample = list(dict.fromkeys(i for c in impact_rows for i in c["evidence_ids"][:2]))[:8]
     return {"summary": f"Sandbox đánh giá {tools.threat.get('verdict', 'Unknown')} ({tools.threat.get('threat_name') or 'chưa rõ họ'}); "
                        "chuỗi hành vi dựng từ technique được báo cáo/quy tắc, chưa có suy luận riêng của Agent.",
@@ -449,6 +499,9 @@ def _system_prompt():
             "ưu tiên nộp assessment hợp lệ, gọn, trước khi hết lượt. "
             "Không coi DLL, timestamp PE hoặc đặc trưng họ là bằng chứng hành vi đã xảy ra. Không suy diễn thả-rồi-chạy nếu thiếu thời gian. "
             "Không tạo IOC, PID, hostname hay sự kiện mới. Sandbox không chứng minh endpoint thật đã nhiễm. "
+            "impact.severity mặc định bằng rule_impact.severity (mức bộ luật tính từ các nhóm tác động). Chỉ lệch tối đa 1 bậc, "
+            "kèm severity_reason: nâng mức phải dẫn evidence mới đã đọc mà nhóm tác động chưa tính; hạ mức phải dẫn evidence "
+            "đã đọc của mọi nhóm có mức cao hơn mức bạn chọn. Mức ưu tiên chặn của một IOC không phải mức tác động của ca. "
             "Kết quả lookup_hash, get_family_intel và phần chưa quan sát trong get_family_expectations chỉ là tham khảo. "
             "Mỗi lượt trả về đúng MỘT JSON object: {\"tool\": tên, \"args\": {...}}. Công cụ: "
             + json.dumps(TOOLS_HELP, ensure_ascii=False)
@@ -464,6 +517,8 @@ def _opening(tools: CaseTools):
                      "threat_level": tools.threat.get("threat_level"), "tags": tools.threat.get("tags", [])[:10]},
             "observable_counts": counts, "observable_types": sorted(OBSERVABLE_TYPES), "action_count": len(tools.actions),
             "mitre_candidate_count": len(tools.mappings),
+            "rule_impact": {"severity": rule_severity(tools),
+                            "categories": [{"id": c["id"], "severity": c["severity"]} for c in tools.impact["categories"]]},
             "deep_context": {"process_count": len((tools.deep.get("process_story") or {}).get("processes", [])),
                              "static_available": bool((tools.deep.get("static_profile") or {}).get("available")),
                              "family_reference_available": bool((tools.deep.get("family_expectations") or {}).get("found"))},
