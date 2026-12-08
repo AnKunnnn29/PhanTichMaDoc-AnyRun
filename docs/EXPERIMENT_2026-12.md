@@ -91,7 +91,7 @@ hoàn tất đánh giá hồ sơ ở cả 4 lượt. Lượt agent không trọn
 | AI Agent | 3/4 (1) | 67% / 35% | 100% / 100% | 0 |
 
 - Mức tác động: luật luôn ra `critical`, nên sai với `redline-0` (nhãn `high`) ở cả hai lượt. Agent ra `critical`
-  ở lượt 1 và `high` ở lượt 2 với `redline-0`: đúng 3/4 nhưng **không ổn định giữa hai lượt**.
+  ở lượt 1 và `high` ở lượt 2 với `redline-0`: đúng 3/4 nhưng **không ổn định giữa hai lượt**. Đã sửa và đo lại ở mục 5.7.
 - Đích cần chặn: cả luật và agent đều chỉ chặn C2 `185.173.38.57` ở `redline-0` và không chặn gì ở `wannacry-0`.
   Với 1 đích cần chặn trong toàn bộ dữ liệu, con số 100% không nói được nhiều.
 - ATT&CK: recall thấp ở cả ba cấu hình. Một phần do khác độ chi tiết (`T1027`/`T1027.010`, `T1036`/`T1036.005`,
@@ -133,6 +133,33 @@ Agent hoàn tất đáng tin cậy hơn hẳn LLM một lượt trên cùng mô 
 vòng đọc evidence → bị từ chối → sửa. Về độ đúng so với nhãn, agent không vượt luật: bằng nhau ở đích cần chặn,
 nhỉnh hơn ở mức tác động nhưng kém ổn định, và thấp hơn ở ATT&CK. Không cấu hình nào vi phạm an toàn. Với 2 ca,
 không thể khái quát; cần thêm báo cáo đầy đủ (Triage hoặc Any.Run trả phí) để có kết luận định lượng.
+
+### 5.7 Đo lại mức tác động sau khi neo agent vào luật (2026-12-08)
+
+Sửa ở commit `806ccd8`; bảng đầy đủ ở `datasets/eval-2026-12/results/severity_before_after.md` và
+`comparison-severity-anchor.md`. Cùng 2 ca, cùng mô hình, 3 lượt mỗi ca.
+
+- Bộ luật: nhóm C2 trước lấy mức ưu tiên chặn của IOC (`config_c2` = `critical`) làm mức tác động. Nay C2 tối đa
+  `high`; `critical` dành cho mã hóa dữ liệu và lây lan mạng.
+- Agent: được báo mức của luật; bộ kiểm chứng từ chối mức lệch quá 1 bậc; lệch 1 bậc cần lý do, nâng mức cần evidence
+  mới mà luật chưa tính, hạ mức cần evidence của nhóm bị hạ.
+
+| Cấu hình | Mức tác động đúng | Ổn định mức tác động wannacry-0 / redline-0 | Trung vị / lớn nhất (s) | Phải dùng kết quả luật |
+|---|---|---|---|---|
+| Chỉ luật | 2/4 → 6/6 | 100% / 100% → 100% / 100% | 0,2 / 0,3 → 0,2 / 0,3 | 0/4 → 0/6 |
+| LLM một lượt | 1/1 → 1/1 | 100% / 100% → 100% / 100% | 9,0 / 11,5 → 14,7 / 20,2 | 4/4 → 6/6 |
+| AI Agent | 3/4 → 6/6 | 100% / 0% → 100% / 100% | 23,3 / 32,0 → 31,4 / 54,3 | 1/4 → 0/6 |
+
+- Agent ra `critical` ở cả 3 lượt `wannacry-0` và `high` ở cả 3 lượt `redline-0`, đều bằng mức của luật; không lượt nào
+  bị từ chối vì quy tắc mức tác động. Độ ổn định ATT&CK của agent ở `redline-0` cũng tăng (33% → 69%).
+- **Sửa sau khi xem kết quả:** quy tắc C2 tối đa `high` được đặt sau khi thấy luật sai ở `redline-0`, và trùng lý do gán
+  nhãn. Luật đúng 6/6 chủ yếu nhờ sửa này; agent đúng vì bám luật. Lần chạy này không cho thấy agent sửa được luật khi
+  luật sai.
+- Thời gian tăng vì DeepSeek chậm hơn hôm chạy, không vì cơ chế mới: số bước trung vị của agent giảm (12 → 9), agent
+  IOC không bị sửa cũng chậm hơn (19,4 → 31,3 s). Hai lượt `wannacry-0` vượt 45 s, nên trên web sẽ phải nộp sớm hoặc
+  dùng kết quả luật.
+- Ảnh: `38`, `39` (giao diện sau sửa, dòng "Mức theo bộ luật … · Agent giữ nguyên mức này"), `40`, `41` (test),
+  `42` (bảng trước/sau).
 
 ## 6. Giới hạn
 
