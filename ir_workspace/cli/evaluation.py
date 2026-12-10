@@ -138,6 +138,37 @@ def _stability(rows):
     return result
 
 
+TOKEN_FIELDS = ("calls", "calls_without_usage", "prompt_tokens", "completion_tokens", "cached_prompt_tokens",
+                "total_tokens")
+
+
+def _run_tokens(payload):
+    """Tokens both LLM parts of one run used; None for runs saved before token accounting existed."""
+    parts = {"ioc": payload.get("agent_analysis", {}).get("usage"), "case": payload.get("case_agent", {}).get("usage")}
+    if not any(parts.values()):
+        return None
+    total = {key: sum((part or {}).get(key, 0) for part in parts.values()) for key in TOKEN_FIELDS}
+    return {"total": total, **parts}
+
+
+def _token_summary(rows):
+    """Totals over every run, and the median run per case: one large case would otherwise hide the others."""
+    measured = [row for row in rows if row.get("tokens")]
+    if not measured:
+        return None
+    totals = [row["tokens"]["total"] for row in measured]
+
+    def median(items):
+        return {key: statistics.median(item[key] for item in items) for key in TOKEN_FIELDS}
+    by_case = {}
+    for row in measured:
+        by_case.setdefault(row["id"], []).append(row["tokens"]["total"])
+    return {"runs_measured": len(measured), "runs_without_tokens": len(rows) - len(measured),
+            "total": {key: sum(item[key] for item in totals) for key in TOKEN_FIELDS},
+            "per_run_median": median(totals),
+            "by_case": {case_id: {"runs": len(items), "median": median(items)} for case_id, items in by_case.items()}}
+
+
 def run_details(payload):
     """Per-part completion and the structured decisions behind the fingerprint, read from one saved payload."""
     analysis = payload.get("agent_analysis", {})
@@ -150,7 +181,7 @@ def run_details(payload):
     findings = analysis.get("findings", [])
     titles = {a["id"]: a["title"] for a in payload.get("playbook", {}).get("actions", [])}
     assessment = payload.get("case_agent", {}).get("assessment", {})
-    return {"ioc_batches": len(batches), "ioc_batches_ok": len(accepted),
+    return {"ioc_batches": len(batches), "ioc_batches_ok": len(accepted), "tokens": _run_tokens(payload),
             "decision_parts": {
                 "ioc": {f["ioc_id"]: [f["role"], f["severity"], f["assessment_status"]] for f in findings},
                 "llm_iocs": sorted(f["ioc_id"] for f in findings if f.get("origin") == "llm_hypothesis"),
@@ -250,6 +281,8 @@ def _config_summary(name, summaries):
             "ioc_completed_runs": ioc_done, "ioc_completed_ci95": wilson(ioc_done, len(rows)),
             "ioc_batches_ok": batches_ok, "ioc_batches": batches, "ioc_batches_ci95": wilson(batches_ok, batches),
             "case_completed_runs": case_done, "case_completed_ci95": wilson(case_done, len(rows))},
+        # Every run counts, fallbacks included: the tokens were spent whether or not the answer was accepted.
+        "tokens": _token_summary(rows) if llm else None,
         "aggregate": aggregate(rows), "completed_aggregate": aggregate(valid_rows),
         "run_aggregates": [s["aggregate"] for s in summaries],
         "stability": _stability(rows), "completed_stability": _stability(valid_rows),
@@ -268,6 +301,46 @@ def _pct(value):
 
 def _ratio(done, total, ci):
     return f"{done}/{total} = {done / total:.0%} [{ci[0]:.0%}–{ci[1]:.0%}]" if total else "—"
+
+
+def _num(value):
+    return f"{value:,.0f}".replace(",", ".")
+
+
+def _cache_share(item):
+    return f"{item['cached_prompt_tokens'] / item['prompt_tokens']:.0%}" if item["prompt_tokens"] else "—"
+
+
+def _token_lines(configs):
+    measured = [item for item in configs.values() if item.get("tokens")]
+    if not measured:
+        return []
+    lines = ["", "## Token", "",
+             "Số token do nhà cung cấp trả về trong trường `usage` của từng phản hồi, gồm cả phần IOC và phần đánh giá hồ sơ, "
+             "tính mọi lượt kể cả lượt phải dùng kết quả luật. Lượt gọi lỗi mạng hoặc bị giới hạn tần suất không có phản hồi "
+             "nên không được đếm. \"Trúng cache\" là phần token vào nhà cung cấp tính giá cache; 0 nếu nhà cung cấp không báo.", "",
+             "Trung vị một lượt chạy của từng mẫu:", "",
+             "| Cấu hình | Mẫu | Số lượt | Lượt gọi mô hình | Token vào | Trúng cache | Token ra | Tổng token |",
+             "|---|---|---|---|---|---|---|---|"]
+    for item in measured:
+        for case_id, row in item["tokens"]["by_case"].items():
+            label = str(case_id).replace("|", "&#124;").replace("\n", " ").replace("\r", " ")
+            m = row["median"]
+            lines.append(f"| {item['title']} | {label} | {row['runs']} | {_num(m['calls'])} | {_num(m['prompt_tokens'])} | "
+                         f"{_cache_share(m)} | {_num(m['completion_tokens'])} | {_num(m['total_tokens'])} |")
+    lines += ["", "Tổng mọi lượt:", "",
+              "| Cấu hình | Lượt có số token | Lượt gọi mô hình | Token vào | Trúng cache | Token ra | Tổng token |",
+              "|---|---|---|---|---|---|---|"]
+    for item in measured:
+        t = item["tokens"]
+        total = t["total"]
+        lines.append(f"| {item['title']} | {t['runs_measured']}/{t['runs_measured'] + t['runs_without_tokens']} | "
+                     f"{_num(total['calls'])} | {_num(total['prompt_tokens'])} | {_cache_share(total)} | "
+                     f"{_num(total['completion_tokens'])} | {_num(total['total_tokens'])} |")
+    missing = sum(item["tokens"]["total"]["calls_without_usage"] for item in measured)
+    if missing:
+        lines += ["", f"{missing} phản hồi không kèm số token; các lượt gọi này có trong cột lượt gọi nhưng không có trong cột token."]
+    return lines
 
 
 def _write_comparison(output, summaries, runs, case_count, extra=None):
@@ -295,6 +368,7 @@ def _write_comparison(output, summaries, runs, case_count, extra=None):
             lines.append(f"| {item['title']} | {_ratio(part['ioc_completed_runs'], item['case_runs'], part['ioc_completed_ci95'])} | "
                          f"{_ratio(part['ioc_batches_ok'], part['ioc_batches'], part['ioc_batches_ci95'])} | "
                          f"{_ratio(part['case_completed_runs'], item['case_runs'], part['case_completed_ci95'])} |")
+    lines += _token_lines(comparison["configs"])
     agent_rows = [(item["title"], item["aggregate"].get("agent", {}).get("completed") or {})
                   for item in comparison["configs"].values()]
     if any(agent for _, agent in agent_rows):

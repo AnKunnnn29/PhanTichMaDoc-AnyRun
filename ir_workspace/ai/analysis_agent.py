@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -25,6 +26,52 @@ OUTPUT_SCHEMA = {"findings": [{"ioc_id": "existing ID", "role": "network_destina
     "purpose": "Mẫu dùng đối tượng này để làm gì", "severity": "unknown",
     "potential_impact": "string", "verification_needed": "string", "evidence_ids": ["existing evidence ID"],
     "assessment_status": "hypothesis"}]}
+
+
+class TokenUsage:
+    """Tokens the provider reports for each model reply of one agent run; safe to share between IOC batches.
+
+    Only replies are counted: a request that failed or was rate-limited has no usage to read. A provider that
+    does not report prompt caching leaves cached_prompt_tokens at 0.
+    """
+    FIELDS = ("calls", "calls_without_usage", "prompt_tokens", "completion_tokens", "cached_prompt_tokens")
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._totals = dict.fromkeys(self.FIELDS, 0)
+
+    def add(self, usage: dict | None) -> None:
+        with self._lock:
+            self._totals["calls"] += 1
+            if usage is None:
+                self._totals["calls_without_usage"] += 1
+                return
+            for key in ("prompt_tokens", "completion_tokens", "cached_prompt_tokens"):
+                value = usage.get(key)
+                if isinstance(value, int) and not isinstance(value, bool) and value > 0:
+                    self._totals[key] += value
+
+    def as_dict(self) -> dict:
+        with self._lock:
+            totals = dict(self._totals)
+        return {**totals, "total_tokens": totals["prompt_tokens"] + totals["completion_tokens"]}
+
+
+def _read_usage(provider: str, reply: dict) -> dict | None:
+    """Token counts from one reply, in one shape for every provider; None when the reply carries none."""
+    if provider == "ollama":
+        if "prompt_eval_count" not in reply and "eval_count" not in reply:
+            return None
+        return {"prompt_tokens": reply.get("prompt_eval_count", 0), "completion_tokens": reply.get("eval_count", 0)}
+    usage = reply.get("usage")
+    if not isinstance(usage, dict):
+        return None
+    # DeepSeek reports cache hits on their own; OpenAI and Gemini nest them under prompt_tokens_details.
+    cached = usage.get("prompt_cache_hit_tokens")
+    if cached is None:
+        cached = (usage.get("prompt_tokens_details") or {}).get("cached_tokens", 0)
+    return {"prompt_tokens": usage.get("prompt_tokens", 0), "completion_tokens": usage.get("completion_tokens", 0),
+            "cached_prompt_tokens": cached}
 
 
 def agent_settings() -> dict:
@@ -206,6 +253,13 @@ def _timeout(settings: dict) -> tuple[float, float]:
     return (min(5, left), min(120, left))
 
 
+def _record_usage(settings: dict, reply: dict) -> None:
+    # Counted before the reply is checked: a truncated or invalid answer was still billed.
+    meter = settings.get("usage")
+    if meter is not None:
+        meter.add(_read_usage(settings["provider"], reply))
+
+
 def _call_model(messages: list, settings: dict) -> dict:
     # Explicitly configured providers only. No implicit cloud fallback.
     if settings["provider"] == "ollama":
@@ -215,6 +269,7 @@ def _call_model(messages: list, settings: dict) -> dict:
         response = requests.post(url, json=payload, timeout=_timeout(settings))
         response.raise_for_status()
         reply = response.json()
+        _record_usage(settings, reply)
         text, finish = reply["message"]["content"], reply.get("done_reason")
     elif settings["provider"] in {"openai", "deepseek", "gemini"}:
         deepseek = settings["provider"] == "deepseek"
@@ -241,7 +296,9 @@ def _call_model(messages: list, settings: dict) -> dict:
                 break  # no time left to wait and retry; report the provider error instead
             time.sleep(wait)
         response.raise_for_status()
-        choice = response.json()["choices"][0]
+        reply = response.json()
+        _record_usage(settings, reply)
+        choice = reply["choices"][0]
         text, finish = choice["message"]["content"] or "", choice.get("finish_reason")
     else:
         raise ValueError("AGENT_PROVIDER chỉ hỗ trợ rules, ollama, openai, deepseek hoặc gemini")
@@ -274,6 +331,7 @@ def investigate(bundle: dict, profiles: dict | None = None, deadline: float | No
     trace = [{"step": 1, "tool": "interpret_observables", "status": "ok", "count": len(items)}]
     warnings = []
     mode = "rule_based"
+    usage = TokenUsage()
     # Batches bound context without silently dropping observables.
     if settings["provider"] != "rules":
         try:
@@ -312,7 +370,7 @@ def investigate(bundle: dict, profiles: dict | None = None, deadline: float | No
                             {"role": "user", "content": json.dumps(request, ensure_ascii=False)}]
                 for _ in range(1 if single_shot else BATCH_STEPS):
                     try:
-                        answer = _call_model(messages, {**settings, "deadline": deadline})
+                        answer = _call_model(messages, {**settings, "deadline": deadline, "usage": usage})
                     except json.JSONDecodeError as exc:
                         cut = "truncated" in str(exc)
                         local.append({"tool": "model_output", "status": "truncated" if cut else "invalid_json"})
@@ -408,6 +466,6 @@ def investigate(bundle: dict, profiles: dict | None = None, deadline: float | No
             mode = "fallback"
     validate_findings(findings, bundle, {o["id"] for o in items})
     return {**settings, "mode": mode, "findings": findings, "tool_trace": trace, "warnings": warnings,
-            "latency_ms": round((time.perf_counter() - started) * 1000, 2),
+            "usage": usage.as_dict(), "latency_ms": round((time.perf_counter() - started) * 1000, 2),
             "validation": {"reference_integrity": True, "semantic_accuracy": "requires_analyst_review"},
             "created_at": datetime.now(timezone.utc).isoformat()}

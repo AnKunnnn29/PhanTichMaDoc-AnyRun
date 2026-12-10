@@ -20,7 +20,7 @@ from pathlib import Path
 
 import requests
 
-from ir_workspace.ai.analysis_agent import _call_model, agent_settings, pipeline_deadline
+from ir_workspace.ai.analysis_agent import TokenUsage, _call_model, agent_settings, pipeline_deadline
 from ir_workspace.analysis.mitre_mapping import catalogue, replacement
 from ir_workspace.ai.response_policy import RESPONSE_INSTRUCTIONS, is_protected_destination
 
@@ -576,6 +576,7 @@ def investigate_case(bundle, behavior, mappings, actions, threat, network_profil
     tools = CaseTools(bundle, behavior, mappings, actions, threat, network_profiles, impact, deep)
     trace, warnings, mode = [], [], "rule_based"
     assessment = None
+    usage = TokenUsage()
     single_shot = settings["strategy"] == "single_shot"
     max_steps = 1 if single_shot else MAX_STEPS
     if settings["provider"] != "rules":
@@ -588,7 +589,7 @@ def investigate_case(bundle, behavior, mappings, actions, threat, network_profil
                     {"role": "user", "content": json.dumps(opening, ensure_ascii=False)}]
         try:
             deadline = pipeline_deadline() if deadline is None else deadline
-            call_settings, nudged = {**settings, "deadline": deadline}, False
+            call_settings, nudged = {**settings, "deadline": deadline, "usage": usage}, False
             for step in range(1, max_steps + 1):
                 left = deadline - time.monotonic()
                 # Each model call is also bounded by this deadline, so the request stays under the hosting limit.
@@ -665,7 +666,7 @@ def investigate_case(bundle, behavior, mappings, actions, threat, network_profil
             "evidence_read": sorted(tools.seen), "external_lookups": tools.external,
             "possible_prompt_injection": sorted(tools.injection_ids),
             "steps_used": sum(1 for t in trace if t["tool"] != "fallback"), "max_steps": max_steps,
-            "strategy": settings["strategy"],
+            "strategy": settings["strategy"], "usage": usage.as_dict(),
             "latency_ms": round((time.perf_counter() - started) * 1000, 2),
             "validation": {"reference_integrity": True, "semantic_accuracy": "requires_analyst_review"},
             "created_at": datetime.now(timezone.utc).isoformat()}
