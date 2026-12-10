@@ -28,6 +28,7 @@ for path in ['/', '/overview', '/analyze/import', '/analyze/ghidra', '/history',
 assert client.get('/api/config').json['ok']
 assert client.get('/api/demo/wannacry').json['ok']
 assert client.get('/api/experiment').json['data']['configs']
+assert any(i.get('sample') for i in client.get('/api/history/local').json['items'])
 '''
     env = {**os.environ, 'VERCEL': '1', 'AGENT_PROVIDER': 'rules', 'NETWORK_INTEL_LOOKUPS': '0'}
     result = subprocess.run([sys.executable, '-I', '-X', 'utf8', '-c', code], cwd=tmp_path, env=env, capture_output=True, text=True, encoding='utf-8', timeout=60)

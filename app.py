@@ -5,7 +5,7 @@ Chạy: python app.py  →  truy cập http://localhost:5000
 Chạy model LLM: & "$env:LOCALAPPDATA\\Programs\\Ollama\\ollama.exe" pull llama3.1:8b
 """
 
-import io, sys, os, json, threading, time, tempfile, re
+import gzip, io, sys, os, json, threading, time, tempfile, re
 from collections import defaultdict, deque
 from functools import wraps
 from pathlib import Path
@@ -320,6 +320,7 @@ def _save_temp_upload(upload, max_bytes=MAX_SANDBOX_UPLOAD_BYTES):
 
 
 from ir_workspace.web.pages import pages
+from ir_workspace.storage.sample_cases import list_samples, load_sample
 
 app.register_blueprint(pages)
 
@@ -798,9 +799,20 @@ def history():
         return _error_response(str(e), 400)
 
 
+def _json_response(body: dict, status: int = 200):
+    """JSON, gzipped when the browser accepts it: a large case stays under Vercel's 4.5 MB response limit."""
+    raw = json.dumps(body, ensure_ascii=False).encode("utf-8")
+    if len(raw) > 1_000_000 and "gzip" in request.headers.get("Accept-Encoding", ""):
+        response = Response(gzip.compress(raw, 6), status=status, mimetype="application/json")
+        response.headers["Content-Encoding"] = "gzip"
+        response.headers["Vary"] = "Accept-Encoding"
+        return response
+    return Response(raw, status=status, mimetype="application/json")
+
+
 @app.route("/api/history/local", methods=["GET"])
 def local_history():
-    """Local app history: analyses already parsed by this tool."""
+    """Local app history: analyses already parsed by this tool, then the shipped sample cases."""
     items = []
     for item in load_local_history():
         clean = {k: v for k, v in item.items() if k != "payload"}
@@ -811,6 +823,8 @@ def local_history():
             "source": payload.get("source", item.get("source", "")),
         }
         items.append(clean)
+    own = {item.get("id") for item in items}
+    items.extend(sample for sample in list_samples() if sample["id"] not in own)
     return jsonify({"ok": True, "items": items})
 
 
@@ -851,7 +865,12 @@ def local_history_item(item_id):
         if item.get("id") == item_id:
             payload = item.get("payload")
             if payload:
-                return jsonify({"ok": True, "data": _client_payload(payload)})
+                return _json_response({"ok": True, "data": _client_payload(payload)})
+    sample = load_sample(item_id)
+    if sample:
+        # Keep it in this browser's case store so reviews, comparisons and exports work as for an imported report.
+        save_case(sample)
+        return _json_response({"ok": True, "data": _client_payload(load_case(item_id) or sample)})
     return jsonify({"ok": False, "error": "Khong tim thay muc lich su"}), 404
 
 

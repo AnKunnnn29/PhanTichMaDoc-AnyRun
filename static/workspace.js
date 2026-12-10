@@ -16,7 +16,7 @@
     if (actions.some(a => a.status === 'pending')) return 'Chờ xem xét';
     return actions.length ? 'Đã xem xét' : 'Đã phân tích';
   }
-  function demo(item) { return String(item.summary?.source || item.payload?.source || item.source || '').startsWith('demo'); }
+  function demo(item) { return /^(demo|sample)/.test(String(item.summary?.source || item.payload?.source || item.source || '')); }
   function render() {
     if (!byId('overview-stats')) return;
     const items = state.items;
@@ -77,7 +77,7 @@
     const body = byId('recent-cases');
     body.innerHTML = rows.map(i => {
       const p=priority(i),d=new Date(i.created_at);
-      return `<tr><td><button type="button" class="case-name" data-open-case="${escAttr(i.id)}" title="${escAttr(i.file_name || i.malware_name)}">${esc(i.file_name || 'Báo cáo không tên')}</button><div class="case-sub">${demo(i)?'Dữ liệu mẫu':'Báo cáo nhập'}${i.hashes?.length?' · '+esc(String(i.hashes[0]).slice(0,12))+'…':''}</div></td><td>${esc(i.malware_name || 'Chưa phân loại')}</td><td><span class="case-pill ${p}">${names[p]}</span></td><td><span class="case-pill">${review(i)}</span></td><td style="white-space:nowrap;color:var(--text2)">${isNaN(d.getTime())?'—':esc(date.format(d))}</td></tr>`;
+      return `<tr><td><button type="button" class="case-name" data-open-case="${escAttr(i.id)}" title="${escAttr(i.file_name || i.malware_name)}">${esc(i.file_name || 'Báo cáo không tên')}</button><div class="case-sub">${i.sample?'Ca mẫu (bộ thực nghiệm)':demo(i)?'Dữ liệu mẫu':'Báo cáo nhập'}${i.hashes?.length?' · '+esc(String(i.hashes[0]).slice(0,12))+'…':''}</div></td><td>${esc(i.malware_name || 'Chưa phân loại')}</td><td><span class="case-pill ${p}">${names[p]}</span></td><td><span class="case-pill">${review(i)}</span></td><td style="white-space:nowrap;color:var(--text2)">${isNaN(d.getTime())?'—':esc(date.format(d))}</td></tr>`;
     }).join('') || '<tr><td colspan="5" style="padding:32px;text-align:center;color:var(--text2)">Không có hồ sơ phù hợp. Thử đổi bộ lọc hoặc nhập báo cáo mới.</td></tr>';
     body.querySelectorAll('[data-open-case]').forEach(button => button.addEventListener('click',()=>analyzeLocalHistory(encodeURIComponent(button.dataset.openCase))));
     byId('case-page-info').textContent = items.length ? `${start+1}–${Math.min(start+state.size,items.length)} / ${nf.format(items.length)} hồ sơ` : '0 hồ sơ';
