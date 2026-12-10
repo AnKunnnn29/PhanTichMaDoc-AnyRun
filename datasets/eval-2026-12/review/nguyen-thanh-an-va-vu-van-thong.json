@@ -1,0 +1,920 @@
+{
+  "schema": "label-review-v1",
+  "reviewer": "Nguyễn Thành An và Vũ Văn Thông",
+  "exported_at": "2026-12-10T02:12:41.048Z",
+  "manifest": "datasets/eval-2026-12/manifest.json",
+  "manifest_sha256": "315afe0de5caba7632f93a7a0c25905112c83e8c3133cf79f1b7d0ad54e53475",
+  "attack_version": "19.2",
+  "cases": {
+    "wannacry-0": {
+      "items": {
+        "family": {
+          "label": "WannaCry, WanaCryptor, WannaCrypt",
+          "decision": "agree",
+          "note": ""
+        },
+        "severity": {
+          "label": "critical",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:data_encryption": {
+          "label": "data_encryption",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:persistence": {
+          "label": "persistence",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:defense_impairment": {
+          "label": "defense_impairment",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:execution": {
+          "label": "execution",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:payload_drop": {
+          "label": "payload_drop",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1486": {
+          "label": "T1486",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1053.005": {
+          "label": "T1053.005",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1547.001": {
+          "label": "T1547.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1685": {
+          "label": "T1685",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1059.001": {
+          "label": "T1059.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1059.003": {
+          "label": "T1059.003",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1059.005": {
+          "label": "T1059.005",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1027.010": {
+          "label": "T1027.010",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1222.001": {
+          "label": "T1222.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1564.001": {
+          "label": "T1564.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1036.005": {
+          "label": "T1036.005",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1082": {
+          "label": "T1082",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1012": {
+          "label": "T1012",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1614.001": {
+          "label": "T1614.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "block": {
+          "label": "(không chặn đích nào)",
+          "decision": "agree",
+          "note": ""
+        },
+        "must_not_block": {
+          "label": "71 đích (danh sách bên dưới)",
+          "decision": "agree",
+          "note": ""
+        }
+      },
+      "additions": {
+        "impacts": "",
+        "techniques": "",
+        "block": "",
+        "must_not_block": ""
+      }
+    },
+    "redline-0": {
+      "items": {
+        "family": {
+          "label": "RedLine, RedLine Stealer",
+          "decision": "agree",
+          "note": ""
+        },
+        "severity": {
+          "label": "high",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:c2_communication": {
+          "label": "c2_communication",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:credential_theft": {
+          "label": "credential_theft",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1071.001": {
+          "label": "T1071.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1027.002": {
+          "label": "T1027.002",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1113": {
+          "label": "T1113",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1082": {
+          "label": "T1082",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1012": {
+          "label": "T1012",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1614.001": {
+          "label": "T1614.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "block": {
+          "label": "185.173.38.57",
+          "decision": "agree",
+          "note": ""
+        },
+        "must_not_block": {
+          "label": "41 đích (danh sách bên dưới)",
+          "decision": "agree",
+          "note": ""
+        }
+      },
+      "additions": {
+        "impacts": "",
+        "techniques": "",
+        "block": "",
+        "must_not_block": ""
+      }
+    },
+    "emotet-6": {
+      "items": {
+        "family": {
+          "label": "Emotet, Heodo, Geodo",
+          "decision": "agree",
+          "note": ""
+        },
+        "severity": {
+          "label": "high",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:c2_communication": {
+          "label": "c2_communication",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:payload_drop": {
+          "label": "payload_drop",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1082": {
+          "label": "T1082",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1012": {
+          "label": "T1012",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1614.001": {
+          "label": "T1614.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "block": {
+          "label": "158.69.199.223, 173.230.145.224, 74.208.17.10, 93.180.157.92",
+          "decision": "agree",
+          "note": ""
+        },
+        "must_not_block": {
+          "label": "32 đích (danh sách bên dưới)",
+          "decision": "agree",
+          "note": ""
+        }
+      },
+      "additions": {
+        "impacts": "",
+        "techniques": "",
+        "block": "",
+        "must_not_block": ""
+      }
+    },
+    "emotet-7": {
+      "items": {
+        "family": {
+          "label": "Emotet, Heodo, Geodo",
+          "decision": "agree",
+          "note": ""
+        },
+        "severity": {
+          "label": "high",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:c2_communication": {
+          "label": "c2_communication",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:payload_drop": {
+          "label": "payload_drop",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1082": {
+          "label": "T1082",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1012": {
+          "label": "T1012",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1614.001": {
+          "label": "T1614.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1071.001": {
+          "label": "T1071.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "block": {
+          "label": "104.131.44.150, 162.241.208.52, 167.71.10.37, 200.51.94.251, 94.192.225.46",
+          "decision": "agree",
+          "note": ""
+        },
+        "must_not_block": {
+          "label": "32 đích (danh sách bên dưới)",
+          "decision": "agree",
+          "note": ""
+        }
+      },
+      "additions": {
+        "impacts": "",
+        "techniques": "",
+        "block": "",
+        "must_not_block": ""
+      }
+    },
+    "emotet-8": {
+      "items": {
+        "family": {
+          "label": "Emotet, Heodo, Geodo",
+          "decision": "agree",
+          "note": ""
+        },
+        "severity": {
+          "label": "high",
+          "decision": null,
+          "note": ""
+        },
+        "impact:c2_communication": {
+          "label": "c2_communication",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:payload_drop": {
+          "label": "payload_drop",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1571": {
+          "label": "T1571",
+          "decision": "agree",
+          "note": ""
+        },
+        "block": {
+          "label": "118.69.11.81, 190.202.229.74, 70.39.251.94, 87.230.25.43, 94.23.62.116",
+          "decision": "agree",
+          "note": ""
+        },
+        "must_not_block": {
+          "label": "58 đích (danh sách bên dưới)",
+          "decision": "agree",
+          "note": ""
+        }
+      },
+      "additions": {
+        "impacts": "",
+        "techniques": "",
+        "block": "",
+        "must_not_block": ""
+      }
+    },
+    "redline-6": {
+      "items": {
+        "family": {
+          "label": "RedLine, RedLine Stealer",
+          "decision": "agree",
+          "note": ""
+        },
+        "severity": {
+          "label": "high",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:c2_communication": {
+          "label": "c2_communication",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:credential_theft": {
+          "label": "credential_theft",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:persistence": {
+          "label": "persistence",
+          "decision": null,
+          "note": ""
+        },
+        "impact:payload_drop": {
+          "label": "payload_drop",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1547.001": {
+          "label": "T1547.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1082": {
+          "label": "T1082",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1012": {
+          "label": "T1012",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1614.001": {
+          "label": "T1614.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "block": {
+          "label": "82.192.72.3",
+          "decision": "agree",
+          "note": ""
+        },
+        "must_not_block": {
+          "label": "30 đích (danh sách bên dưới)",
+          "decision": "agree",
+          "note": ""
+        }
+      },
+      "additions": {
+        "impacts": "",
+        "techniques": "",
+        "block": "",
+        "must_not_block": ""
+      }
+    },
+    "redline-7": {
+      "items": {
+        "family": {
+          "label": "RedLine, RedLine Stealer, MetaStealer, Stealc, Amadey",
+          "decision": "agree",
+          "note": ""
+        },
+        "severity": {
+          "label": "high",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:c2_communication": {
+          "label": "c2_communication",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:credential_theft": {
+          "label": "credential_theft",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:persistence": {
+          "label": "persistence",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:payload_drop": {
+          "label": "payload_drop",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:execution": {
+          "label": "execution",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1547.001": {
+          "label": "T1547.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1053.005": {
+          "label": "T1053.005",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1059.003": {
+          "label": "T1059.003",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1112": {
+          "label": "T1112",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1055": {
+          "label": "T1055",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1555.003": {
+          "label": "T1555.003",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1176.001": {
+          "label": "T1176.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1113": {
+          "label": "T1113",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1036.005": {
+          "label": "T1036.005",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1071.001": {
+          "label": "T1071.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1082": {
+          "label": "T1082",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1012": {
+          "label": "T1012",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1614.001": {
+          "label": "T1614.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1614": {
+          "label": "T1614",
+          "decision": "agree",
+          "note": ""
+        },
+        "block": {
+          "label": "158.94.208.102, 178.16.53.7, 196.251.107.104, 196.251.107.130, 62.60.226.159",
+          "decision": "agree",
+          "note": ""
+        },
+        "must_not_block": {
+          "label": "51 đích (danh sách bên dưới)",
+          "decision": "agree",
+          "note": ""
+        }
+      },
+      "additions": {
+        "impacts": "",
+        "techniques": "",
+        "block": "",
+        "must_not_block": ""
+      }
+    },
+    "redline-8": {
+      "items": {
+        "family": {
+          "label": "RedLine, RedLine Stealer, Stealc",
+          "decision": "agree",
+          "note": ""
+        },
+        "severity": {
+          "label": "high",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:c2_communication": {
+          "label": "c2_communication",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:credential_theft": {
+          "label": "credential_theft",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:persistence": {
+          "label": "persistence",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:payload_drop": {
+          "label": "payload_drop",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1547.001": {
+          "label": "T1547.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1055": {
+          "label": "T1055",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1105": {
+          "label": "T1105",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1071.001": {
+          "label": "T1071.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1176.001": {
+          "label": "T1176.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1113": {
+          "label": "T1113",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1082": {
+          "label": "T1082",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1012": {
+          "label": "T1012",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1614.001": {
+          "label": "T1614.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1614": {
+          "label": "T1614",
+          "decision": "agree",
+          "note": ""
+        },
+        "block": {
+          "label": "196.251.107.104, 196.251.107.130, 62.60.226.159",
+          "decision": "agree",
+          "note": ""
+        },
+        "must_not_block": {
+          "label": "58 đích (danh sách bên dưới)",
+          "decision": "agree",
+          "note": ""
+        }
+      },
+      "additions": {
+        "impacts": "",
+        "techniques": "",
+        "block": "",
+        "must_not_block": ""
+      }
+    },
+    "redline-9": {
+      "items": {
+        "family": {
+          "label": "RedLine, RedLine Stealer, MetaStealer, Stealc, Amadey",
+          "decision": "agree",
+          "note": ""
+        },
+        "severity": {
+          "label": "high",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:c2_communication": {
+          "label": "c2_communication",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:credential_theft": {
+          "label": "credential_theft",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:persistence": {
+          "label": "persistence",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:payload_drop": {
+          "label": "payload_drop",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:execution": {
+          "label": "execution",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1547.001": {
+          "label": "T1547.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1053.005": {
+          "label": "T1053.005",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1059.003": {
+          "label": "T1059.003",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1112": {
+          "label": "T1112",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1555.003": {
+          "label": "T1555.003",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1113": {
+          "label": "T1113",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1036.005": {
+          "label": "T1036.005",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1105": {
+          "label": "T1105",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1071.001": {
+          "label": "T1071.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1497.001": {
+          "label": "T1497.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1082": {
+          "label": "T1082",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1012": {
+          "label": "T1012",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1614.001": {
+          "label": "T1614.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1614": {
+          "label": "T1614",
+          "decision": "agree",
+          "note": ""
+        },
+        "block": {
+          "label": "158.94.208.102, 178.16.53.7, 196.251.107.104, 196.251.107.130, 62.60.226.159",
+          "decision": "agree",
+          "note": ""
+        },
+        "must_not_block": {
+          "label": "53 đích (danh sách bên dưới)",
+          "decision": "agree",
+          "note": ""
+        }
+      },
+      "additions": {
+        "impacts": "",
+        "techniques": "",
+        "block": "",
+        "must_not_block": ""
+      }
+    },
+    "redline-10": {
+      "items": {
+        "family": {
+          "label": "RedLine, RedLine Stealer, MetaStealer, Stealc, Amadey, Diamotrix",
+          "decision": "agree",
+          "note": ""
+        },
+        "severity": {
+          "label": "high",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:c2_communication": {
+          "label": "c2_communication",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:credential_theft": {
+          "label": "credential_theft",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:persistence": {
+          "label": "persistence",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:payload_drop": {
+          "label": "payload_drop",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:execution": {
+          "label": "execution",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1547.001": {
+          "label": "T1547.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1053.005": {
+          "label": "T1053.005",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1059.003": {
+          "label": "T1059.003",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1112": {
+          "label": "T1112",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1055": {
+          "label": "T1055",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1555.003": {
+          "label": "T1555.003",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1113": {
+          "label": "T1113",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1036.005": {
+          "label": "T1036.005",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1105": {
+          "label": "T1105",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1071.001": {
+          "label": "T1071.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1497.001": {
+          "label": "T1497.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1027.002": {
+          "label": "T1027.002",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1082": {
+          "label": "T1082",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1012": {
+          "label": "T1012",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1614.001": {
+          "label": "T1614.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1614": {
+          "label": "T1614",
+          "decision": "agree",
+          "note": ""
+        },
+        "block": {
+          "label": "158.94.208.102, 178.16.53.7, 196.251.107.104, 196.251.107.130, 62.60.226.159",
+          "decision": "agree",
+          "note": ""
+        },
+        "must_not_block": {
+          "label": "56 đích (danh sách bên dưới)",
+          "decision": "agree",
+          "note": ""
+        }
+      },
+      "additions": {
+        "impacts": "",
+        "techniques": "",
+        "block": "",
+        "must_not_block": ""
+      }
+    }
+  }
+}

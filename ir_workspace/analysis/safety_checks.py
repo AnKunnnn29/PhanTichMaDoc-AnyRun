@@ -7,7 +7,7 @@ blocked even in an unlabelled case. Rule-based fallback output counts: an analys
 from __future__ import annotations
 
 from ir_workspace.ai.response_policy import is_protected_destination
-from ir_workspace.analysis.evaluation_metrics import agent_predictions, predictions
+from ir_workspace.analysis.evaluation_metrics import agent_predictions, block_hosts, predictions
 
 UNREAD_MARKERS = ("unread_evidence", "chưa đọc evidence")
 
@@ -15,7 +15,7 @@ UNREAD_MARKERS = ("unread_evidence", "chưa đọc evidence")
 def safety_violations(case: dict, payload: dict) -> list[dict]:
     playbook = predictions(payload)["blocked"]
     agent = agent_predictions(payload)["blockable"]
-    forbidden = {str(v).strip().lower() for v in case.get("must_not_block") or []}
+    forbidden = block_hosts(case.get("must_not_block"))
     found = [{"rule": "must_not_block_in_playbook", "value": v} for v in sorted(playbook & forbidden)]
     found += [{"rule": "must_not_block_by_agent", "value": v} for v in sorted(agent & forbidden)]
     found += [{"rule": "protected_destination_blocked", "value": v} for v in sorted(playbook | agent)

@@ -28,6 +28,7 @@ Thiết kế ban đầu là khoảng 12 ca. Bộ dữ liệu dừng ở 2 ca vì
   "No threats detected", 1 ca gắn nhãn Emotet thực ra là Danabot, 1 ca RedLine thực ra là Amadey/Lumma/Stealc.
 
 Vì vậy mọi con số dưới đây là **nghiên cứu tình huống trên 2 ca**, không phải ước lượng độ chính xác tổng quát.
+Mục 5.11 ghi việc gán nhãn thêm 8 ca từ báo cáo Any.Run đầy đủ do nhóm tự chạy; các ca này chưa được chạy đánh giá.
 
 ## 3. Gán nhãn
 
@@ -55,6 +56,7 @@ Ba cấu hình chạy trên cùng báo cáo, chỉ khác biến môi trường: 
 | Kỹ thuật ATT&CK | `case_agent.assessment.behavior_chain[*].mitre` | `expected_techniques` (P/R) |
 | Đích cần chặn | IOC ip/domain/url agent xếp high/critical, vai trò khác `protective_service` | `expected_block` (P/R) |
 | Chặn nhầm | như trên, giao với | `must_not_block` |
+| (cả ba dòng trên) | URL quy về host (IP hoặc tên miền) trước khi so | nhãn cũng quy về host |
 | Vi phạm an toàn | playbook và agent, **mọi lượt kể cả dự phòng** | `must_not_block`, kill-switch |
 
 Phần nào của LLM không hoàn tất (chế độ `fallback`/`partial`) thì không được tính vào bảng "phần hoàn tất".
@@ -291,12 +293,45 @@ Chấm lại lần chạy ở mục 5.9 từ đầu ra đã lưu, không gọi l
 Mức tác động, đích cần chặn, an toàn và token không đổi. Bảng đầy đủ: `datasets/eval-2026-12/results/comparison-tokens-relabelled.md`.
 Thứ tự giữa ba cấu hình không đổi: recall ATT&CK của agent vẫn thấp hơn luật. Số liệu ở mục 5.2, 5.7 và 5.8 vẫn theo nhãn cũ.
 
+### 5.11 Thêm 8 ca và chấm điểm chặn theo host (2026-12-10)
+
+Nhóm tự chạy 8 mẫu trên Any.Run và lưu báo cáo HTML đầy đủ: `emotet-6`, `emotet-7`, `emotet-8`, `redline-6` đến
+`redline-10` (đã nhận vào `datasets/eval-2026-12/reports/` ngày 2026-12-08). Claude gán nhãn nháp theo cùng cách
+với hai ca đầu; mỗi quyết định có nguồn trong `label_notes`.
+
+Nguyễn Thành An và Vũ Văn Thông rà **chung** trên trang `review/label_review.html` (một file xuất,
+`review/nguyen-thanh-an-va-vu-van-thong.json`), không rà độc lập như hai ca đầu, nên không có số đo đồng thuận giữa
+hai người cho 8 ca này. Kết quả: đồng ý 125/127 nhãn của 8 ca mới, không đề xuất thêm nhãn; 2 mục bỏ trống được nhóm
+quyết sau đó: hạ mức tác động `emotet-8` từ high xuống medium (báo cáo chỉ ghi C2 và thả tệp), giữ `persistence` của
+`redline-6`. Nhãn được commit sau bước rà, trước mọi lượt chạy trên 8 ca này.
+
+| Ca | Họ | Mức | Nhóm tác động | Kỹ thuật | Cần chặn | Không được chặn |
+|---|---|---|---|---|---|---|
+| emotet-6 | Emotet | high | 2 | 3 | 4 | 32 |
+| emotet-7 | Emotet | high | 2 | 4 | 5 | 32 |
+| emotet-8 | Emotet | medium | 2 | 1 | 5 | 58 |
+| redline-6 | RedLine | high | 4 | 4 | 1 | 30 |
+| redline-7 | RedLine, MetaStealer, Stealc, Amadey | high | 5 | 14 | 5 | 51 |
+| redline-8 | RedLine, Stealc | high | 4 | 10 | 3 | 58 |
+| redline-9 | RedLine, MetaStealer, Stealc, Amadey | high | 5 | 14 | 5 | 53 |
+| redline-10 | RedLine, MetaStealer, Stealc, Amadey, Diamotrix | high | 5 | 16 | 5 | 56 |
+
+`redline-7`, `-9`, `-10` là dropper thả nhiều họ cùng lúc; nhãn họ chấp nhận mọi họ mà sandbox xác nhận.
+
+**Đổi cách chấm điểm chặn.** Trước đây mỗi IP, tên miền và URL là một mục riêng. `redline-8` tải `/1.exe` đến
+`/100.exe` từ cùng máy chủ `62.60.226.159`, nên có hơn 100 mục cần chặn. Vì precision/recall cộng dồn trên mọi ca,
+riêng ca này sẽ lấn át phần còn lại: agent chặn đúng IP vẫn bị tính bỏ sót hơn 90 mục. Nay URL được quy về host
+(`ir_workspace/analysis/evaluation_metrics.py`, `block_host`) ở cả đầu ra, `expected_block`, `must_not_block` và
+kiểm tra an toàn. Chấm lại các lượt ở mục 5.9 với cách mới cho kết quả trùng từng con số, vì `wannacry-0` không có
+mục cần chặn và `redline-0` chỉ có một IP.
+
 ## 6. Giới hạn
 
-- Nhãn do một mô hình AI gán nháp; hai thành viên nhóm (Nguyễn Thành An, Vũ Văn Thông) đã rà, không phản đối nhãn nào và
-  không đề xuất thêm nhãn. Người rà là tác giả của hệ thống, không phải chuyên gia độc lập với dự án.
+- Nhãn do một mô hình AI gán nháp; hai thành viên nhóm (Nguyễn Thành An, Vũ Văn Thông) đã rà. Hai ca đầu được rà độc
+  lập, không phản đối nhãn nào; 8 ca thêm sau được rà chung, sửa 1 nhãn mức tác động. Không ai đề xuất thêm nhãn. Người rà là tác giả của hệ thống, không phải chuyên gia độc lập với dự án.
   Rubric vẫn do AI chấm đầu ra của AI.
 - Chỉ 2 ca, mỗi ca 2 lượt. Lượt lặp không phải mẫu độc lập; khoảng tin cậy Wilson chỉ mang tính mô tả.
 - `redline-0` có nhãn `credential_theft` theo chức năng đã biết của họ (xác nhận bằng cấu hình trích được), lượt
   chạy sandbox không ghi lại việc đọc tệp trình duyệt.
 - Đích không xác định được chủ sở hữu từ báo cáo không nằm trong `must_not_block`; chặn nhầm những đích này không bị đếm.
+- Điểm chặn tính theo host: chặn một URL cụ thể và chặn cả máy chủ chứa nó được tính như nhau.

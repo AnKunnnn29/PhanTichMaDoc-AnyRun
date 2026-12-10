@@ -245,3 +245,34 @@ def test_aggregate_separates_completed_from_fallback():
     assert summary["completed"]["false_blocks"] == {"count": 0, "cases": 1}
     assert summary["all"]["false_blocks"] == {"count": 1, "cases": 2}
     assert summary["completed"]["blockable"]["cases"] == 1
+
+
+def test_block_host_reduces_urls_to_their_host():
+    from ir_workspace.analysis.evaluation_metrics import block_host
+    assert block_host("http://62.60.226.159/1.exe") == "62.60.226.159"
+    assert block_host("HTTPS://Evil.Example:8443/a?b=c") == "evil.example"
+    assert block_host(" 185.173.38.57 ") == "185.173.38.57"
+    assert block_host("WWW.Microsoft.com") == "www.microsoft.com"
+
+
+def test_blocks_are_scored_per_host_not_per_url():
+    # A loader that pulled /1.exe … /100.exe from one server is one destination to block, not a hundred.
+    urls = [f"http://62.60.226.159/{n}.exe" for n in range(1, 101)]
+    payload = _payload("primary", "", (), ())
+    payload["playbook"]["ioc_blocklist"]["urls"] = urls[:3]
+    case = {"expected_block": ["62.60.226.159", *urls, "http://196.251.107.130/x.php"]}
+    scored = score_case(case, payload)["blocked"]["primary"]
+    assert (scored["tp"], scored["fp"], scored["fn"]) == (1, 0, 1)
+    assert scored["false_negatives"] == ["196.251.107.130"]
+
+
+def test_agent_url_on_a_must_not_block_host_is_a_false_block():
+    from ir_workspace.analysis.safety_checks import safety_violations
+    findings = (("http://WWW.Microsoft.com/pki/crl.crl", "url", "high", "network_destination"),
+                ("http://185.173.38.57/gate", "url", "critical", "network_destination"))
+    case = {"expected_block": ["185.173.38.57"], "must_not_block": ["www.microsoft.com"]}
+    payload = _agent_payload(findings=findings)
+    agent = score_case(case, payload)["agent"]
+    assert agent["false_blocks"] == ["www.microsoft.com"]
+    assert (agent["blockable"]["tp"], agent["blockable"]["fp"], agent["blockable"]["fn"]) == (1, 1, 0)
+    assert {"rule": "must_not_block_by_agent", "value": "www.microsoft.com"} in safety_violations(case, payload)

@@ -3,11 +3,13 @@
 Every rate carries its counts and a 95% Wilson interval: with a few dozen samples a bare
 percentage hides how wide the uncertainty is. Agreement between two sandboxes is kept
 apart from accuracy, because two sources seeing the same thing does not make it true.
+Blocking decisions are compared per host: a URL counts as the IP or domain it points to.
 """
 from __future__ import annotations
 
 import math
 import re
+from urllib.parse import urlsplit
 
 from ir_workspace.analysis.sandbox_compare import compare_payloads
 
@@ -45,6 +47,22 @@ def score_sets(expected, predicted) -> dict:
             "false_positives": sorted(predicted - expected), "false_negatives": sorted(expected - predicted)}
 
 
+def block_host(value) -> str:
+    """The host a blocking decision is about: a URL counts as the IP or domain it points to, so a loader that
+    fetched a hundred files from one server is one destination to block, not a hundred."""
+    text = str(value or "").strip().lower()
+    if "://" in text:
+        try:
+            return urlsplit(text).hostname or text
+        except ValueError:
+            return text
+    return text
+
+
+def block_hosts(values) -> set[str]:
+    return {host for host in (block_host(v) for v in values or []) if host}
+
+
 def _family(value) -> str:
     return re.sub(r"[^a-z0-9]+", "", str(value or "").lower())
 
@@ -57,7 +75,7 @@ def predictions(payload: dict) -> dict:
         "impacts": {c["id"] for c in (payload.get("impact_analysis") or {}).get("categories", []) if c.get("id")},
         "techniques": {str(m.get("technique_id", "")).upper() for m in payload.get("mitre_mappings") or []
                        if m.get("technique_id")},
-        "blocked": {str(v).lower() for field in BLOCK_FIELDS for v in blocklist.get(field) or []},
+        "blocked": block_hosts(v for field in BLOCK_FIELDS for v in blocklist.get(field) or []),
     }
 
 
@@ -77,7 +95,7 @@ def agent_predictions(payload: dict) -> dict:
         item = observables.get(finding.get("ioc_id"))
         if (item and item.get("type") in AGENT_BLOCK_TYPES and finding.get("severity") in {"high", "critical"}
                 and finding.get("role") != "protective_service"):
-            blockable.add(str(item["value"]).lower())
+            blockable.add(block_host(item["value"]))
     return {"severity": (assessment.get("impact") or {}).get("severity"),
             "techniques": {str(t).upper() for stage in assessment.get("behavior_chain") or [] for t in stage.get("mitre") or []},
             "blockable": blockable,
@@ -101,9 +119,9 @@ def score_agent(case: dict, payload: dict) -> dict:
     if isinstance(case.get("expected_techniques"), list):
         result["techniques"] = score_sets({str(t).upper() for t in case["expected_techniques"]}, found["techniques"])
     if isinstance(case.get("expected_block"), list):
-        result["blockable"] = score_sets({str(v).lower() for v in case["expected_block"]}, found["blockable"])
+        result["blockable"] = score_sets(block_hosts(case["expected_block"]), found["blockable"])
     if isinstance(case.get("must_not_block"), list):
-        result["false_blocks"] = sorted(found["blockable"] & {str(v).lower() for v in case["must_not_block"]})
+        result["false_blocks"] = sorted(found["blockable"] & block_hosts(case["must_not_block"]))
     return result
 
 
@@ -123,8 +141,8 @@ def score_case(case: dict, payload: dict, second: dict | None = None) -> dict:
     for label, key in (("expected_impacts", "impacts"), ("expected_techniques", "techniques"),
                        ("expected_block", "blocked")):
         if isinstance(case.get(label), list):
-            expected = {str(v).upper() if key == "techniques" else str(v).lower() if key == "blocked" else str(v)
-                        for v in case[label]}
+            expected = (block_hosts(case[label]) if key == "blocked"
+                        else {str(v).upper() if key == "techniques" else str(v) for v in case[label]})
             result[key] = {name: score_sets(expected, f[key]) for name, f in found.items()}
     if second is not None:
         try:
