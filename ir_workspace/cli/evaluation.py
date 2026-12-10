@@ -429,9 +429,24 @@ def _write_comparison(output, summaries, runs, case_count, extra=None):
     return comparison
 
 
-def recompute(output):
-    """Rebuild comparison.json/.md from saved run_N folders; no analysis or model call is repeated."""
+def _rescore(row, case, payload, folder):
+    """Score one saved run against the given case's labels, as evaluate() would have."""
+    second_file = folder / (Path(row["output_file"]).stem + "_second.json")
+    second = json.loads(second_file.read_text(encoding="utf-8")) if second_file.is_file() else None
+    row["labels"] = score_case(case, payload, second)
+    row["safety"] = {"violations": safety_violations(case, payload), "unread_rejections": unread_rejections(payload)}
+    if case.get("label_reviewer"):
+        row["label_reviewer"] = case["label_reviewer"]
+
+
+def recompute(output, cases=None):
+    """Rebuild comparison.json/.md from saved run_N folders; no analysis or model call is repeated.
+
+    With `cases` (a loaded manifest), every saved run is scored again against those labels, e.g. after a label
+    was corrected. The run folders keep the scores they were written with; only comparison.json/.md change.
+    """
     output = Path(output)
+    by_id = None if cases is None else {case["id"]: case for case in cases}
     summaries = {}
     for name in CONFIGS:
         runs = sorted((d for d in (output / name).glob("run_*") if (d / "summary.json").is_file()),
@@ -445,6 +460,12 @@ def recompute(output):
                 # Filenames are case_NNN.json written by evaluate(); never a path from the manifest.
                 payload = json.loads((folder / Path(row["output_file"]).name).read_text(encoding="utf-8"))
                 row.update(run_details(payload))
+                if by_id is not None:
+                    if row["id"] not in by_id:
+                        raise ValueError(f"Manifest không có ca {row['id']} của lượt đã lưu trong {folder}")
+                    _rescore(row, by_id[row["id"]], payload, folder)
+            if by_id is not None:
+                summary["aggregate"] = aggregate(summary["cases"])
             items.append(summary)
         summaries[name] = items
     if not summaries:
@@ -452,7 +473,7 @@ def recompute(output):
     counts = {len(items) for items in summaries.values()}
     first = next(iter(summaries.values()))
     return _write_comparison(output, summaries, max(counts), len(first[0]["cases"]),
-                             {"recomputed_at": datetime.now(timezone.utc).isoformat()})
+                             {"recomputed_at": datetime.now(timezone.utc).isoformat(), "relabelled": by_id is not None})
 
 
 def evaluate(cases, output):
@@ -523,18 +544,22 @@ def main():
     from dotenv import load_dotenv
     load_dotenv(PROJECT_ROOT / ".env", override=False)
     parser = argparse.ArgumentParser(description=__doc__)
-    group = parser.add_mutually_exclusive_group(required=True)
+    group = parser.add_mutually_exclusive_group()
     group.add_argument("--demo", action="store_true")
-    group.add_argument("--manifest", type=Path)
-    group.add_argument("--recompute", type=Path, help="Tính lại comparison từ thư mục kết quả đã chạy, không gọi mô hình")
+    group.add_argument("--manifest", type=Path, help="Cùng --recompute: chấm lại các lượt đã lưu theo nhãn của manifest này")
+    parser.add_argument("--recompute", type=Path, help="Tính lại comparison từ thư mục kết quả đã chạy, không gọi mô hình")
     parser.add_argument("--output", type=Path, default=Path("reports/evaluation"))
     parser.add_argument("--configs", default="", help="So sánh cấu hình, ví dụ: rules,single_shot,agent")
     parser.add_argument("--runs", type=int, default=1, help="Số lần chạy mỗi mẫu cho mỗi cấu hình")
     args = parser.parse_args()
     if args.runs < 1:
         parser.error("--runs phải lớn hơn 0")
+    if not (args.demo or args.manifest or args.recompute):
+        parser.error("cần --demo, --manifest hoặc --recompute")
+    if args.recompute and args.demo:
+        parser.error("--recompute không dùng cùng --demo")
     if args.recompute:
-        comparison = recompute(args.recompute)
+        comparison = recompute(args.recompute, load_manifest(args.manifest) if args.manifest else None)
         print(json.dumps({name: {k: item[k] for k in ("case_runs", "fallback_rate", "parts")}
                           for name, item in comparison["configs"].items()}, ensure_ascii=False))
         return

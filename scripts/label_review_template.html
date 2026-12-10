@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duyệt nhãn — bộ đánh giá 12/2026</title>
+<style>
+  :root { --bg:#f7f7f5; --card:#fff; --ink:#1d1d1b; --muted:#6b6b66; --line:#e2e1dc; --accent:#2f5d8a;
+          --ok:#2e7d4f; --bad:#b23b3b; --warn:#9a6b00; --warnbg:#fff6e0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
+  header { position:sticky; top:0; z-index:2; background:var(--card); border-bottom:1px solid var(--line); padding:10px 16px; }
+  header h1 { font-size:16px; margin:0 0 6px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  input[type=text], textarea { font:inherit; border:1px solid var(--line); border-radius:6px; padding:5px 8px; background:#fff; }
+  textarea { width:100%; min-height:34px; resize:vertical; }
+  button { font:inherit; border:1px solid var(--line); background:#fff; border-radius:6px; padding:5px 10px; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button.tab[aria-selected=true] { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .progress { color:var(--muted); font-size:13px; }
+  main { padding:12px 16px 60px; max-width:920px; }
+  .intro { color:var(--muted); font-size:13px; margin:4px 0 12px; }
+  h2 { font-size:15px; margin:18px 0 8px; }
+  h3 { font-size:14px; margin:16px 0 6px; color:var(--accent); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:8px 0; }
+  .card.agree { border-left:4px solid var(--ok); } .card.disagree { border-left:4px solid var(--bad); }
+  .card.unsure { border-left:4px solid var(--warn); }
+  .value { font-weight:600; font-family:ui-monospace,Consolas,monospace; }
+  .name { color:var(--muted); }
+  .note { font-size:13px; margin:4px 0; }
+  .note b { color:var(--muted); font-weight:500; }
+  .warning { background:var(--warnbg); color:var(--warn); border-radius:6px; padding:4px 8px; font-size:13px; margin:4px 0; }
+  .choices { display:flex; gap:12px; flex-wrap:wrap; margin:6px 0 4px; font-size:13px; }
+  .choices label { cursor:pointer; }
+  details { margin:6px 0; } summary { cursor:pointer; color:var(--accent); }
+  table { border-collapse:collapse; width:100%; font-size:12px; margin:6px 0 12px; }
+  th, td { border:1px solid var(--line); padding:3px 6px; text-align:left; vertical-align:top; word-break:break-all; }
+  th { background:#f0efea; }
+  h4 { font-size:13px; margin:12px 0 4px; }
+  .bullet { margin:2px 0; font-size:13px; }
+  .mono { font-family:ui-monospace,Consolas,monospace; font-size:12px; }
+  #export textarea { min-height:160px; font-family:ui-monospace,Consolas,monospace; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Duyệt nhãn — bộ đánh giá 12/2026</h1>
+  <div class="row">
+    <label>Người duyệt: <input id="reviewer" type="text" placeholder="Họ tên" size="22"></label>
+    <span id="tabs" class="row"></span>
+    <span class="progress" id="progress"></span>
+    <button class="primary" id="exportBtn">Xuất kết quả</button>
+  </div>
+</header>
+<main>
+  <p class="intro">Mỗi nhãn do AI gán nháp từ báo cáo sandbox. Đọc ghi chú và dữ liệu sandbox, rồi chọn
+    <b>Đồng ý</b>, <b>Không đồng ý</b> (ghi sửa thành gì) hoặc <b>Không chắc</b>. Ghi thêm nhãn còn thiếu ở cuối mỗi nhóm.
+    Hai người duyệt <b>làm độc lập</b>, không xem kết quả của nhau trước khi xuất. Câu trả lời tự lưu trong trình duyệt này.</p>
+  <div id="case"></div>
+  <section id="export" hidden>
+    <h2>Kết quả</h2>
+    <p class="intro">Lưu nội dung này thành <span class="mono">datasets/eval-2026-12/review/&lt;tên-người-duyệt&gt;.json</span>
+      (nút Tải về), hoặc sao chép và gửi lại.</p>
+    <div class="row"><button id="download">Tải về</button><button id="copy">Sao chép</button><span id="copied" class="progress"></span></div>
+    <textarea id="exportText" readonly></textarea>
+  </section>
+</main>
+<script id="data" type="application/json">/*DATA*/null</script>
+<script>
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const KEY = 'label-review:' + DATA.manifest_sha256;
+// Some previews (data: URLs) disable storage; the page still works, answers just are not kept across reloads.
+let storage = null;
+try { localStorage.getItem(KEY); storage = localStorage; } catch { storage = null; }
+const state = JSON.parse(storage?.getItem(KEY) || '{"reviewer":"","cases":{}}');
+const ADD_GROUPS = [['impacts', 'Nhóm tác động cần thêm'], ['techniques', 'Kỹ thuật ATT&CK cần thêm'],
+                    ['block', 'Đích cần chặn còn thiếu'], ['must_not_block', 'Đích không được chặn: thêm hoặc bỏ']];
+const CHOICES = [['agree', 'Đồng ý'], ['disagree', 'Không đồng ý'], ['unsure', 'Không chắc']];
+let current = DATA.cases[0].id;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const caseState = id => (state.cases[id] ||= {items: {}, additions: {}});
+const save = () => { storage?.setItem(KEY, JSON.stringify(state)); progress(); };
+
+function progress() {
+  const total = DATA.cases.reduce((n, c) => n + c.items.length, 0);
+  const done = DATA.cases.reduce((n, c) => n + c.items.filter(i => caseState(c.id).items[i.key]?.decision).length, 0);
+  document.getElementById('progress').textContent = `Đã duyệt ${done}/${total} nhãn`;
+}
+
+function itemCard(c, item) {
+  const s = caseState(c.id).items[item.key] || {};
+  const name = item.name || item.title || '';
+  const list = item.list ? `<details><summary>Xem ${item.list.length} đích</summary><p class="mono">${item.list.map(esc).join(', ')}</p></details>` : '';
+  const link = item.url ? ` <a href="${esc(item.url)}" target="_blank" rel="noopener">ATT&CK</a>` : '';
+  return `<div class="card ${s.decision || ''}" data-key="${esc(item.key)}">
+    <div><span class="value">${esc(item.value)}</span> <span class="name">${esc(name)}</span>${link}</div>
+    ${item.warning ? `<div class="warning">⚠ ${esc(item.warning)}</div>` : ''}
+    <div class="note"><b>Lý do khi gán:</b> ${esc(item.note || '(ghi chú không tách riêng được; xem toàn bộ ghi chú ở cuối)')}</div>
+    ${list}
+    <div class="choices">${CHOICES.map(([v, t]) =>
+      `<label><input type="radio" name="${esc(c.id + '|' + item.key)}" value="${v}" ${s.decision === v ? 'checked' : ''}> ${t}</label>`).join('')}</div>
+    <textarea placeholder="Sửa thành gì / lý do (bắt buộc khi Không đồng ý)">${esc(s.note || '')}</textarea>
+  </div>`;
+}
+
+function render() {
+  const c = DATA.cases.find(x => x.id === current);
+  const groups = [...new Set(c.items.map(i => i.group))];
+  const adds = caseState(c.id).additions;
+  document.getElementById('case').innerHTML = `
+    <h2>${esc(c.id)} · ${esc(c.family_hint)}</h2>
+    <p class="intro">Task: <a href="${esc(c.source_url)}" target="_blank" rel="noopener">${esc(c.source_url)}</a><br>
+      SHA256: <span class="mono">${esc(c.sha256)}</span><br>Gán bởi: ${esc(c.labelled_by)} · ${esc(c.labelled_at)} ·
+      ATT&CK v${esc(DATA.attack_version)}</p>
+    ${groups.map(g => `<h3>${esc(g)}</h3>` + c.items.filter(i => i.group === g).map(i => itemCard(c, i)).join('')).join('')}
+    <h3>Nhãn đã cân nhắc nhưng không gán</h3>
+    ${c.excluded.length ? c.excluded.map(e => `<p class="note">• ${esc(e)}</p>`).join('') : '<p class="note">(không có)</p>'}
+    <h3>Nhãn còn thiếu</h3>
+    ${ADD_GROUPS.map(([k, t]) => `<div class="card"><div class="note"><b>${t}</b></div>
+      <textarea data-add="${k}" placeholder="Ví dụ: T1059.007 — báo cáo có 'The process executes JS scripts'">${esc(adds[k] || '')}</textarea></div>`).join('')}
+    <details><summary>Toàn bộ ghi chú khi gán nhãn</summary><p class="note">${esc(c.notes)}</p></details>
+    <details><summary>Dữ liệu sandbox (phiếu gán nhãn)</summary>${c.sheet_html || '<p>(không có phiếu)</p>'}</details>`;
+  document.querySelectorAll('#tabs .tab').forEach(b => b.setAttribute('aria-selected', b.dataset.id === current));
+}
+
+document.getElementById('tabs').innerHTML = DATA.cases.map(c => `<button class="tab" data-id="${esc(c.id)}">${esc(c.id)}</button>`).join('');
+document.getElementById('tabs').addEventListener('click', e => {
+  if (e.target.dataset.id) { current = e.target.dataset.id; render(); window.scrollTo(0, 0); }
+});
+const reviewer = document.getElementById('reviewer');
+reviewer.value = state.reviewer || '';
+reviewer.addEventListener('input', () => { state.reviewer = reviewer.value; save(); });
+
+document.getElementById('case').addEventListener('change', e => {
+  const card = e.target.closest('.card[data-key]');
+  if (e.target.type === 'radio' && card) {
+    const s = caseState(current).items[card.dataset.key] ||= {};
+    s.decision = e.target.value;
+    card.className = 'card ' + s.decision;
+    save();
+  }
+});
+document.getElementById('case').addEventListener('input', e => {
+  if (e.target.tagName !== 'TEXTAREA') return;
+  if (e.target.dataset.add) { caseState(current).additions[e.target.dataset.add] = e.target.value; }
+  else {
+    const card = e.target.closest('.card[data-key]');
+    if (card) (caseState(current).items[card.dataset.key] ||= {}).note = e.target.value;
+  }
+  save();
+});
+
+function result() {
+  return {schema: 'label-review-v1', reviewer: state.reviewer.trim(), exported_at: new Date().toISOString(),
+          manifest: DATA.manifest, manifest_sha256: DATA.manifest_sha256, attack_version: DATA.attack_version,
+          cases: Object.fromEntries(DATA.cases.map(c => [c.id, {
+            items: Object.fromEntries(c.items.map(i => [i.key, {label: i.value,
+              decision: caseState(c.id).items[i.key]?.decision || null, note: (caseState(c.id).items[i.key]?.note || '').trim()}])),
+            additions: Object.fromEntries(ADD_GROUPS.map(([k]) => [k, (caseState(c.id).additions[k] || '').trim()]))}]))};
+}
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const r = result(), missing = [];
+  if (!r.reviewer) missing.push('chưa nhập tên người duyệt');
+  const undecided = Object.values(r.cases).flatMap(c => Object.values(c.items)).filter(i => !i.decision).length;
+  if (undecided) missing.push(`${undecided} nhãn chưa chọn`);
+  const unexplained = Object.values(r.cases).flatMap(c => Object.values(c.items)).filter(i => i.decision === 'disagree' && !i.note).length;
+  if (unexplained) missing.push(`${unexplained} nhãn "Không đồng ý" chưa ghi lý do`);
+  if (missing.length && !confirm('Chưa xong: ' + missing.join('; ') + '. Vẫn xuất?')) return;
+  const box = document.getElementById('export');
+  box.hidden = false;
+  document.getElementById('exportText').value = JSON.stringify(r, null, 2);
+  box.scrollIntoView();
+});
+document.getElementById('download').addEventListener('click', () => {
+  const r = document.getElementById('exportText').value;
+  const name = (result().reviewer || 'nguoi-duyet').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+  const a = Object.assign(document.createElement('a'), {href: URL.createObjectURL(new Blob([r], {type: 'application/json'})),
+                                                        download: name + '.json'});
+  a.click();
+});
+document.getElementById('copy').addEventListener('click', async () => {
+  const text = document.getElementById('exportText');
+  try { await navigator.clipboard.writeText(text.value); } catch { text.select(); document.execCommand('copy'); }
+  document.getElementById('copied').textContent = 'Đã sao chép';
+});
+if (!storage) {
+  document.querySelector('.intro').insertAdjacentHTML('afterend', '<p class="warning">⚠ Trình duyệt không cho lưu ở chế độ này: '
+    + 'tải lại trang sẽ mất câu trả lời. Hãy bấm "Xuất kết quả" trước khi đóng trang.</p>');
+}
+render(); progress();
+</script>
+</body>
+</html>

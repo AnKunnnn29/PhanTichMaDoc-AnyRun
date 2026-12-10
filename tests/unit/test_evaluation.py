@@ -163,6 +163,27 @@ def test_recompute_rebuilds_comparison_from_saved_runs_without_running_the_pipel
         module.recompute(tmp_path / "missing")
 
 
+def test_recompute_rescores_saved_runs_against_corrected_labels(tmp_path, emotet_report):
+    """A label fixed after the run is scored again from the saved outputs; no analysis is repeated."""
+    from ir_workspace.cli import evaluation as module
+    case = {"id": "one", "report": emotet_report, "iocs": {}, "label_reviewer": "test", "expected_severity": "low"}
+    module.compare_configs([case], tmp_path, ["rules"], 2)
+    payload = json.loads((tmp_path / "rules/run_1/case_001.json").read_text(encoding="utf-8"))
+    actual = payload["case_agent"]["assessment"]["impact"]["severity"]
+    wrong = "low" if actual != "low" else "high"
+    module.compare_configs([{**case, "expected_severity": wrong}], tmp_path, ["rules"], 2)
+    before = json.loads((tmp_path / "rules/run_1/summary.json").read_text(encoding="utf-8"))
+    result = module.recompute(tmp_path, [{**case, "expected_severity": actual}])
+    severity = result["configs"]["rules"]["aggregate"]["agent"]["completed"]["severity"]
+    assert severity["correct"] == 2 and severity["total"] == 2
+    assert result["configs"]["rules"]["run_aggregates"][0]["agent"]["completed"]["severity"]["correct"] == 1
+    assert result["relabelled"] is True
+    # Saved runs keep the scores of the labels they were run with.
+    assert json.loads((tmp_path / "rules/run_1/summary.json").read_text(encoding="utf-8")) == before
+    with pytest.raises(ValueError):
+        module.recompute(tmp_path, [{**case, "id": "other"}])
+
+
 def _labelled_manifest(tmp_path, **labels):
     (tmp_path / "input.json").write_text(json.dumps({"data": {"content": {}}}))
     row = {"id": "c1", "report_file": "input.json", "label_reviewer": "Claude (Anthropic)", **labels}

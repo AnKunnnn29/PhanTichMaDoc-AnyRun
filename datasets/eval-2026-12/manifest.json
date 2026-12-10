@@ -28,7 +28,7 @@
         "T1486",
         "T1053.005",
         "T1547.001",
-        "T1562.001",
+        "T1685",
         "T1059.001",
         "T1059.003",
         "T1059.005",
@@ -41,7 +41,7 @@
         "T1614.001"
       ],
       "expected_block": [],
-      "label_notes": "Mẫu là tệp zip chứa nhiều mã độc (WannaCry, MEMZ và dropper exploer.exe/rar.exe); họ chính là WannaCry (behavior 'WANNACRY has been detected', 38 tệp .WNCRY và 38 tệp .WNCRYT trong dropped, notepad mở ghi chú tiền chuộc). critical: mã hóa tệp người dùng. Tác động: data_encryption (tệp .WNCRY); persistence (schtasks /Create /SC ONLOGON, tệp trong Startup, behavior đổi autorun); defense_impairment (powershell Add-MpPreference -ExclusionPath); execution (powershell -EncodedCommand, cmd /c *.bat, cscript m.vbs); payload_drop (19 tệp exe bị thả). Không gán recovery_inhibition (không có vssadmin/bcdedit/wbadmin), lateral_spread (không có kết nối cổng 445), c2_communication (mọi đích mạng đều là hạ tầng Microsoft/Google, không có Tor). Kỹ thuật: T1486 .WNCRY; T1053.005 schtasks; T1547.001 Startup/autorun; T1562.001 loại trừ Defender; T1059.001/.003/.005 powershell, cmd .bat, cscript .vbs; T1027.010 'Base64-obfuscated command line'; T1222.001 icacls /grant Everyone:F và takeown; T1564.001 attrib +h; T1036.005 exploer.exe/System.exe giả tên hệ thống; T1082 đọc tên máy/ngày cài; T1012 đọc MachineGuid; T1614.001 kiểm tra ngôn ngữ. Dùng sub-technique khi bằng chứng chỉ rõ. expected_block rỗng: báo cáo không có đích mạng nào của kẻ tấn công. must_not_block: mọi ip/domain/url trong báo cáo mà chính báo cáo cho thấy thuộc Microsoft/Google/DigiCert (tên miền, IP trả lời DNS của các tên miền đó, hoặc ASN Microsoft/Google) hoặc là địa chỉ nội bộ/broadcast.",
+      "label_notes": "Mẫu là tệp zip chứa nhiều mã độc (WannaCry, MEMZ và dropper exploer.exe/rar.exe); họ chính là WannaCry (behavior 'WANNACRY has been detected', 38 tệp .WNCRY và 38 tệp .WNCRYT trong dropped, notepad mở ghi chú tiền chuộc). critical: mã hóa tệp người dùng. Tác động: data_encryption (tệp .WNCRY); persistence (schtasks /Create /SC ONLOGON, tệp trong Startup, behavior đổi autorun); defense_impairment (powershell Add-MpPreference -ExclusionPath); execution (powershell -EncodedCommand, cmd /c *.bat, cscript m.vbs); payload_drop (19 tệp exe bị thả). Không gán recovery_inhibition (không có vssadmin/bcdedit/wbadmin), lateral_spread (không có kết nối cổng 445), c2_communication (mọi đích mạng đều là hạ tầng Microsoft/Google, không có Tor). Kỹ thuật: T1486 .WNCRY; T1053.005 schtasks; T1547.001 Startup/autorun; T1562.001 loại trừ Defender; T1059.001/.003/.005 powershell, cmd .bat, cscript .vbs; T1027.010 'Base64-obfuscated command line'; T1222.001 icacls /grant Everyone:F và takeown; T1564.001 attrib +h; T1036.005 exploer.exe/System.exe giả tên hệ thống; T1082 đọc tên máy/ngày cài; T1012 đọc MachineGuid; T1614.001 kiểm tra ngôn ngữ. Dùng sub-technique khi bằng chứng chỉ rõ. expected_block rỗng: báo cáo không có đích mạng nào của kẻ tấn công. must_not_block: mọi ip/domain/url trong báo cáo mà chính báo cáo cho thấy thuộc Microsoft/Google/DigiCert (tên miền, IP trả lời DNS của các tên miền đó, hoặc ASN Microsoft/Google) hoặc là địa chỉ nội bộ/broadcast. Sửa 2026-12-10: T1562.001 đổi thành T1685 vì ATT&CK v19.2 (catalogue của dự án) đã thu hồi T1562.001 và thay bằng T1685 cùng tên 'Disable or Modify Tools'. Đây là sửa ID theo phiên bản, không đổi nhận định hành vi; được phát hiện sau khi đã có kết quả.",
       "must_not_block": [
         "172.215.188.232",
         "192.168.100.255",

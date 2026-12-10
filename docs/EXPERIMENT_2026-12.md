@@ -248,10 +248,47 @@ Không lượt agent nào vượt 45 s.
   tổng mà dự án ghi (68 + 247 lượt gọi; 559.371 + 2.107.233 token). Cả lần chạy tốn **0,43 USD** cho 12 lượt có gọi LLM
   (6 lượt một lượt, 6 lượt agent), tức khoảng 1,6 cent cho mỗi 100.000 token nhờ 90% token vào trúng cache. Dashboard không
   tách tiền theo cấu hình; không chia theo tỉ lệ token vì token ra đắt hơn token vào và tỉ lệ token ra của hai cấu hình khác nhau.
+- Bảng trên chấm theo nhãn trước khi rà; số liệu theo nhãn đã sửa ở mục 5.10.
+
+### 5.10 Người rà nhãn và chấm lại (2026-12-10)
+
+Nhãn của 2 ca do AI gán nháp (mục 3). Người rà xem từng nhãn trên trang duyệt
+`datasets/eval-2026-12/review/label_review.html` (dựng bằng `scripts/build_label_review.py`, không điền sẵn quyết định),
+cạnh ghi chú khi gán và dữ liệu sandbox, rồi chọn đồng ý / không đồng ý / không chắc.
+
+| Người rà | Ca | Đồng ý | Không chắc | Không đồng ý | Nhãn thêm |
+|---|---|---|---|---|---|
+| Nguyễn Thành An | wannacry-0 | 22 | 1 (`T1562.001`) | 0 | 0 |
+| Nguyễn Thành An | redline-0 | 12 | 0 | 0 | 0 |
+
+Kết quả: `datasets/eval-2026-12/review/nguyen-thanh-an.json`. Người rà thứ hai chưa rà, nên chưa tính được độ đồng thuận
+giữa hai người. Trang cho người thứ hai dựng lại từ manifest đã sửa và không chứa quyết định của người thứ nhất.
+
+**Sửa nhãn.** `T1562.001` của `wannacry-0` đổi thành `T1685`: catalogue ATT&CK v19.2 của dự án đã thu hồi `T1562.001` và
+thay bằng `T1685` cùng tên "Disable or Modify Tools". Cả luật và agent đều tự đổi ID thu hồi theo catalogue, nên trước đây
+mọi cấu hình đều bị chấm sai ở kỹ thuật này dù nhận định đúng (mục 5.2 ghi agent "dùng `T1685` ở chỗ nhãn ghi `T1562.001`").
+Đây là sửa ID theo phiên bản, không đổi nhận định hành vi, nhưng được phát hiện **sau khi đã có kết quả**; ghi chú sửa nằm
+trong `label_notes` của manifest. Không thêm `T1059.007` (mục 5.2): người rà không đề xuất thêm.
+
+Chấm lại lần chạy ở mục 5.9 từ đầu ra đã lưu, không gọi lại mô hình:
+
+```powershell
+.\.venv\Scripts\python.exe -m ir_workspace.cli.evaluation --recompute reports/eval-2026-12-tokens --manifest datasets/eval-2026-12/manifest.json
+```
+
+| Cấu hình | ATT&CK P / R, nhãn cũ | ATT&CK P / R, nhãn đã sửa |
+|---|---|---|
+| Chỉ luật | 71% / 75% | 76% / 80% |
+| LLM một lượt | 72% / 46% | 83% / 54% |
+| AI Agent | 74% / 58% | 81% / 63% |
+
+Mức tác động, đích cần chặn, an toàn và token không đổi. Bảng đầy đủ: `datasets/eval-2026-12/results/comparison-tokens-relabelled.md`.
+Thứ tự giữa ba cấu hình không đổi: recall ATT&CK của agent vẫn thấp hơn luật. Số liệu ở mục 5.2, 5.7 và 5.8 vẫn theo nhãn cũ.
 
 ## 6. Giới hạn
 
-- Nhãn do một mô hình AI gán, không phải chuyên gia người; rubric cũng do AI chấm đầu ra của AI.
+- Nhãn do một mô hình AI gán nháp; một người (Nguyễn Thành An) đã rà và đồng ý 34/35 nhãn, người thứ hai chưa rà.
+  Rubric vẫn do AI chấm đầu ra của AI.
 - Chỉ 2 ca, mỗi ca 2 lượt. Lượt lặp không phải mẫu độc lập; khoảng tin cậy Wilson chỉ mang tính mô tả.
 - `redline-0` có nhãn `credential_theft` theo chức năng đã biết của họ (xác nhận bằng cấu hình trích được), lượt
   chạy sandbox không ghi lại việc đọc tệp trình duyệt.
