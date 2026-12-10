@@ -14,6 +14,7 @@ Giao diện hướng người dùng qua bốn bước: nhập dữ liệu, đọ
 - Phân tích mặc định dùng rules, không quảng bá là đã gọi mô hình AI thật. Chạy Ollama và Ghidra bằng bản trên máy tính; cloud AI cần cấu hình provider và khóa ở môi trường máy chủ.
 - Gửi URL/tệp tới Any.Run lấy Task ID vẫn có sẵn khi API key có quyền. Chờ sandbox tự động bằng tiến trình nền chỉ dùng ở bản local. Trên web, sau khi sandbox hoàn tất, nhập Task ID để lấy báo cáo.
 - Không có đăng nhập người duyệt: tên duyệt là thông tin tự khai của prototype.
+- Trang **Kết quả thực nghiệm** (`/experiment`) đọc `data/experiment_2026-12.json`, tệp gom từ kết quả đã commit trong `datasets/` (thư mục không được triển khai). Sau khi chấm lại hoặc sửa nhãn, chạy `python scripts/build_experiment_data.py` rồi triển khai lại; test `test_served_results_match_the_builder` báo lỗi nếu tệp chưa được dựng lại.
 
 ## Triển khai lại
 

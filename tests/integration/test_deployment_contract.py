@@ -23,10 +23,11 @@ sys.modules[spec.name] = module
 spec.loader.exec_module(module)
 assert isinstance(module.app, Flask)
 client = module.app.test_client()
-for path in ['/', '/overview', '/analyze/import', '/analyze/ghidra', '/history', '/static/navigation.js']:
+for path in ['/', '/overview', '/analyze/import', '/analyze/ghidra', '/history', '/experiment', '/static/navigation.js', '/static/experiment.js']:
     assert client.get(path).status_code == 200, path
 assert client.get('/api/config').json['ok']
 assert client.get('/api/demo/wannacry').json['ok']
+assert client.get('/api/experiment').json['data']['configs']
 '''
     env = {**os.environ, 'VERCEL': '1', 'AGENT_PROVIDER': 'rules', 'NETWORK_INTEL_LOOKUPS': '0'}
     result = subprocess.run([sys.executable, '-I', '-X', 'utf8', '-c', code], cwd=tmp_path, env=env, capture_output=True, text=True, encoding='utf-8', timeout=60)

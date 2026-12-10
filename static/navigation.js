@@ -1,6 +1,6 @@
 /* Screen and input-tab routing. All transitions preserve the open case in memory. */
 const PAGE_PATHS = Object.freeze(Object.fromEntries(
-  ['overview','home','analyze','dashboard','playbook','evidence','iocs','history'].map(id => [id, '/' + id])
+  ['overview','home','analyze','dashboard','playbook','evidence','iocs','history','experiment'].map(id => [id, '/' + id])
 ));
 const ANALYSIS_TABS = ['uuid','import','url','file','ghidra','demo'];
 function currentAnalysisTab() {
@@ -20,7 +20,8 @@ function showPage(id, el, updateHistory = true) {
   if (updateHistory && location.pathname !== path) history.pushState({page:id}, '', path);
   if (typeof updateGuide === 'function') updateGuide();
   const pageLabel = document.getElementById('workspace-page-label');
-  if (pageLabel) pageLabel.textContent = ({overview:'Tổng quan',home:'Bắt đầu',dashboard:'Kết quả phân tích',analyze:'Phân tích mới',playbook:'Kế hoạch khắc phục',evidence:'Bằng chứng nguồn',iocs:'IOC & SIEM',history:'Lịch sử'})[id];
+  if (pageLabel) pageLabel.textContent = ({overview:'Tổng quan',home:'Bắt đầu',dashboard:'Kết quả phân tích',analyze:'Phân tích mới',playbook:'Kế hoạch khắc phục',evidence:'Bằng chứng nguồn',iocs:'IOC & SIEM',history:'Lịch sử',experiment:'Kết quả thực nghiệm'})[id];
+  if (id === 'experiment' && typeof loadExperiment === 'function') loadExperiment();
   document.querySelectorAll('[id^="page-"]').forEach(page => {
     page.style.display = page === target ? 'block' : 'none';
     page.classList.remove('page-enter');

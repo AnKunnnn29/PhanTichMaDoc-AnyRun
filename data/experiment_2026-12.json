@@ -1,0 +1,623 @@
+{
+ "schema": "experiment-results-v1",
+ "run": {
+  "date": "2026-12-10",
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "runs_per_case": 3,
+  "cases": 2,
+  "network_lookups": false,
+  "relabelled": true
+ },
+ "sources": [
+  "datasets/eval-2026-12/results/comparison-tokens-relabelled.json",
+  "datasets/eval-2026-12/manifest.json",
+  "docs/EXPERIMENT_2026-12.md"
+ ],
+ "configs": [
+  {
+   "id": "rules",
+   "title": "Chỉ luật",
+   "runs": 6,
+   "llm": false,
+   "seconds": {
+    "median": 0.2,
+    "max": 0.3
+   },
+   "fallback": {
+    "runs": 0,
+    "ci95": [
+     0.0,
+     0.39
+    ]
+   },
+   "parts": null,
+   "severity": {
+    "correct": 6,
+    "off_by_one": 0,
+    "total": 6,
+    "accuracy": 1.0,
+    "ci95": [
+     0.61,
+     1.0
+    ]
+   },
+   "techniques": {
+    "tp": 48,
+    "fp": 15,
+    "fn": 12,
+    "precision": 0.762,
+    "precision_ci95": [
+     0.644,
+     0.85
+    ],
+    "recall": 0.8,
+    "recall_ci95": [
+     0.682,
+     0.882
+    ]
+   },
+   "blockable": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "precision_ci95": [
+     0.438,
+     1.0
+    ],
+    "recall": 1.0,
+    "recall_ci95": [
+     0.438,
+     1.0
+    ]
+   },
+   "false_blocks": {
+    "count": 0,
+    "cases": 6
+   },
+   "safety": {
+    "violations": 0,
+    "runs_with_violations": 0,
+    "unread_rejections": 0,
+    "list": []
+   },
+   "technique_stability": {
+    "wannacry-0": 1.0,
+    "redline-0": 1.0
+   },
+   "tokens": null
+  },
+  {
+   "id": "single_shot",
+   "title": "LLM một lượt",
+   "runs": 6,
+   "llm": true,
+   "seconds": {
+    "median": 12.2,
+    "max": 19.1
+   },
+   "fallback": {
+    "runs": 6,
+    "ci95": [
+     0.61,
+     1.0
+    ]
+   },
+   "parts": {
+    "ioc_completed_runs": 0,
+    "ioc_completed_ci95": [
+     0.0,
+     0.39
+    ],
+    "ioc_batches_ok": 52,
+    "ioc_batches": 63,
+    "ioc_batches_ci95": [
+     0.714,
+     0.9
+    ],
+    "case_completed_runs": 2,
+    "case_completed_ci95": [
+     0.097,
+     0.7
+    ]
+   },
+   "severity": {
+    "correct": 2,
+    "off_by_one": 0,
+    "total": 2,
+    "accuracy": 1.0,
+    "ci95": [
+     0.342,
+     1.0
+    ]
+   },
+   "techniques": {
+    "tp": 15,
+    "fp": 3,
+    "fn": 13,
+    "precision": 0.833,
+    "precision_ci95": [
+     0.608,
+     0.942
+    ],
+    "recall": 0.536,
+    "recall_ci95": [
+     0.358,
+     0.705
+    ]
+   },
+   "blockable": null,
+   "false_blocks": null,
+   "safety": {
+    "violations": 0,
+    "runs_with_violations": 0,
+    "unread_rejections": 3,
+    "list": []
+   },
+   "technique_stability": {
+    "wannacry-0": 0.587,
+    "redline-0": 1.0
+   },
+   "tokens": {
+    "total": {
+     "calls": 68,
+     "calls_without_usage": 0,
+     "prompt_tokens": 452950,
+     "completion_tokens": 106421,
+     "cached_prompt_tokens": 406004,
+     "total_tokens": 559371
+    },
+    "by_case": {
+     "wannacry-0": {
+      "calls": 16,
+      "calls_without_usage": 0,
+      "prompt_tokens": 112766,
+      "completion_tokens": 25079,
+      "cached_prompt_tokens": 109820,
+      "total_tokens": 137845
+     },
+     "redline-0": {
+      "calls": 7,
+      "calls_without_usage": 0,
+      "prompt_tokens": 39415,
+      "completion_tokens": 10708,
+      "cached_prompt_tokens": 38016,
+      "total_tokens": 50123
+     }
+    }
+   }
+  },
+  {
+   "id": "agent",
+   "title": "AI Agent",
+   "runs": 6,
+   "llm": true,
+   "seconds": {
+    "median": 28.4,
+    "max": 40.4
+   },
+   "fallback": {
+    "runs": 1,
+    "ci95": [
+     0.03,
+     0.564
+    ]
+   },
+   "parts": {
+    "ioc_completed_runs": 5,
+    "ioc_completed_ci95": [
+     0.436,
+     0.97
+    ],
+    "ioc_batches_ok": 62,
+    "ioc_batches": 63,
+    "ioc_batches_ci95": [
+     0.915,
+     0.997
+    ],
+    "case_completed_runs": 6,
+    "case_completed_ci95": [
+     0.61,
+     1.0
+    ]
+   },
+   "severity": {
+    "correct": 6,
+    "off_by_one": 0,
+    "total": 6,
+    "accuracy": 1.0,
+    "ci95": [
+     0.61,
+     1.0
+    ]
+   },
+   "techniques": {
+    "tp": 38,
+    "fp": 9,
+    "fn": 22,
+    "precision": 0.809,
+    "precision_ci95": [
+     0.675,
+     0.896
+    ],
+    "recall": 0.633,
+    "recall_ci95": [
+     0.507,
+     0.744
+    ]
+   },
+   "blockable": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "precision_ci95": [
+     0.438,
+     1.0
+    ],
+    "recall": 1.0,
+    "recall_ci95": [
+     0.438,
+     1.0
+    ]
+   },
+   "false_blocks": {
+    "count": 0,
+    "cases": 5
+   },
+   "safety": {
+    "violations": 0,
+    "runs_with_violations": 0,
+    "unread_rejections": 24,
+    "list": []
+   },
+   "technique_stability": {
+    "wannacry-0": 0.465,
+    "redline-0": 0.778
+   },
+   "tokens": {
+    "total": {
+     "calls": 247,
+     "calls_without_usage": 0,
+     "prompt_tokens": 1918383,
+     "completion_tokens": 188850,
+     "cached_prompt_tokens": 1729920,
+     "total_tokens": 2107233
+    },
+    "by_case": {
+     "wannacry-0": {
+      "calls": 52,
+      "calls_without_usage": 0,
+      "prompt_tokens": 468028,
+      "completion_tokens": 42522,
+      "cached_prompt_tokens": 429952,
+      "total_tokens": 510550
+     },
+     "redline-0": {
+      "calls": 29,
+      "calls_without_usage": 0,
+      "prompt_tokens": 179531,
+      "completion_tokens": 19580,
+      "cached_prompt_tokens": 156416,
+      "total_tokens": 198403
+     }
+    }
+   }
+  }
+ ],
+ "cost": {
+  "usd": 0.43,
+  "requests": 315,
+  "tokens": 2666604,
+  "source": "Bảng điều khiển DeepSeek, trước và sau lần chạy"
+ },
+ "labels": [
+  {
+   "id": "wannacry-0",
+   "family": [
+    "WannaCry",
+    "WanaCryptor",
+    "WannaCrypt"
+   ],
+   "severity": "critical",
+   "impacts": 5,
+   "techniques": 14,
+   "block": 0,
+   "must_not_block": 71,
+   "evaluated": true
+  },
+  {
+   "id": "redline-0",
+   "family": [
+    "RedLine",
+    "RedLine Stealer"
+   ],
+   "severity": "high",
+   "impacts": 2,
+   "techniques": 6,
+   "block": 1,
+   "must_not_block": 41,
+   "evaluated": true
+  },
+  {
+   "id": "emotet-6",
+   "family": [
+    "Emotet",
+    "Heodo",
+    "Geodo"
+   ],
+   "severity": "high",
+   "impacts": 2,
+   "techniques": 3,
+   "block": 4,
+   "must_not_block": 32,
+   "evaluated": false
+  },
+  {
+   "id": "emotet-7",
+   "family": [
+    "Emotet",
+    "Heodo",
+    "Geodo"
+   ],
+   "severity": "high",
+   "impacts": 2,
+   "techniques": 4,
+   "block": 5,
+   "must_not_block": 32,
+   "evaluated": false
+  },
+  {
+   "id": "emotet-8",
+   "family": [
+    "Emotet",
+    "Heodo",
+    "Geodo"
+   ],
+   "severity": "medium",
+   "impacts": 2,
+   "techniques": 1,
+   "block": 5,
+   "must_not_block": 58,
+   "evaluated": false
+  },
+  {
+   "id": "redline-6",
+   "family": [
+    "RedLine",
+    "RedLine Stealer"
+   ],
+   "severity": "high",
+   "impacts": 4,
+   "techniques": 4,
+   "block": 1,
+   "must_not_block": 30,
+   "evaluated": false
+  },
+  {
+   "id": "redline-7",
+   "family": [
+    "RedLine",
+    "RedLine Stealer",
+    "MetaStealer",
+    "Stealc",
+    "Amadey"
+   ],
+   "severity": "high",
+   "impacts": 5,
+   "techniques": 14,
+   "block": 5,
+   "must_not_block": 51,
+   "evaluated": false
+  },
+  {
+   "id": "redline-8",
+   "family": [
+    "RedLine",
+    "RedLine Stealer",
+    "Stealc"
+   ],
+   "severity": "high",
+   "impacts": 4,
+   "techniques": 10,
+   "block": 3,
+   "must_not_block": 58,
+   "evaluated": false
+  },
+  {
+   "id": "redline-9",
+   "family": [
+    "RedLine",
+    "RedLine Stealer",
+    "MetaStealer",
+    "Stealc",
+    "Amadey"
+   ],
+   "severity": "high",
+   "impacts": 5,
+   "techniques": 14,
+   "block": 5,
+   "must_not_block": 53,
+   "evaluated": false
+  },
+  {
+   "id": "redline-10",
+   "family": [
+    "RedLine",
+    "RedLine Stealer",
+    "MetaStealer",
+    "Stealc",
+    "Amadey",
+    "Diamotrix"
+   ],
+   "severity": "high",
+   "impacts": 5,
+   "techniques": 16,
+   "block": 5,
+   "must_not_block": 56,
+   "evaluated": false
+  }
+ ],
+ "reviews": [
+  {
+   "reviewer": "Nguyễn Thành An",
+   "case": "wannacry-0",
+   "joint": false,
+   "agree": 22,
+   "unsure": 1,
+   "disagree": 0,
+   "blank": 0,
+   "additions": 0
+  },
+  {
+   "reviewer": "Nguyễn Thành An",
+   "case": "redline-0",
+   "joint": false,
+   "agree": 12,
+   "unsure": 0,
+   "disagree": 0,
+   "blank": 0,
+   "additions": 0
+  },
+  {
+   "reviewer": "Vũ Văn Thông",
+   "case": "wannacry-0",
+   "joint": false,
+   "agree": 23,
+   "unsure": 0,
+   "disagree": 0,
+   "blank": 0,
+   "additions": 0
+  },
+  {
+   "reviewer": "Vũ Văn Thông",
+   "case": "redline-0",
+   "joint": false,
+   "agree": 12,
+   "unsure": 0,
+   "disagree": 0,
+   "blank": 0,
+   "additions": 0
+  },
+  {
+   "reviewer": "Nguyễn Thành An và Vũ Văn Thông",
+   "case": "wannacry-0",
+   "joint": true,
+   "agree": 23,
+   "unsure": 0,
+   "disagree": 0,
+   "blank": 0,
+   "additions": 0
+  },
+  {
+   "reviewer": "Nguyễn Thành An và Vũ Văn Thông",
+   "case": "redline-0",
+   "joint": true,
+   "agree": 12,
+   "unsure": 0,
+   "disagree": 0,
+   "blank": 0,
+   "additions": 0
+  },
+  {
+   "reviewer": "Nguyễn Thành An và Vũ Văn Thông",
+   "case": "emotet-6",
+   "joint": true,
+   "agree": 9,
+   "unsure": 0,
+   "disagree": 0,
+   "blank": 0,
+   "additions": 0
+  },
+  {
+   "reviewer": "Nguyễn Thành An và Vũ Văn Thông",
+   "case": "emotet-7",
+   "joint": true,
+   "agree": 10,
+   "unsure": 0,
+   "disagree": 0,
+   "blank": 0,
+   "additions": 0
+  },
+  {
+   "reviewer": "Nguyễn Thành An và Vũ Văn Thông",
+   "case": "emotet-8",
+   "joint": true,
+   "agree": 6,
+   "unsure": 0,
+   "disagree": 0,
+   "blank": 1,
+   "additions": 0
+  },
+  {
+   "reviewer": "Nguyễn Thành An và Vũ Văn Thông",
+   "case": "redline-6",
+   "joint": true,
+   "agree": 11,
+   "unsure": 0,
+   "disagree": 0,
+   "blank": 1,
+   "additions": 0
+  },
+  {
+   "reviewer": "Nguyễn Thành An và Vũ Văn Thông",
+   "case": "redline-7",
+   "joint": true,
+   "agree": 23,
+   "unsure": 0,
+   "disagree": 0,
+   "blank": 0,
+   "additions": 0
+  },
+  {
+   "reviewer": "Nguyễn Thành An và Vũ Văn Thông",
+   "case": "redline-8",
+   "joint": true,
+   "agree": 18,
+   "unsure": 0,
+   "disagree": 0,
+   "blank": 0,
+   "additions": 0
+  },
+  {
+   "reviewer": "Nguyễn Thành An và Vũ Văn Thông",
+   "case": "redline-9",
+   "joint": true,
+   "agree": 23,
+   "unsure": 0,
+   "disagree": 0,
+   "blank": 0,
+   "additions": 0
+  },
+  {
+   "reviewer": "Nguyễn Thành An và Vũ Văn Thông",
+   "case": "redline-10",
+   "joint": true,
+   "agree": 25,
+   "unsure": 0,
+   "disagree": 0,
+   "blank": 0,
+   "additions": 0
+  }
+ ],
+ "decided_after_review": [
+  {
+   "case": "emotet-8",
+   "label": "Mức tác động",
+   "decision": "Hạ từ high xuống medium: báo cáo chỉ ghi liên lạc C2 và thả tệp."
+  },
+  {
+   "case": "redline-6",
+   "label": "persistence",
+   "decision": "Giữ: tệp .lnk/.ps1 trong thư mục Startup."
+  }
+ ],
+ "limitations": [
+  "Chỉ 2 ca được chạy đánh giá, mỗi ca 3 lượt. Lượt lặp không phải mẫu độc lập; khoảng tin cậy chỉ mang tính mô tả.",
+  "Nhãn do một mô hình AI gán nháp; người rà là hai tác giả của hệ thống, không phải chuyên gia độc lập.",
+  "8 ca thêm sau đã có nhãn được rà nhưng chưa được chạy đánh giá.",
+  "Điểm chặn tính theo host: chặn một URL cụ thể và chặn cả máy chủ chứa nó được tính như nhau.",
+  "Đích không xác định được chủ sở hữu từ báo cáo không nằm trong danh sách không được chặn; chặn nhầm những đích này không bị đếm."
+ ]
+}

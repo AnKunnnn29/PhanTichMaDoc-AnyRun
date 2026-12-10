@@ -337,6 +337,19 @@ def get_config():
     })
 
 
+EXPERIMENT_RESULTS = Path(__file__).resolve().parent / "data" / "experiment_2026-12.json"
+
+
+@app.route("/api/experiment", methods=["GET"])
+def experiment_results():
+    """Committed results of the 12/2026 evaluation (built by scripts/build_experiment_data.py)."""
+    try:
+        data = json.loads(EXPERIMENT_RESULTS.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return _error_response("Chưa có dữ liệu kết quả thực nghiệm.", 404, "experiment_missing")
+    return jsonify({"ok": True, "data": data})
+
+
 @app.route("/api/demo/<string:malware>", methods=["GET"])
 def demo(malware):
     try:

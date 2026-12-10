@@ -2,7 +2,7 @@
 from flask import Blueprint, current_app, send_from_directory
 
 pages = Blueprint("pages", __name__)
-PAGE_IDS = ("overview", "home", "analyze", "dashboard", "playbook", "evidence", "iocs", "history")
+PAGE_IDS = ("overview", "home", "analyze", "dashboard", "playbook", "evidence", "iocs", "history", "experiment")
 ANALYSIS_TABS = ("uuid", "import", "url", "file", "ghidra", "demo")
 PAGE_PATHS = ("/",) + tuple("/" + page for page in PAGE_IDS) + tuple("/analyze/" + tab for tab in ANALYSIS_TABS)
 
