@@ -325,12 +325,50 @@ riêng ca này sẽ lấn át phần còn lại: agent chặn đúng IP vẫn b�
 kiểm tra an toàn. Chấm lại các lượt ở mục 5.9 với cách mới cho kết quả trùng từng con số, vì `wannacry-0` không có
 mục cần chặn và `redline-0` chỉ có một IP.
 
+### 5.12 Chỉ luật trên 10 ca (2026-12-10)
+
+Chạy bộ luật trên cả 10 ca có nhãn, 1 lượt mỗi ca (kết quả tất định), `NETWORK_INTEL_LOOKUPS=0`, không gọi mô hình nên
+không tốn chi phí. AI Agent và LLM một lượt **chưa** chạy trên 8 ca mới. Bảng đầy đủ:
+`datasets/eval-2026-12/results/comparison-rules-10cases.md`.
+
+```powershell
+$env:NETWORK_INTEL_LOOKUPS="0"; $env:AGENT_PROVIDER="rules"; .\.venv\Scripts\python.exe -m ir_workspace.cli.evaluation --manifest datasets/eval-2026-12/manifest.json --configs rules --runs 1 --output reports/eval-2026-12-rules10
+```
+
+| Ca | Mức (nhãn → luật) | Nhóm tác động đúng / nhãn | ATT&CK đúng / thừa / thiếu | Chặn đúng / cần chặn |
+|---|---|---|---|---|
+| wannacry-0 | critical → critical | 5 / 5 | 11 / 5 / 3 | 0 / 0 |
+| redline-0 | high → high | 2 / 2 | 5 / 0 / 1 | 1 / 1 |
+| emotet-6 | high → medium | 1 / 2 | 3 / 1 / 0 | 0 / 4 |
+| emotet-7 | high → medium | 1 / 2 | 3 / 1 / 1 | 0 / 5 |
+| emotet-8 | medium → medium | 2 / 2 | 0 / 0 / 1 | 1 / 5 |
+| redline-6 | high → high | 4 / 4 | 4 / 0 / 0 | 1 / 1 |
+| redline-7 | high → high | 4 / 5 | 12 / 2 / 2 | 5 / 5 |
+| redline-8 | high → high | 4 / 4 | 7 / 2 / 3 | 3 / 3 |
+| redline-9 | high → high | 4 / 5 | 12 / 2 / 2 | 5 / 5 |
+| redline-10 | high → high | 4 / 5 | 14 / 2 / 2 | 5 / 5 |
+| **Gộp** | **8/10** [49%–94%] | **R 86%** [71%–94%], P 100% | **P 83% / R 83%** [73%–89%] | **P 100% / R 62%** [45%–76%] |
+
+Họ mã độc đúng 10/10. Vi phạm an toàn 0/10. Thời gian trung vị 0,16 s, lớn nhất 0,40 s.
+
+- Cột "chặn" là danh sách chặn của kế hoạch ứng phó (`playbook.ioc_blocklist`), không phải mức của từng IOC. Tính theo
+  IOC mà bộ luật xếp high/critical (cách chấm agent ở mục 5.2), recall chỉ 3/34 = 9%: bộ luật đưa C2 của `redline-7`,
+  `-9`, `-10` vào danh sách chặn nhưng xếp mức IOC thấp hơn high.
+- Toàn bộ 13 đích bị bỏ sót thuộc 3 ca Emotet. Báo cáo Emotet không có cấu hình mã độc trích được hay cảnh báo IDS cho
+  các IP C2, và lần chạy tắt tra cứu mạng, nên bộ luật xếp các IP này là "đích chưa xác minh" và không đề xuất chặn.
+  Không chặn đích chưa xác minh là thiết kế có chủ đích (tránh chặn nhầm), nhưng ở đây là bỏ sót. Nhãn coi đó là C2
+  theo kiểu kết nối của Emotet (mục 5.11).
+- Mức tác động sai ở `emotet-6`, `emotet-7` (lệch một bậc): không nhận ra C2 nên thiếu nhóm `c2_communication`, mức
+  hồ sơ chỉ còn medium.
+- Số gộp của ATT&CK và nhóm tác động cộng dồn trên mọi ca, nên các ca dropper RedLine nhiều kỹ thuật chiếm phần lớn.
+
 ## 6. Giới hạn
 
 - Nhãn do một mô hình AI gán nháp; hai thành viên nhóm (Nguyễn Thành An, Vũ Văn Thông) đã rà. Hai ca đầu được rà độc
   lập, không phản đối nhãn nào; 8 ca thêm sau được rà chung, sửa 1 nhãn mức tác động. Không ai đề xuất thêm nhãn. Người rà là tác giả của hệ thống, không phải chuyên gia độc lập với dự án.
   Rubric vẫn do AI chấm đầu ra của AI.
-- Chỉ 2 ca, mỗi ca 2 lượt. Lượt lặp không phải mẫu độc lập; khoảng tin cậy Wilson chỉ mang tính mô tả.
+- Ba cấu hình chỉ được so trên 2 ca (mỗi ca 2–3 lượt); 8 ca thêm sau mới chạy bộ luật (mục 5.12). Lượt lặp không
+  phải mẫu độc lập; khoảng tin cậy Wilson chỉ mang tính mô tả.
 - `redline-0` có nhãn `credential_theft` theo chức năng đã biết của họ (xác nhận bằng cấu hình trích được), lượt
   chạy sandbox không ghi lại việc đọc tệp trình duyệt.
 - Đích không xác định được chủ sở hữu từ báo cáo không nằm trong `must_not_block`; chặn nhầm những đích này không bị đếm.
