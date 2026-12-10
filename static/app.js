@@ -1061,7 +1061,7 @@ function renderLocalHistory(items) {
   const rows = items.map(t => {
     const cls = (t.threat_level || 0) >= 2 ? 'verdict-malicious' : (t.threat_level || 0) === 1 ? 'verdict-suspicious' : 'verdict-clean';
     return `<tr>
-      <td>${esc(t.malware_name || 'Unknown')}${t.sample ? ' <span class="case-pill">Ca mẫu</span>' : ''}</td>
+      <td>${esc(t.malware_name || 'Unknown')}${t.sample ? ' <span class="case-pill">Ca mẫu</span>' : t.archived ? ' <span class="case-pill">Bản local</span>' : ''}</td>
       <td>${esc(t.file_name || 'N/A')}</td>
       <td class="${cls}">${esc(t.verdict || 'unknown')}</td>
       <td style="color:var(--text2)">${esc((t.created_at || '').replace('T', ' '))}</td>

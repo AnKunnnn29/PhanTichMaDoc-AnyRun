@@ -802,7 +802,7 @@ def history():
 def _json_response(body: dict, status: int = 200):
     """JSON, gzipped when the browser accepts it: a large case stays under Vercel's 4.5 MB response limit."""
     raw = json.dumps(body, ensure_ascii=False).encode("utf-8")
-    if len(raw) > 1_000_000 and "gzip" in request.headers.get("Accept-Encoding", ""):
+    if len(raw) > 256_000 and "gzip" in request.headers.get("Accept-Encoding", ""):
         response = Response(gzip.compress(raw, 6), status=status, mimetype="application/json")
         response.headers["Content-Encoding"] = "gzip"
         response.headers["Vary"] = "Accept-Encoding"
@@ -825,7 +825,8 @@ def local_history():
         items.append(clean)
     own = {item.get("id") for item in items}
     items.extend(sample for sample in list_samples() if sample["id"] not in own)
-    return jsonify({"ok": True, "items": items})
+    items.sort(key=lambda item: str(item.get("created_at", ""))[:19], reverse=True)  # newest first, any time zone suffix
+    return _json_response({"ok": True, "items": items})
 
 
 @app.route("/api/history/local/latest", methods=["GET"])
@@ -869,8 +870,11 @@ def local_history_item(item_id):
     sample = load_sample(item_id)
     if sample:
         # Keep it in this browser's case store so reviews, comparisons and exports work as for an imported report.
-        save_case(sample)
-        return _json_response({"ok": True, "data": _client_payload(load_case(item_id) or sample)})
+        # Entries saved by older versions (actions without ids) can still be read, just not reviewed.
+        if all(isinstance(a, dict) and a.get("id") for a in (sample.get("playbook") or {}).get("actions") or []):
+            save_case(sample)
+            sample = load_case(item_id) or sample
+        return _json_response({"ok": True, "data": _client_payload(sample)})
     return jsonify({"ok": False, "error": "Khong tim thay muc lich su"}), 404
 
 

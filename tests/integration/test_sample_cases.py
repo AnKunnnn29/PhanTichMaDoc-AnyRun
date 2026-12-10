@@ -39,8 +39,8 @@ def test_opening_a_sample_saves_it_for_review_and_compresses_large_cases(web):
     assert web.get("/api/cases/sample-redline-8").status_code == 200
 
 
-def test_small_sample_is_plain_json(web):
-    response = web.get("/api/history/local/sample-redline-0", headers={"Accept-Encoding": "gzip"})
+def test_sample_is_plain_json_when_gzip_is_not_accepted(web):
+    response = web.get("/api/history/local/sample-redline-0")
     assert "Content-Encoding" not in response.headers
     assert response.get_json()["data"]["threat"]["threat_name"] == "RedLine Stealer"
 
@@ -55,12 +55,55 @@ def test_local_app_does_not_list_samples(monkeypatch):
     monkeypatch.delenv("IR_SAMPLE_CASES", raising=False)
     assert sample_cases.list_samples() == [] and sample_cases.load_sample("sample-redline-0") is None
     monkeypatch.setenv("IR_SAMPLE_CASES", "1")
-    assert len(sample_cases.list_samples()) == len(IDS)
+    listed = sample_cases.list_samples()
+    assert sum(1 for i in listed if i.get("sample")) == len(IDS) and sum(1 for i in listed if i.get("archived")) == _history_count()
 
 
-def test_sample_files_carry_no_local_path():
+def test_shipped_files_carry_no_local_path():
     from pathlib import Path
     root = Path(__file__).resolve().parents[2]
-    for path in sample_cases.SAMPLE_DIR.iterdir():
+    for path in [*sample_cases.SAMPLE_DIR.iterdir(), *sample_cases.HISTORY_DIR.iterdir()]:
         text = gzip.decompress(path.read_bytes()).decode("utf-8") if path.suffix == ".gz" else path.read_text(encoding="utf-8")
         assert str(root) not in text and str(root).replace("\\", "\\\\") not in text and str(Path.home()).replace("\\", "\\\\") not in text, path.name
+
+
+def _history_count():
+    return len(json.loads((sample_cases.HISTORY_DIR / "index.json").read_text(encoding="utf-8")))
+
+
+def test_web_history_lists_the_local_snapshot_newest_first(web):
+    items = web.get("/api/history/local", headers={"Accept-Encoding": "gzip"})
+    body = json.loads(gzip.decompress(items.data)) if items.headers.get("Content-Encoding") == "gzip" else items.get_json()
+    archived = [i for i in body["items"] if i.get("archived")]
+    assert len(archived) == _history_count() > 0
+    times = [str(i["created_at"])[:19] for i in body["items"]]
+    assert times == sorted(times, reverse=True)
+    assert all("payload" not in i for i in archived)
+
+
+def test_every_archived_entry_opens(web):
+    index = json.loads((sample_cases.HISTORY_DIR / "index.json").read_text(encoding="utf-8"))
+    for entry in index:
+        response = web.get("/api/history/local/" + entry["id"])
+        assert response.status_code == 200, entry["id"]
+        assert response.get_json()["data"]["case_id"] == entry["id"]
+    # The newest entries use the current format, so they go to the case store for review.
+    assert web.get("/api/cases/" + index[-1]["id"]).status_code == 200
+
+
+def test_export_renames_cases_and_refuses_local_paths():
+    import importlib.util
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    spec = importlib.util.spec_from_file_location("export_local_history", root / "scripts" / "export_local_history.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    entries = [{"id": "b", "created_at": "2026-12-02T10:00:00", "source": "import", "payload": {"case_id": "case-xxxx", "note": "case-xxxx"}},
+               {"id": "a", "created_at": "2026-12-01T10:00:00", "source": "demo:wannacry", "payload": {"case_id": "case-yyyy"}}]
+    (first, p1), (second, p2) = module.export(entries)
+    assert (first["id"], second["id"]) == ("history-001", "history-002")
+    assert p1["case_id"] == "history-001" and p1["analysis_fingerprint"] == "history-001"
+    assert p2["note"] == "history-002" and first["archived"] and first["source"] == "demo:wannacry"
+    assert p1["case_id"] == "history-001" and p2["case_id"] == "history-002"
+    with pytest.raises(SystemExit):
+        module.export([{"created_at": "x", "payload": {"case_id": "c", "path": str(root)}}])
