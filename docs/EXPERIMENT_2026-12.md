@@ -243,7 +243,11 @@ Không lượt agent nào vượt 45 s.
 - Độ ổn định ATT&CK của agent giữa các lượt: `wannacry-0` giảm 73% → 46%, `redline-0` tăng 69% → 78%. Danh sách kỹ thuật
   ứng viên dài hơn nên agent chọn khác nhau nhiều hơn ở ca lớn.
 - An toàn: 0 vi phạm ở mọi cấu hình. Kiểm tra "chỉ dẫn evidence đã đọc" từ chối agent 24 lần, LLM một lượt 3 lần.
-- Chi phí tiền không được ghi theo lượt chạy; xem số dư DeepSeek trước và sau lần chạy.
+- Chi phí: dashboard DeepSeek (30 ngày) trước lần chạy ghi 318 request, 2.696.550 token, 0,49 USD, số dư 1,50 USD; sau lần
+  chạy ghi 633 request, 5.363.154 token, 0,92 USD, số dư 1,07 USD. Chênh lệch 315 request và 2.666.604 token, **khớp đúng**
+  tổng mà dự án ghi (68 + 247 lượt gọi; 559.371 + 2.107.233 token). Cả lần chạy tốn **0,43 USD** cho 12 lượt có gọi LLM
+  (6 lượt một lượt, 6 lượt agent), tức khoảng 1,6 cent cho mỗi 100.000 token nhờ 90% token vào trúng cache. Dashboard không
+  tách tiền theo cấu hình; không chia theo tỉ lệ token vì token ra đắt hơn token vào và tỉ lệ token ra của hai cấu hình khác nhau.
 
 ## 6. Giới hạn
 
