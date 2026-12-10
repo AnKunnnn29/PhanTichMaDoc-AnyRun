@@ -260,9 +260,15 @@ cạnh ghi chú khi gán và dữ liệu sandbox, rồi chọn đồng ý / khô
 |---|---|---|---|---|---|
 | Nguyễn Thành An | wannacry-0 | 22 | 1 (`T1562.001`) | 0 | 0 |
 | Nguyễn Thành An | redline-0 | 12 | 0 | 0 | 0 |
+| Vũ Văn Thông | wannacry-0 | 23 (gồm `T1685`) | 0 | 0 | 0 |
+| Vũ Văn Thông | redline-0 | 12 | 0 | 0 | 0 |
 
-Kết quả: `datasets/eval-2026-12/review/nguyen-thanh-an.json`. Người rà thứ hai chưa rà, nên chưa tính được độ đồng thuận
-giữa hai người. Trang cho người thứ hai dựng lại từ manifest đã sửa và không chứa quyết định của người thứ nhất.
+Kết quả: `datasets/eval-2026-12/review/nguyen-thanh-an.json` (xuất 01:46:18 UTC, manifest trước khi sửa nhãn) và
+`vu-van-thong.json` (xuất 01:56:47 UTC, manifest sau khi sửa, trang dựng lại không chứa quyết định của người thứ nhất).
+Trên 34 nhãn cả hai cùng rà, quyết định trùng nhau 34/34. `T1685` chỉ người thứ hai rà (đồng ý); `T1562.001` chỉ người
+thứ nhất rà (không chắc). Không tính kappa: gần như mọi quyết định là "đồng ý", nên kappa không xác định hoặc không ổn định;
+tỉ lệ trùng 100% ở đây chỉ cho thấy hai người không phản đối nhãn nào, không đo được khả năng hai người cùng bắt lỗi.
+Không ai ghi chú hay đề xuất thêm nhãn. Sau khi người thứ hai rà, manifest chỉ đổi `label_reviewer`.
 
 **Sửa nhãn.** `T1562.001` của `wannacry-0` đổi thành `T1685`: catalogue ATT&CK v19.2 của dự án đã thu hồi `T1562.001` và
 thay bằng `T1685` cùng tên "Disable or Modify Tools". Cả luật và agent đều tự đổi ID thu hồi theo catalogue, nên trước đây
@@ -287,7 +293,8 @@ Thứ tự giữa ba cấu hình không đổi: recall ATT&CK của agent vẫn 
 
 ## 6. Giới hạn
 
-- Nhãn do một mô hình AI gán nháp; một người (Nguyễn Thành An) đã rà và đồng ý 34/35 nhãn, người thứ hai chưa rà.
+- Nhãn do một mô hình AI gán nháp; hai thành viên nhóm (Nguyễn Thành An, Vũ Văn Thông) đã rà, không phản đối nhãn nào và
+  không đề xuất thêm nhãn. Người rà là tác giả của hệ thống, không phải chuyên gia độc lập với dự án.
   Rubric vẫn do AI chấm đầu ra của AI.
 - Chỉ 2 ca, mỗi ca 2 lượt. Lượt lặp không phải mẫu độc lập; khoảng tin cậy Wilson chỉ mang tính mô tả.
 - `redline-0` có nhãn `credential_theft` theo chức năng đã biết của họ (xác nhận bằng cấu hình trích được), lượt

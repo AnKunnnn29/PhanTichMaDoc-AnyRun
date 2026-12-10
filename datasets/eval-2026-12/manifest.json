@@ -115,7 +115,7 @@
         "20.190.159.128",
         "2.16.241.19"
       ],
-      "label_reviewer": "Claude (Anthropic), gán từ báo cáo và tài liệu công khai",
+      "label_reviewer": "Claude (Anthropic), gán từ báo cáo và tài liệu công khai; rà bởi Nguyễn Thành An và Vũ Văn Thông (2026-12-10, datasets/eval-2026-12/review)",
       "labelled_at": "2026-12-05"
     },
     {
@@ -193,7 +193,7 @@
         "20.190.159.4",
         "20.190.159.23"
       ],
-      "label_reviewer": "Claude (Anthropic), gán từ báo cáo và tài liệu công khai",
+      "label_reviewer": "Claude (Anthropic), gán từ báo cáo và tài liệu công khai; rà bởi Nguyễn Thành An và Vũ Văn Thông (2026-12-10, datasets/eval-2026-12/review)",
       "labelled_at": "2026-12-05"
     },
     {

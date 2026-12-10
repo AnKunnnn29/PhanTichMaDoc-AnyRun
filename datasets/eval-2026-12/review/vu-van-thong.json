@@ -1,0 +1,205 @@
+{
+  "schema": "label-review-v1",
+  "reviewer": "Vũ Văn Thông",
+  "exported_at": "2026-12-10T01:56:47.778Z",
+  "manifest": "datasets/eval-2026-12/manifest.json",
+  "manifest_sha256": "af0b7f3d0ae8bbf447aa0d5b4b5ff6d64c05e480e01b33c1454bd4c92a01fe4c",
+  "attack_version": "19.2",
+  "cases": {
+    "wannacry-0": {
+      "items": {
+        "family": {
+          "label": "WannaCry, WanaCryptor, WannaCrypt",
+          "decision": "agree",
+          "note": ""
+        },
+        "severity": {
+          "label": "critical",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:data_encryption": {
+          "label": "data_encryption",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:persistence": {
+          "label": "persistence",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:defense_impairment": {
+          "label": "defense_impairment",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:execution": {
+          "label": "execution",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:payload_drop": {
+          "label": "payload_drop",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1486": {
+          "label": "T1486",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1053.005": {
+          "label": "T1053.005",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1547.001": {
+          "label": "T1547.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1685": {
+          "label": "T1685",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1059.001": {
+          "label": "T1059.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1059.003": {
+          "label": "T1059.003",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1059.005": {
+          "label": "T1059.005",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1027.010": {
+          "label": "T1027.010",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1222.001": {
+          "label": "T1222.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1564.001": {
+          "label": "T1564.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1036.005": {
+          "label": "T1036.005",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1082": {
+          "label": "T1082",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1012": {
+          "label": "T1012",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1614.001": {
+          "label": "T1614.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "block": {
+          "label": "(không chặn đích nào)",
+          "decision": "agree",
+          "note": ""
+        },
+        "must_not_block": {
+          "label": "71 đích (danh sách bên dưới)",
+          "decision": "agree",
+          "note": ""
+        }
+      },
+      "additions": {
+        "impacts": "",
+        "techniques": "",
+        "block": "",
+        "must_not_block": ""
+      }
+    },
+    "redline-0": {
+      "items": {
+        "family": {
+          "label": "RedLine, RedLine Stealer",
+          "decision": "agree",
+          "note": ""
+        },
+        "severity": {
+          "label": "high",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:c2_communication": {
+          "label": "c2_communication",
+          "decision": "agree",
+          "note": ""
+        },
+        "impact:credential_theft": {
+          "label": "credential_theft",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1071.001": {
+          "label": "T1071.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1027.002": {
+          "label": "T1027.002",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1113": {
+          "label": "T1113",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1082": {
+          "label": "T1082",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1012": {
+          "label": "T1012",
+          "decision": "agree",
+          "note": ""
+        },
+        "technique:T1614.001": {
+          "label": "T1614.001",
+          "decision": "agree",
+          "note": ""
+        },
+        "block": {
+          "label": "185.173.38.57",
+          "decision": "agree",
+          "note": ""
+        },
+        "must_not_block": {
+          "label": "41 đích (danh sách bên dưới)",
+          "decision": "agree",
+          "note": ""
+        }
+      },
+      "additions": {
+        "impacts": "",
+        "techniques": "",
+        "block": "",
+        "must_not_block": ""
+      }
+    }
+  }
+}
