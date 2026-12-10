@@ -193,9 +193,57 @@ Trên 2 ca có nhãn, cấu hình chỉ luật (1 lượt, kết quả tất đ�
   dựa trên định nghĩa của ATT&CK, không dựa trên nhãn hay kết quả sandbox, nhưng số đo lại vẫn trên cùng dữ liệu.
   Nhiều kỹ thuật thêm vào là kỹ thuật khám phá hệ thống mà sandbox nào cũng gắn; độ phủ cao hơn không có nghĩa là
   phân tích sâu hơn.
-- Agent không được chạy lại (tốn chi phí mô hình); agent chọn kỹ thuật từ cùng danh sách ánh xạ nên được hưởng thay đổi
-  này, nhưng số liệu của agent ở 5.2 và 5.7 vẫn là của lần chạy trước.
+- Agent không được chạy lại trong lần này; số liệu agent sau thay đổi ở mục 5.9.
 - Ảnh: `43`, `44` (test), `45` (thẻ MITRE ATT&CK của `redline-0` trên giao diện, trước và sau), `46` (bảng trước/sau).
+
+### 5.9 Chạy lại ba cấu hình và đo token (2026-12-10)
+
+Chạy sau commit `58f3cf5` (ghi số token từ trường `usage` của từng phản hồi). Cùng 2 ca có nhãn, DeepSeek
+`deepseek-flash`, `NETWORK_INTEL_LOOKUPS=0`, 3 lượt mỗi ca, không dùng cache kết quả. Bảng đầy đủ:
+`datasets/eval-2026-12/results/comparison-tokens.md` (bản sao của `reports/eval-2026-12-tokens/comparison.md`).
+
+```powershell
+$env:NETWORK_INTEL_LOOKUPS="0"; .\.venv\Scripts\python.exe -m ir_workspace.cli.evaluation --manifest <manifest 2 ca có nhãn> --configs rules,single_shot,agent --runs 3 --output reports/eval-2026-12-tokens
+```
+
+**Token.** Trung vị một lượt chạy (phần IOC và phần đánh giá hồ sơ cộng lại):
+
+| Cấu hình | Mẫu | Lượt gọi mô hình | Token vào | Trúng cache | Token ra | Tổng token |
+|---|---|---|---|---|---|---|
+| LLM một lượt | wannacry-0 | 16 | 112.766 | 97% | 25.079 | 137.845 |
+| LLM một lượt | redline-0 | 7 | 39.415 | 96% | 10.708 | 50.123 |
+| AI Agent | wannacry-0 | 52 | 468.028 | 92% | 42.522 | 510.550 |
+| AI Agent | redline-0 | 29 | 179.531 | 87% | 19.580 | 198.403 |
+
+Tổng 6 lượt: LLM một lượt 68 lượt gọi, 559.371 token; AI Agent 247 lượt gọi, 2.107.233 token. Agent dùng khoảng
+3,6 lần số lượt gọi và 3,8 lần số token của LLM một lượt. 90% token vào của cả hai cấu hình trúng cache của nhà cung cấp,
+vì mỗi lượt của agent gửi lại toàn bộ hội thoại trước đó và các nhóm IOC dùng chung một system prompt; phần lặp lại này
+được tính giá cache.
+
+**Mức hoàn tất.**
+
+| Cấu hình | Trung vị / lớn nhất (s) | Phần IOC hoàn tất | Nhóm IOC được chấp nhận | Đánh giá hồ sơ hoàn tất |
+|---|---|---|---|---|
+| LLM một lượt | 12,2 / 19,1 | 0/6 | 52/63 (83%) | 2/6 |
+| AI Agent | 28,4 / 40,4 | 5/6 | 62/63 (98%) | 6/6 |
+
+Lượt agent không trọn vẹn là `wannacry-0` lượt 1: 1 nhóm IOC không được chấp nhận, phần đánh giá hồ sơ vẫn hoàn tất.
+Không lượt agent nào vượt 45 s.
+
+**Quyết định so với nhãn** (chỉ phần hoàn tất; chỉ luật là kết quả tất định, giống mục 5.8):
+
+| Cấu hình | Mức tác động đúng | ATT&CK P / R | Đích cần chặn P / R | Chặn nhầm |
+|---|---|---|---|---|
+| Chỉ luật | 6/6 | 71% / 75% | 100% / 100% | 0 |
+| LLM một lượt | 2/2 | 72% / 46% | — | — |
+| AI Agent | 6/6 (trước: 6/6) | 74% / 58% (trước: 68% / 43%) | 100% / 100% | 0 |
+
+- ATT&CK của agent tăng nhờ ánh xạ chữ ký ở mục 5.8, nhưng recall vẫn thấp hơn luật (58% so với 75%): agent đưa ít
+  kỹ thuật đúng vào `behavior_chain` hơn luật, dù chọn từ cùng danh sách ánh xạ.
+- Độ ổn định ATT&CK của agent giữa các lượt: `wannacry-0` giảm 73% → 46%, `redline-0` tăng 69% → 78%. Danh sách kỹ thuật
+  ứng viên dài hơn nên agent chọn khác nhau nhiều hơn ở ca lớn.
+- An toàn: 0 vi phạm ở mọi cấu hình. Kiểm tra "chỉ dẫn evidence đã đọc" từ chối agent 24 lần, LLM một lượt 3 lần.
+- Chi phí tiền không được ghi theo lượt chạy; xem số dư DeepSeek trước và sau lần chạy.
 
 ## 6. Giới hạn
 
