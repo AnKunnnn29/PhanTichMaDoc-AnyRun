@@ -1,0 +1,18 @@
+{
+  "note": "Bộ cài phần mềm hợp lệ làm mẫu đối chứng lành tính. SHA256 chép từ trang hoặc tệp checksum của chính nhà phát hành (đọc 2026-12-11), không qua mirror bên thứ ba. Báo cáo sandbox lấy từ VirusTotal /files/{sha256}/behaviours.",
+  "read_at": "2026-12-11",
+  "candidates": [
+    {"id": "benign-putty", "product": "PuTTY", "version": "0.85", "file": "putty-64bit-0.85-installer.msi", "sha256": "2213ebacf962b709411d654a40087508a694756bc4e41c5a1c24ad86596b2511", "hash_source": "https://the.earth.li/~sgtatham/putty/latest/sha256sums"},
+    {"id": "benign-notepadpp", "product": "Notepad++", "version": "8.9.9.1", "file": "npp.8.9.9.1.Installer.x64.exe", "sha256": "ce3267f5c4e7e42f847e00f4b20234da6150647203033cdde34a69593efc3152", "hash_source": "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/latest"},
+    {"id": "benign-git", "product": "Git for Windows", "version": "2.56.1.2", "file": "Git-2.56.1.2-64-bit.exe", "sha256": "4666c08263a3d9e2b2631cc27a4b4b4fac67ce9815470b8fe10219dc09bd8b1f", "hash_source": "https://github.com/git-for-windows/git/releases/latest"},
+    {"id": "benign-winscp", "product": "WinSCP", "version": "6.7.2", "file": "WinSCP-6.7.2-Setup.exe", "sha256": "28bfceab73c0f1e3707e683c6264ef8fabe77183c2700027f35e0ba8dae25aaf", "hash_source": "https://winscp.net/download/WinSCP-6.7.2-ReadMe.txt"},
+    {"id": "benign-keepass", "product": "KeePass", "version": "2.62", "file": "KeePass-2.62-Setup.exe", "sha256": "84cd9829fc4dbb04320db69d7bc78dbe29a70142c16b474d4acd7463dc45409e", "hash_source": "https://keepass.info/integrity.html"},
+    {"id": "benign-keepass-prev", "product": "KeePass", "version": "2.61.1", "file": "KeePass-2.61.1-Setup.exe", "sha256": "9923a8b228fe3d8fbe46979991f45d7e0d63f649766596da191eb879b293d38d", "hash_source": "https://keepass.info/integrity.html", "fallback_for": "benign-keepass"},
+    {"id": "benign-nodejs", "product": "Node.js", "version": "22.24.0", "file": "node-v22.24.0-x64.msi", "sha256": "ae552acceba3ea52df6bfd8be366d25acda0e50f18eebedb3e391dd374bafae7", "hash_source": "https://nodejs.org/dist/latest-v22.x/SHASUMS256.txt"},
+    {"id": "benign-firefox", "product": "Firefox", "version": "162.0", "file": "Firefox Setup 162.0.exe", "sha256": "d39a510cb4c0053ff75619cd7ef2a26e6eb7cea7f3b0ba1dcc441d2002431990", "hash_source": "https://archive.mozilla.org/pub/firefox/releases/162.0/SHA256SUMS"},
+    {"id": "benign-thunderbird", "product": "Thunderbird", "version": "162.0", "file": "Thunderbird Setup 162.0.exe", "sha256": "11fb2870b6709bc25ed8042d05f1eaf66d918cf3cc305bb672d421b7b9e65264", "hash_source": "https://archive.mozilla.org/pub/thunderbird/releases/162.0/SHA256SUMS"},
+    {"id": "benign-wireshark", "product": "Wireshark", "version": "5.0.0", "file": "Wireshark-5.0.0-x64.exe", "sha256": "e2fe24d88eb688fcddbd17072921c68b38b8b6f954b8e5c42a9b928f2012d419", "hash_source": "https://www.wireshark.org/download/SIGNATURES-5.0.0.txt"},
+    {"id": "benign-gimp", "product": "GIMP", "version": "3.2.8", "file": "gimp-3.2.8-setup.exe", "sha256": "1d78874295661d791eaf149982e9b3564888631ea29186da5ff99e8114020a5b", "hash_source": "https://www.gimp.org/downloads/"},
+    {"id": "benign-python", "product": "Python", "version": "3.15.3", "file": "python-3.15.3-amd64.exe", "sha256": "fe13ff24929b14629d05df373260205465162c847e940ecd00afe7a30b182403", "hash_source": "https://www.python.org/downloads/release/python-3153/"}
+  ]
+}

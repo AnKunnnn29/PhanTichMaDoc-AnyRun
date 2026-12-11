@@ -12,7 +12,7 @@ from pathlib import PureWindowsPath
 from ir_workspace.analysis.incident_response import IncidentAction, IncidentResponseGenerator
 
 PHASE = IncidentResponseGenerator.PHASES
-BLOCK_ROLES = {"config_c2", "known_c2", "malware_distribution", "malicious_reported", "payload_download"}
+BLOCK_ROLES = {"config_c2", "known_c2", "suspected_c2", "malware_distribution", "malicious_reported", "payload_download"}
 
 
 def _ps(value: str) -> str:

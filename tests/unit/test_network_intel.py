@@ -82,6 +82,46 @@ def test_kill_switch_dns_only_and_payload_download_roles():
     assert profiles["http://203.0.113.5/stage2.exe"]["role"] == "payload_download"
 
 
+def with_processes(data, processes):
+    """Convert public page data, then list processes with their ANY.RUN indicators."""
+    report = _public_vue_data_to_anyrun_report(copy.deepcopy(data), UUID)
+    report["data"]["content"]["processes"] = [{"pid": pid, "name": name, "indicators": indicators}
+                                              for pid, name, indicators in processes]
+    return {p["value"]: p for p in build_network_profiles(collect_evidence(report, {})).values()}, report
+
+
+def test_known_malware_process_to_bare_public_ip_is_suspected_c2_and_blocked_after_verification():
+    data = vue(connections=[[768, "systemhost.exe", "158.69.199.223:8080", "—", "OVH SAS", "CA", UNKNOWN],
+                            [768, "systemhost.exe", "93.180.157.92:443", "—", "Host Europe GmbH", "DE", UNKNOWN]],
+               requests_=[[768, "systemhost.exe", "POST", 200, "158.69.199.223:8080", "http://158.69.199.223:8080/acquire/", "CA",
+                           {"value": "text"}, "1 Kb", UNKNOWN]])
+    profiles, report = with_processes(data, [(768, "systemhost.exe", ["knownThreat", "network"])])
+    c2 = profiles["158.69.199.223"]
+    assert c2["role"] == "suspected_c2" and c2["severity"] == "medium" and c2["response"] == "block_after_verification"
+    assert "knownThreat" in c2["summary"]
+    assert profiles["http://158.69.199.223:8080/acquire/"]["role"] == "suspected_c2"
+    result, playbook = run_pipeline(report, {}, source="anyrun:public-report")
+    assert set(playbook.ioc_blocklist["ip_addresses"]) == {"158.69.199.223", "93.180.157.92"}
+    impact = {c["id"]: c for c in result.research["impact_analysis"]["categories"]}
+    assert impact["c2_communication"]["severity"] == "medium"
+
+
+def test_suspected_c2_needs_a_known_malware_process_a_bare_ip_and_a_public_address():
+    data = vue(connections=[[2104, "svchost.exe", "40.127.240.158:443", "—", "MICROSOFT-CORP-MSN-AS-BLOCK", "IE", UNKNOWN],
+                            [768, "systemhost.exe", "74.208.17.10:443", "—", "IONOS SE", "DE", UNKNOWN],
+                            [768, "systemhost.exe", "10.0.0.8:8080", "—", "—", "—", UNKNOWN],
+                            [768, "systemhost.exe", "52.165.164.15:443", "—", "MICROSOFT-CORP-MSN-AS-BLOCK", "US", WL]],
+               dns=[["cdn.example.net", ["74.208.17.10"], UNKNOWN]])
+    profiles, report = with_processes(data, [(768, "systemhost.exe", ["knownThreat", "network"]), (2104, "svchost.exe", ["network"])])
+    # System process, an address reached through a domain name, a private address, a whitelisted address.
+    assert profiles["40.127.240.158"]["role"] == "unverified_destination"
+    assert profiles["74.208.17.10"]["role"] == "unverified_destination"
+    assert profiles["10.0.0.8"]["role"] == "local_network"
+    assert profiles["52.165.164.15"]["role"] == "benign_infrastructure"
+    _, playbook = run_pipeline(report, {}, source="anyrun:public-report")
+    assert playbook.ioc_blocklist["ip_addresses"] == []
+
+
 @responses.activate
 def test_intel_lookups_skip_benign_and_mark_known_c2(monkeypatch):
     monkeypatch.setenv("NETWORK_INTEL_LOOKUPS", "1")

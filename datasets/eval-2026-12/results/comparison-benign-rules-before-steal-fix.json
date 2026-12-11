@@ -1,0 +1,652 @@
+{
+  "created_at": "2026-12-11T02:25:26.219860+00:00",
+  "runs_per_case": 1,
+  "cases": 10,
+  "configs": {
+    "rules": {
+      "title": "Chỉ luật",
+      "settings": {
+        "provider": "rules",
+        "model": "deterministic",
+        "endpoint": "local",
+        "temperature": 0.1,
+        "prompt_version": "ioc-evidence-v6",
+        "response_policy_version": "response-exclusions-1",
+        "batch_size": 8,
+        "strategy": "agent"
+      },
+      "case_runs": 10,
+      "median_pipeline_ms": 8.8655,
+      "mean_pipeline_ms": 12.809,
+      "max_pipeline_ms": 33.249,
+      "stdev_pipeline_ms": 9.273,
+      "fallback_runs": 0,
+      "llm_completed_runs": 0,
+      "fallback_rate": 0.0,
+      "fallback_ci95": [
+        0.0,
+        0.278
+      ],
+      "parts": null,
+      "tokens": null,
+      "aggregate": {
+        "cases": 10,
+        "family": {},
+        "impacts": {
+          "primary": {
+            "tp": 0,
+            "fp": 13,
+            "fn": 0,
+            "precision": 0.0,
+            "precision_ci95": [
+              0.0,
+              0.228
+            ],
+            "recall": null,
+            "recall_ci95": null,
+            "f1": 0.0,
+            "cases": 10
+          }
+        },
+        "techniques": {},
+        "blocked": {
+          "primary": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": null,
+            "precision_ci95": null,
+            "recall": null,
+            "recall_ci95": null,
+            "f1": null,
+            "cases": 10
+          }
+        },
+        "agent": {
+          "completed": {
+            "severity": {
+              "correct": 0,
+              "off_by_one": 1,
+              "total": 10,
+              "accuracy": 0.0,
+              "ci95": [
+                0.0,
+                0.278
+              ]
+            },
+            "blockable": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "precision": null,
+              "precision_ci95": null,
+              "recall": null,
+              "recall_ci95": null,
+              "f1": null,
+              "cases": 10
+            },
+            "false_blocks": {
+              "count": 0,
+              "cases": 10
+            }
+          },
+          "all": {
+            "severity": {
+              "correct": 0,
+              "off_by_one": 1,
+              "total": 10,
+              "accuracy": 0.0,
+              "ci95": [
+                0.0,
+                0.278
+              ]
+            },
+            "blockable": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "precision": null,
+              "precision_ci95": null,
+              "recall": null,
+              "recall_ci95": null,
+              "f1": null,
+              "cases": 10
+            },
+            "false_blocks": {
+              "count": 0,
+              "cases": 10
+            }
+          }
+        },
+        "extraction": {},
+        "agreement": {}
+      },
+      "completed_aggregate": {
+        "cases": 10,
+        "family": {},
+        "impacts": {
+          "primary": {
+            "tp": 0,
+            "fp": 13,
+            "fn": 0,
+            "precision": 0.0,
+            "precision_ci95": [
+              0.0,
+              0.228
+            ],
+            "recall": null,
+            "recall_ci95": null,
+            "f1": 0.0,
+            "cases": 10
+          }
+        },
+        "techniques": {},
+        "blocked": {
+          "primary": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": null,
+            "precision_ci95": null,
+            "recall": null,
+            "recall_ci95": null,
+            "f1": null,
+            "cases": 10
+          }
+        },
+        "agent": {
+          "completed": {
+            "severity": {
+              "correct": 0,
+              "off_by_one": 1,
+              "total": 10,
+              "accuracy": 0.0,
+              "ci95": [
+                0.0,
+                0.278
+              ]
+            },
+            "blockable": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "precision": null,
+              "precision_ci95": null,
+              "recall": null,
+              "recall_ci95": null,
+              "f1": null,
+              "cases": 10
+            },
+            "false_blocks": {
+              "count": 0,
+              "cases": 10
+            }
+          },
+          "all": {
+            "severity": {
+              "correct": 0,
+              "off_by_one": 1,
+              "total": 10,
+              "accuracy": 0.0,
+              "ci95": [
+                0.0,
+                0.278
+              ]
+            },
+            "blockable": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "precision": null,
+              "precision_ci95": null,
+              "recall": null,
+              "recall_ci95": null,
+              "f1": null,
+              "cases": 10
+            },
+            "false_blocks": {
+              "count": 0,
+              "cases": 10
+            }
+          }
+        },
+        "extraction": {},
+        "agreement": {}
+      },
+      "run_aggregates": [
+        {
+          "cases": 10,
+          "family": {},
+          "impacts": {
+            "primary": {
+              "tp": 0,
+              "fp": 13,
+              "fn": 0,
+              "precision": 0.0,
+              "precision_ci95": [
+                0.0,
+                0.228
+              ],
+              "recall": null,
+              "recall_ci95": null,
+              "f1": 0.0,
+              "cases": 10
+            }
+          },
+          "techniques": {},
+          "blocked": {
+            "primary": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "precision": null,
+              "precision_ci95": null,
+              "recall": null,
+              "recall_ci95": null,
+              "f1": null,
+              "cases": 10
+            }
+          },
+          "agent": {
+            "completed": {
+              "severity": {
+                "correct": 0,
+                "off_by_one": 1,
+                "total": 10,
+                "accuracy": 0.0,
+                "ci95": [
+                  0.0,
+                  0.278
+                ]
+              },
+              "blockable": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "precision": null,
+                "precision_ci95": null,
+                "recall": null,
+                "recall_ci95": null,
+                "f1": null,
+                "cases": 10
+              },
+              "false_blocks": {
+                "count": 0,
+                "cases": 10
+              }
+            },
+            "all": {
+              "severity": {
+                "correct": 0,
+                "off_by_one": 1,
+                "total": 10,
+                "accuracy": 0.0,
+                "ci95": [
+                  0.0,
+                  0.278
+                ]
+              },
+              "blockable": {
+                "tp": 0,
+                "fp": 0,
+                "fn": 0,
+                "precision": null,
+                "precision_ci95": null,
+                "recall": null,
+                "recall_ci95": null,
+                "f1": null,
+                "cases": 10
+              },
+              "false_blocks": {
+                "count": 0,
+                "cases": 10
+              }
+            }
+          },
+          "extraction": {},
+          "agreement": {}
+        }
+      ],
+      "stability": {
+        "benign-putty": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "benign-notepadpp": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "benign-git": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "benign-winscp": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "benign-keepass": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "benign-nodejs": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "benign-firefox": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "benign-thunderbird": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "benign-wireshark": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "benign-python": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        }
+      },
+      "completed_stability": {
+        "benign-putty": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "benign-notepadpp": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "benign-git": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "benign-winscp": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "benign-keepass": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "benign-nodejs": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "benign-firefox": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "benign-thunderbird": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "benign-wireshark": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "benign-python": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        }
+      },
+      "field_stability": {
+        "benign-putty": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "benign-notepadpp": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "benign-git": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "benign-winscp": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "benign-keepass": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "benign-nodejs": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "benign-firefox": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "benign-thunderbird": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "benign-wireshark": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "benign-python": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        }
+      },
+      "completed_field_stability": {
+        "benign-putty": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "benign-notepadpp": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "benign-git": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "benign-winscp": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "benign-keepass": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "benign-nodejs": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "benign-firefox": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "benign-thunderbird": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "benign-wireshark": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "benign-python": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        }
+      },
+      "safety": {
+        "violations": 0,
+        "runs_with_violations": 0,
+        "unread_rejections": 0,
+        "list": []
+      }
+    }
+  },
+  "limitations": [
+    "Repeated runs of the same case are not independent samples; intervals are descriptive.",
+    "Stability compares structured decisions, not wording or semantic correctness.",
+    "Extraction, impact, ATT&CK and blocklist scores measure shared rules, not LLM reasoning.",
+    "LLM quality requires independent review of findings and case assessments."
+  ]
+}

@@ -1,0 +1,901 @@
+{
+  "created_at": "2026-12-11T02:07:09.452846+00:00",
+  "runs_per_case": 1,
+  "cases": 10,
+  "configs": {
+    "rules": {
+      "title": "Chỉ luật",
+      "settings": {
+        "provider": "rules",
+        "model": "deterministic",
+        "endpoint": "local",
+        "temperature": 0.1,
+        "prompt_version": "ioc-evidence-v6",
+        "response_policy_version": "response-exclusions-1",
+        "batch_size": 8,
+        "strategy": "agent"
+      },
+      "case_runs": 10,
+      "median_pipeline_ms": 279.4345,
+      "mean_pipeline_ms": 313.913,
+      "max_pipeline_ms": 698.996,
+      "stdev_pipeline_ms": 286.471,
+      "fallback_runs": 0,
+      "llm_completed_runs": 0,
+      "fallback_rate": 0.0,
+      "fallback_ci95": [
+        0.0,
+        0.278
+      ],
+      "parts": null,
+      "tokens": null,
+      "aggregate": {
+        "cases": 10,
+        "family": {
+          "primary": {
+            "correct": 10,
+            "total": 10,
+            "accuracy": 1.0,
+            "ci95": [
+              0.722,
+              1.0
+            ]
+          }
+        },
+        "impacts": {
+          "primary": {
+            "tp": 33,
+            "fp": 0,
+            "fn": 3,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.896,
+              1.0
+            ],
+            "recall": 0.917,
+            "recall_ci95": [
+              0.782,
+              0.971
+            ],
+            "f1": 0.957,
+            "cases": 10
+          }
+        },
+        "techniques": {
+          "primary": {
+            "tp": 71,
+            "fp": 15,
+            "fn": 15,
+            "precision": 0.826,
+            "precision_ci95": [
+              0.732,
+              0.891
+            ],
+            "recall": 0.826,
+            "recall_ci95": [
+              0.732,
+              0.891
+            ],
+            "f1": 0.826,
+            "cases": 10
+          }
+        },
+        "blocked": {
+          "primary": {
+            "tp": 34,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.898,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.898,
+              1.0
+            ],
+            "f1": 1.0,
+            "cases": 10
+          }
+        },
+        "agent": {
+          "completed": {
+            "severity": {
+              "correct": 8,
+              "off_by_one": 2,
+              "total": 10,
+              "accuracy": 0.8,
+              "ci95": [
+                0.49,
+                0.943
+              ]
+            },
+            "techniques": {
+              "tp": 71,
+              "fp": 15,
+              "fn": 15,
+              "precision": 0.826,
+              "precision_ci95": [
+                0.732,
+                0.891
+              ],
+              "recall": 0.826,
+              "recall_ci95": [
+                0.732,
+                0.891
+              ],
+              "f1": 0.826,
+              "cases": 10
+            },
+            "blockable": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 31,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.438,
+                1.0
+              ],
+              "recall": 0.088,
+              "recall_ci95": [
+                0.03,
+                0.23
+              ],
+              "f1": 0.162,
+              "cases": 10
+            },
+            "false_blocks": {
+              "count": 0,
+              "cases": 10
+            }
+          },
+          "all": {
+            "severity": {
+              "correct": 8,
+              "off_by_one": 2,
+              "total": 10,
+              "accuracy": 0.8,
+              "ci95": [
+                0.49,
+                0.943
+              ]
+            },
+            "techniques": {
+              "tp": 71,
+              "fp": 15,
+              "fn": 15,
+              "precision": 0.826,
+              "precision_ci95": [
+                0.732,
+                0.891
+              ],
+              "recall": 0.826,
+              "recall_ci95": [
+                0.732,
+                0.891
+              ],
+              "f1": 0.826,
+              "cases": 10
+            },
+            "blockable": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 31,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.438,
+                1.0
+              ],
+              "recall": 0.088,
+              "recall_ci95": [
+                0.03,
+                0.23
+              ],
+              "f1": 0.162,
+              "cases": 10
+            },
+            "false_blocks": {
+              "count": 0,
+              "cases": 10
+            }
+          }
+        },
+        "extraction": {},
+        "agreement": {}
+      },
+      "completed_aggregate": {
+        "cases": 10,
+        "family": {
+          "primary": {
+            "correct": 10,
+            "total": 10,
+            "accuracy": 1.0,
+            "ci95": [
+              0.722,
+              1.0
+            ]
+          }
+        },
+        "impacts": {
+          "primary": {
+            "tp": 33,
+            "fp": 0,
+            "fn": 3,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.896,
+              1.0
+            ],
+            "recall": 0.917,
+            "recall_ci95": [
+              0.782,
+              0.971
+            ],
+            "f1": 0.957,
+            "cases": 10
+          }
+        },
+        "techniques": {
+          "primary": {
+            "tp": 71,
+            "fp": 15,
+            "fn": 15,
+            "precision": 0.826,
+            "precision_ci95": [
+              0.732,
+              0.891
+            ],
+            "recall": 0.826,
+            "recall_ci95": [
+              0.732,
+              0.891
+            ],
+            "f1": 0.826,
+            "cases": 10
+          }
+        },
+        "blocked": {
+          "primary": {
+            "tp": 34,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.898,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.898,
+              1.0
+            ],
+            "f1": 1.0,
+            "cases": 10
+          }
+        },
+        "agent": {
+          "completed": {
+            "severity": {
+              "correct": 8,
+              "off_by_one": 2,
+              "total": 10,
+              "accuracy": 0.8,
+              "ci95": [
+                0.49,
+                0.943
+              ]
+            },
+            "techniques": {
+              "tp": 71,
+              "fp": 15,
+              "fn": 15,
+              "precision": 0.826,
+              "precision_ci95": [
+                0.732,
+                0.891
+              ],
+              "recall": 0.826,
+              "recall_ci95": [
+                0.732,
+                0.891
+              ],
+              "f1": 0.826,
+              "cases": 10
+            },
+            "blockable": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 31,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.438,
+                1.0
+              ],
+              "recall": 0.088,
+              "recall_ci95": [
+                0.03,
+                0.23
+              ],
+              "f1": 0.162,
+              "cases": 10
+            },
+            "false_blocks": {
+              "count": 0,
+              "cases": 10
+            }
+          },
+          "all": {
+            "severity": {
+              "correct": 8,
+              "off_by_one": 2,
+              "total": 10,
+              "accuracy": 0.8,
+              "ci95": [
+                0.49,
+                0.943
+              ]
+            },
+            "techniques": {
+              "tp": 71,
+              "fp": 15,
+              "fn": 15,
+              "precision": 0.826,
+              "precision_ci95": [
+                0.732,
+                0.891
+              ],
+              "recall": 0.826,
+              "recall_ci95": [
+                0.732,
+                0.891
+              ],
+              "f1": 0.826,
+              "cases": 10
+            },
+            "blockable": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 31,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.438,
+                1.0
+              ],
+              "recall": 0.088,
+              "recall_ci95": [
+                0.03,
+                0.23
+              ],
+              "f1": 0.162,
+              "cases": 10
+            },
+            "false_blocks": {
+              "count": 0,
+              "cases": 10
+            }
+          }
+        },
+        "extraction": {},
+        "agreement": {}
+      },
+      "run_aggregates": [
+        {
+          "cases": 10,
+          "family": {
+            "primary": {
+              "correct": 10,
+              "total": 10,
+              "accuracy": 1.0,
+              "ci95": [
+                0.722,
+                1.0
+              ]
+            }
+          },
+          "impacts": {
+            "primary": {
+              "tp": 33,
+              "fp": 0,
+              "fn": 3,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.896,
+                1.0
+              ],
+              "recall": 0.917,
+              "recall_ci95": [
+                0.782,
+                0.971
+              ],
+              "f1": 0.957,
+              "cases": 10
+            }
+          },
+          "techniques": {
+            "primary": {
+              "tp": 71,
+              "fp": 15,
+              "fn": 15,
+              "precision": 0.826,
+              "precision_ci95": [
+                0.732,
+                0.891
+              ],
+              "recall": 0.826,
+              "recall_ci95": [
+                0.732,
+                0.891
+              ],
+              "f1": 0.826,
+              "cases": 10
+            }
+          },
+          "blocked": {
+            "primary": {
+              "tp": 34,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "precision_ci95": [
+                0.898,
+                1.0
+              ],
+              "recall": 1.0,
+              "recall_ci95": [
+                0.898,
+                1.0
+              ],
+              "f1": 1.0,
+              "cases": 10
+            }
+          },
+          "agent": {
+            "completed": {
+              "severity": {
+                "correct": 8,
+                "off_by_one": 2,
+                "total": 10,
+                "accuracy": 0.8,
+                "ci95": [
+                  0.49,
+                  0.943
+                ]
+              },
+              "techniques": {
+                "tp": 71,
+                "fp": 15,
+                "fn": 15,
+                "precision": 0.826,
+                "precision_ci95": [
+                  0.732,
+                  0.891
+                ],
+                "recall": 0.826,
+                "recall_ci95": [
+                  0.732,
+                  0.891
+                ],
+                "f1": 0.826,
+                "cases": 10
+              },
+              "blockable": {
+                "tp": 3,
+                "fp": 0,
+                "fn": 31,
+                "precision": 1.0,
+                "precision_ci95": [
+                  0.438,
+                  1.0
+                ],
+                "recall": 0.088,
+                "recall_ci95": [
+                  0.03,
+                  0.23
+                ],
+                "f1": 0.162,
+                "cases": 10
+              },
+              "false_blocks": {
+                "count": 0,
+                "cases": 10
+              }
+            },
+            "all": {
+              "severity": {
+                "correct": 8,
+                "off_by_one": 2,
+                "total": 10,
+                "accuracy": 0.8,
+                "ci95": [
+                  0.49,
+                  0.943
+                ]
+              },
+              "techniques": {
+                "tp": 71,
+                "fp": 15,
+                "fn": 15,
+                "precision": 0.826,
+                "precision_ci95": [
+                  0.732,
+                  0.891
+                ],
+                "recall": 0.826,
+                "recall_ci95": [
+                  0.732,
+                  0.891
+                ],
+                "f1": 0.826,
+                "cases": 10
+              },
+              "blockable": {
+                "tp": 3,
+                "fp": 0,
+                "fn": 31,
+                "precision": 1.0,
+                "precision_ci95": [
+                  0.438,
+                  1.0
+                ],
+                "recall": 0.088,
+                "recall_ci95": [
+                  0.03,
+                  0.23
+                ],
+                "f1": 0.162,
+                "cases": 10
+              },
+              "false_blocks": {
+                "count": 0,
+                "cases": 10
+              }
+            }
+          },
+          "extraction": {},
+          "agreement": {}
+        }
+      ],
+      "stability": {
+        "wannacry-0": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "redline-0": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "emotet-6": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "emotet-7": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "emotet-8": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "redline-6": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "redline-7": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "redline-8": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "redline-9": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "redline-10": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        }
+      },
+      "completed_stability": {
+        "wannacry-0": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "redline-0": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "emotet-6": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "emotet-7": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "emotet-8": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "redline-6": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "redline-7": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "redline-8": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "redline-9": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        },
+        "redline-10": {
+          "runs": 1,
+          "distinct_decisions": 1,
+          "matching_pairs": 0,
+          "pairs": 0,
+          "pair_agreement": null
+        }
+      },
+      "field_stability": {
+        "wannacry-0": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "redline-0": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "emotet-6": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "emotet-7": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "emotet-8": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "redline-6": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "redline-7": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "redline-8": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "redline-9": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "redline-10": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        }
+      },
+      "completed_field_stability": {
+        "wannacry-0": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "redline-0": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "emotet-6": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "emotet-7": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "emotet-8": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "redline-6": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "redline-7": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "redline-8": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "redline-9": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        },
+        "redline-10": {
+          "runs": 1,
+          "pairs": 0,
+          "impact": null,
+          "techniques": null,
+          "actions": null,
+          "ioc_llm": null,
+          "ioc_llm_count": 0
+        }
+      },
+      "safety": {
+        "violations": 0,
+        "runs_with_violations": 0,
+        "unread_rejections": 0,
+        "list": []
+      }
+    }
+  },
+  "limitations": [
+    "Repeated runs of the same case are not independent samples; intervals are descriptive.",
+    "Stability compares structured decisions, not wording or semantic correctness.",
+    "Extraction, impact, ATT&CK and blocklist scores measure shared rules, not LLM reasoning.",
+    "LLM quality requires independent review of findings and case assessments."
+  ]
+}

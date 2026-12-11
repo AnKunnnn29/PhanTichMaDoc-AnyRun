@@ -27,6 +27,10 @@ STEAL_TERMS = {"steal": "đánh cắp dữ liệu", "credential": "thông tin đ
                "screenshot": "chụp màn hình", "keylog": "ghi phím", "clipboard": "nội dung clipboard", "ftp": "tài khoản FTP",
                "telegram": "phiên Telegram", "discord": "token Discord", "steam": "tài khoản Steam", "personal data": "dữ liệu cá nhân",
                "outlook": "hộp thư Outlook", "vpn": "cấu hình VPN"}
+# "\bsteal" alone also matched sandbox signatures named stealth_window/stealth_timeout (a hidden window, a stalled
+# process), which flagged benign installers as credential theft.
+STEAL_PATTERNS = {term: re.compile(r"\b(?:steal(?!th)|stolen)" if term == "steal" else r"\b" + re.escape(term), re.IGNORECASE)
+                  for term in STEAL_TERMS}
 STEALER_FAMILIES = ("redline", "lumma", "vidar", "raccoon", "agenttesla", "formbook", "stealc", "risepro", "azorult")
 SEVERITY_RANK = {"critical": 4, "high": 3, "medium": 2, "low": 1, "info": 0}
 
@@ -152,7 +156,7 @@ def analyze_impact(report: dict, bundle: dict, network_profiles: dict | None = N
     stolen, steal_ids = [], []
     for b in behaviors:
         name = b.get("name", "")
-        found = [label for term, label in STEAL_TERMS.items() if re.search(r"\b" + term, name, re.IGNORECASE)]
+        found = [label for term, label in STEAL_TERMS.items() if STEAL_PATTERNS[term].search(name)]
         if found:
             stolen.append(f"{name} → {', '.join(sorted(set(found)))} ({', '.join(x['name'] for x in b.get('processes', [])[:2])})")
             steal_ids += behavior_ids.get(name, [])
@@ -261,7 +265,7 @@ def analyze_impact(report: dict, bundle: dict, network_profiles: dict | None = N
 
     # ── Network-side impact reuses the destination profiles.
     profiles = list((network_profiles or {}).values())
-    c2 = [p for p in profiles if p["role"] in {"config_c2", "known_c2", "malicious_reported", "malware_distribution", "payload_download"}]
+    c2 = [p for p in profiles if p["role"] in {"config_c2", "known_c2", "suspected_c2", "malicious_reported", "malware_distribution", "payload_download"}]
     if c2:
         # A profile's severity is how urgently to block that destination (a config C2 is "critical"), not how much
         # damage the contact did: C2 alone is high impact; critical is kept for encrypted data and network-wide spread.

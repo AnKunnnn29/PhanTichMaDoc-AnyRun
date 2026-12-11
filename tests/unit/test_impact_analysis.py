@@ -116,6 +116,15 @@ def test_stealer_theft_and_c2_categories():
     assert "185.173.38.57" in cats["c2_communication"]["facts"][0]
 
 
+def test_stealth_signatures_are_not_theft_but_stealing_is():
+    from ir_workspace.analysis.impact_analysis import STEAL_PATTERNS
+    for benign in ("stealth_timeout", "stealth_window", "Stealth mode window"):
+        assert not STEAL_PATTERNS["steal"].search(benign)
+    for theft in ("Steals credentials from Web Browsers", "Actions looks like stealing of personal data",
+                  "Stealer detected", "stolen data sent"):
+        assert STEAL_PATTERNS["steal"].search(theft), theft
+
+
 def test_config_c2_blocking_priority_is_not_case_impact_severity():
     # A C2 address read from the malware config is blocked first (IOC severity critical), but contacting C2
     # is high impact: critical is kept for destroyed/encrypted data and network-wide spread.

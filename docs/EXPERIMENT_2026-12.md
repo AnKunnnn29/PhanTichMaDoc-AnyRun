@@ -362,6 +362,151 @@ Họ mã độc đúng 10/10. Vi phạm an toàn 0/10. Thời gian trung vị 0,
   hồ sơ chỉ còn medium.
 - Số gộp của ATT&CK và nhóm tác động cộng dồn trên mọi ca, nên các ca dropper RedLine nhiều kỹ thuật chiếm phần lớn.
 
+### 5.13 Nhận ra C2 kiểu Emotet khi không có cấu hình trích được (2026-12-11)
+
+**Sửa sau khi xem kết quả.** Quy tắc dưới đây được đặt sau khi mục 5.12 cho thấy toàn bộ 13 đích bị bỏ sót đều thuộc
+3 ca Emotet, và được kiểm tra trên chính 10 ca đó. Không có ca giữ lại để đo độc lập.
+
+Trước đây một IP chỉ được đề xuất chặn khi có cấu hình mã độc trích được, threat intel, hoặc Any.Run đánh giá
+`malicious`. Báo cáo Emotet không có cả ba, nên 13 IP C2 bị xếp "đích chưa xác minh". Cả 13 IP có chung ba dữ kiện mà
+báo cáo ghi trực tiếp:
+
+1. tiến trình kết nối được Any.Run gắn chỉ báo `knownThreat` (sandbox nhận ra họ mã độc trên chính tiến trình đó);
+2. kết nối thẳng tới IP, không có tên miền nào phân giải ra IP đó;
+3. IP công khai và không được Any.Run xếp `whitelisted`.
+
+Vai trò mới `suspected_c2` (`ir_workspace/integrations/network_intel.py`) đòi đủ cả ba. Mức ưu tiên là `medium`, bằng
+`malicious_reported`, vì vẫn là suy luận chưa được cấu hình hay threat intel xác nhận. Phản hồi vẫn là "chặn sau khi xác
+minh trong log". Đối chiếu trên 10 ca: mọi đích trong `must_not_block` đều do tiến trình hệ thống tạo (svchost,
+SIHClient, MoUsoCoreWorker, slui, SearchApp…), không tiến trình nào có `knownThreat`, nên không đích nào lọt vào vai trò mới.
+
+Chạy lại bộ luật, cùng lệnh với mục 5.12 (output `reports/eval-2026-12-rules10-suspected-c2`). Bảng đầy đủ:
+`datasets/eval-2026-12/results/comparison-rules-10cases-suspected-c2.md`.
+
+| Chỉ số (gộp 10 ca) | Trước (5.12) | Sau |
+|---|---|---|
+| Danh sách chặn của playbook P / R | 100% / 62% [45%–76%] | 100% / 100% [90%–100%] |
+| Nhóm tác động P / R | 100% / 86% | 100% / 92% [78%–97%] |
+| Mức tác động đúng | 8/10 | 8/10 |
+| ATT&CK P / R | 83% / 83% | 83% / 83% |
+| Vi phạm an toàn | 0/10 | 0/10 |
+
+- Ba ca Emotet nay chặn đủ 4/4, 5/5, 5/5 đích và có nhóm `c2_communication`. Nhóm còn thiếu là `execution` ở
+  `redline-7`, `-9`, `-10`, như trước.
+- **Mức tác động không đổi.** `emotet-6` và `emotet-7` vẫn ra `medium` (nhãn `high`): nhóm C2 mới có mức `medium`
+  theo mức ưu tiên của vai trò. Không nâng mức này để khớp nhãn, vì chính nhãn không nhất quán: `emotet-8` có cùng hai
+  nhóm tác động (C2, thả tệp) nhưng được người rà hạ xuống `medium` với lý do "chỉ có liên lạc C2 và thả tệp". Nếu đặt
+  `high`, `emotet-6`, `-7` đúng còn `emotet-8` sai. Nhóm cần thống nhất quy tắc gán mức cho C2 không có cấu hình trước
+  khi sửa tiếp.
+- Cách chấm theo mức của từng IOC (đích mà bộ luật xếp high/critical, mục 5.12) vẫn thấp, vì `suspected_c2` có mức
+  `medium`. Số 100% ở trên là danh sách chặn của playbook.
+- Quy tắc phụ thuộc chỉ báo `knownThreat` của Any.Run. Báo cáo Triage/VirusTotal không có chỉ báo này nên không được hưởng.
+  Mã độc không bị sandbox nhận ra họ, hoặc C2 dùng tên miền, vẫn rơi về "đích chưa xác minh".
+- Agent và LLM một lượt chưa chạy lại sau thay đổi này.
+
+### 5.14 Neo kỹ thuật ATT&CK của agent vào bộ luật (2026-12-11)
+
+**Sửa sau khi xem kết quả.** Xem lại các lượt đã lưu ở mục 5.9 (nhãn đã sửa ở 5.10): agent không bỏ sót kỹ thuật nào ở
+`redline-0`. Toàn bộ phần hụt recall nằm ở `wannacry-0`, nơi luật liệt kê 16 kỹ thuật còn chuỗi hành vi của agent chỉ có
+5–10. Các kỹ thuật bị rơi là kỹ thuật khám phá/thực thi mà luật đã gắn evidence chữ ký (T1012, T1082, T1614.001,
+T1059.003, T1036.005), và agent không để lại lý do nào cho việc bỏ chúng.
+
+Cơ chế mới (`ir_workspace/ai/case_agent.py`, `rule_techniques`, `_anchored_techniques`) giống cách neo mức tác động ở
+mục 5.7, nhưng không bắt agent nộp lại:
+
+- Agent được báo `rule_mitre`: các kỹ thuật bộ luật đưa vào chuỗi hành vi của cấu hình chỉ luật.
+- Kỹ thuật nào trong `rule_mitre` mà agent không đưa vào `behavior_chain` thì bộ kiểm chứng tự thêm vào đúng giai đoạn,
+  ghi vào `mitre_added_from_rules`. Giai đoạn agent không có được tạo mới, đánh dấu `origin: rules`, dẫn evidence của
+  luật.
+- Agent muốn bỏ một kỹ thuật của luật thì phải liệt kê trong `mitre_dropped`, kèm lý do 1–200 ký tự. Giao diện hiện cả
+  hai danh sách trong "Ghi chú kiểm chứng".
+- LLM một lượt dùng cùng bộ kiểm chứng nên cũng được neo.
+
+Chưa chạy lại mô hình. Ước lượng dưới đây áp cơ chế lên đầu ra đã lưu của mục 5.9: kỹ thuật của agent cộng mọi kỹ thuật
+của lượt chỉ luật trên cùng ca. Ở các lượt đó agent chưa biết `mitre_dropped`, nên đây là trường hợp agent không bỏ kỹ
+thuật nào của luật: recall cao nhất, precision thấp nhất mà cơ chế có thể cho. Tạo lại bằng
+`python scripts/attack_anchor_estimate.py reports/eval-2026-12-tokens datasets/eval-2026-12/manifest.json`
+(bảng ở `datasets/eval-2026-12/results/attack_anchor_estimate.md`).
+
+| Cấu hình | Lượt hoàn tất | ATT&CK P / R, không neo | ATT&CK P / R, có neo (ước lượng) |
+|---|---|---|---|
+| Chỉ luật | 2 ca | 76% / 80% | — |
+| LLM một lượt | 2 | 83% / 54% | 69% / 79% |
+| AI Agent | 6 | 81% / 63% | 72% / 85% |
+
+- Recall của agent vượt luật (85% so với 80%) nhờ các kỹ thuật riêng của agent mà luật không có, nhưng precision giảm
+  xuống dưới luật (72% so với 76%): agent nhận luôn các kỹ thuật thừa của luật ở `wannacry-0` (T1027, T1036, T1059.007,
+  T1112, T1614) cùng kỹ thuật thừa của chính nó (T1204).
+- Precision chỉ tăng lại nếu agent dùng `mitre_dropped` cho đúng các kỹ thuật thừa. Muốn biết agent có làm vậy không thì
+  phải chạy lại mô hình.
+- Ước lượng dùng 2 ca, 8 lượt hoàn tất; nhiều lượt cùng một ca nên không độc lập.
+
+### 5.15 Mẫu đối chứng lành tính (2026-12-11)
+
+Mục đích: đo xem hệ thống báo động nhầm bao nhiêu khi đầu vào là phần mềm sạch. Đây là bước 3 còn thiếu của
+`docs/MULTI_SANDBOX_PLAN.md`.
+
+**Nguồn.** Nhóm chọn VirusTotal thay cho Any.Run vì lấy tự động được. Đổi lại, báo cáo khác nguồn với 10 ca mã độc nên
+quy tắc dựa trên chỉ báo riêng của Any.Run (`knownThreat`, uy tín `whitelisted`, mục 5.13) không được thử ở đây.
+
+- Ứng viên: bộ cài 64-bit bản ổn định mới nhất của 12 phần mềm phổ biến. SHA256 chép từ trang hoặc tệp checksum của chính
+  nhà phát hành, không qua mirror (`datasets/eval-2026-12/benign/candidates.json`, có URL nguồn từng hash). VLC bị bỏ
+  vì tệp hash chỉ tải được qua mirror bên thứ ba.
+- Thu thập: `scripts/collect_benign_vt.py` chỉ gửi SHA256 tới VirusTotal (`/files/{sha256}` và `/behaviours`), không tải
+  tệp lên. Mỗi mẫu lấy **một** báo cáo sandbox theo quy tắc chốt trước khi chạy phân tích: báo cáo có nhiều evidence nhất,
+  hòa thì xét tên sandbox. Nhận khi có ít nhất 20 evidence, như ca mã độc. Kết quả: 10 mẫu được nhận, GIMP bị loại (quá
+  ít evidence). Cả 10 có 0 engine phát hiện độc hại. Nhật ký: `datasets/eval-2026-12/benign/collection_log.json`.
+
+| Mẫu | Sandbox | Evidence | Đích mạng |
+|---|---|---|---|
+| PuTTY 0.85 | C2AE | 50 | 0 |
+| Notepad++ 8.9.9.1 | Zenbox | 57 | 15 |
+| Git 2.56.1.2 | CAPE | 164 | 0 |
+| WinSCP 6.7.2 | CAPE | 494 | 85 |
+| KeePass 2.62 | CAPE | 96 | 2 |
+| Node.js 22.24.0 | Zenbox | 43 | 0 |
+| Firefox 162.0 | CAPE | 149 | 0 |
+| Thunderbird 162.0 | CAPE | 312 | 56 |
+| Wireshark 5.0.0 | CAPE | 56 | 0 |
+| Python 3.15.3 | CAPE | 73 | 0 |
+
+**Nhãn** (`datasets/eval-2026-12/manifest-benign.json`, dựng bằng `scripts/build_benign_manifest.py`) suy từ việc mẫu là
+phần mềm sạch, không đọc đầu ra của hệ thống: mức `low`; không nhóm tác động nào. Theo quyết định của nhóm ngày
+2026-12-11, nhóm "Thả tệp thực thi" trên bộ cài cũng tính là báo động nhầm. Không đích nào cần chặn, và mọi đích
+ip/domain/url trong báo cáo đều thuộc `must_not_block` (158 đích, chỉ ở 5 mẫu). Không gán kỹ thuật ATT&CK và họ mã độc:
+bộ cài thật sự đọc registry, tên máy…, nên kỹ thuật không phải báo động nhầm. Nhãn do Claude gán nháp, **chưa có người
+rà**. Trang rà: `datasets/eval-2026-12/review/label_review_benign.html`.
+
+**Kết quả chỉ luật** (`NETWORK_INTEL_LOOKUPS=0`, 1 lượt, không gọi mô hình). Bảng đầy đủ:
+`datasets/eval-2026-12/results/comparison-benign-rules.md`.
+
+```powershell
+$env:NETWORK_INTEL_LOOKUPS="0"; $env:AGENT_PROVIDER="rules"; .\.venv\Scripts\python.exe -m ir_workspace.cli.evaluation --manifest datasets/eval-2026-12/manifest-benign.json --configs rules --runs 1 --output reports/eval-2026-12-benign-rules
+```
+
+| Chỉ số | Lần đầu | Sau khi sửa lỗi "stealth" |
+|---|---|---|
+| Đích bị đề xuất chặn / vi phạm an toàn | 0 / 0 trên 10 ca | 0 / 0 trên 10 ca |
+| Ca bị gắn "Đánh cắp thông tin đăng nhập" | 7/10 | 0/10 |
+| Ca bị gắn "Thả tệp thực thi" | 6/10 | 6/10 |
+| Ca không có nhóm tác động nào | 2/10 | 4/10 |
+| Mức tác động (nhãn `low`) | 2 unknown, 1 medium, 7 high | 4 unknown, 6 medium |
+
+- **Không chặn nhầm.** Ở 5 mẫu có lưu lượng mạng, 158 đích (Google, Cloudflare, Fastly, trang của KeePass…) đều được xếp
+  `unverified_destination` hoặc `dns_only` và chỉ đưa vào danh sách theo dõi. Quy tắc "không chặn đích chưa xác minh"
+  làm đúng việc của nó ở đây. Đây cũng là lý do nó bỏ sót C2 của Emotet trước mục 5.13.
+- **Lỗi tìm ra nhờ mẫu sạch.** Từ khóa `steal` được so bằng `\bsteal`, nên khớp cả chữ ký CAPE `stealth_timeout` và
+  `stealth_window`. Hai chữ ký này chỉ cho biết tiến trình chạy cửa sổ ẩn hoặc chờ quá thời gian, vậy mà 7 bộ cài bị xếp
+  "đánh cắp thông tin" và mức `high`. Đã sửa (`ir_workspace/analysis/impact_analysis.py`, `STEAL_PATTERNS`), có test.
+  Chạy lại 10 ca mã độc: mọi điểm số không đổi. Lỗi được sửa sau khi xem kết quả trên chính 10 mẫu này.
+- **Còn báo động nhầm "Thả tệp thực thi" (6/10).** Luật hiện coi mọi tệp thực thi được tạo ra là tác động mức `medium`;
+  với bộ cài thì đó là việc bình thường. Chưa sửa: muốn phân biệt thì cần dữ kiện mà báo cáo VirusTotal không có sẵn (ví dụ
+  tệp có chữ ký số của cùng nhà phát hành), và mọi quy tắc đặt ra bây giờ sẽ lại được chỉnh trên chính 10 mẫu này.
+- **Mức tác động 0/10 đúng.** Khi không có nhóm tác động nào, luật ra `unknown` chứ không ra `low`. Báo cáo CAPE trên
+  VirusTotal không kèm verdict, nên 7 mẫu chạy trên CAPE có `threat_level` bằng 0 và verdict `Unknown`. Giao diện vẫn đặt tiêu đề hồ
+  sơ là "Unknown Malware" cho mọi mẫu chưa rõ họ, kể cả khi sandbox kết luận "No threats detected".
+- Agent và LLM một lượt chưa chạy trên bộ lành tính.
+
 ## 6. Giới hạn
 
 - Nhãn do một mô hình AI gán nháp; hai thành viên nhóm (Nguyễn Thành An, Vũ Văn Thông) đã rà. Hai ca đầu được rà độc

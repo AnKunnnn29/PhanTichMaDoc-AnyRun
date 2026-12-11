@@ -1379,6 +1379,10 @@ function renderEvidencePanel(data) {
     const fixes = a.mitre_corrections || [];
     const notes = [...(caseAgent.warnings || [])];
     if (fixes.length) notes.push(`Bộ kiểm tra đã chỉnh ${fixes.length} mã ATT&CK theo danh mục: ` + fixes.map(f => `${f.from} → ${f.to || 'bỏ'} (${f.reason})`).join('; '));
+    const added = a.mitre_added_from_rules || [];
+    if (added.length) notes.push(`Giữ ${added.length} kỹ thuật ATT&CK bộ luật đã gắn evidence mà agent không nhắc tới: ` + added.map(x => x.technique_id).join(', ') + '.');
+    const droppedMitre = a.mitre_dropped || [];
+    if (droppedMitre.length) notes.push(`Agent bỏ ${droppedMitre.length} kỹ thuật của bộ luật: ` + droppedMitre.map(x => `${x.technique_id} (${x.reason})`).join('; '));
     if (a.narrative_dropped) notes.push(`Đã bỏ ${a.narrative_dropped} câu diễn biến thiếu dẫn chứng hoặc vượt phạm vi dữ liệu.`);
     if (a.citations_dropped) notes.push(`Đã lược ${a.citations_dropped} mã evidence agent dẫn nhưng chưa đọc; mỗi nhận định vẫn giữ ít nhất một nguồn đã đọc.`);
     if (notes.length) {
@@ -1404,7 +1408,7 @@ function renderEvidencePanel(data) {
     if (!caseAgent.tool_trace.length) add(trace, 'p', 'Chế độ quy tắc không gọi công cụ. Đặt AGENT_PROVIDER để Agent tự điều tra.');
   }
   const profiles = Object.values(data.network_profiles || {});
-  const netRoleLabels = {config_c2:'C2 trong cấu hình mã độc',known_c2:'C2 (threat intel)',malware_distribution:'Phát tán mã độc',smb_propagation:'Quét/lây lan SMB',payload_download:'Tải payload',malicious_reported:'ANY.RUN: độc hại',unverified_destination:'Chưa xếp loại',dns_only:'Chỉ phân giải DNS',kill_switch:'Kill-switch (không chặn)',benign_infrastructure:'Hạ tầng hợp lệ (whitelisted)',local_network:'Mạng nội bộ sandbox'};
+  const netRoleLabels = {config_c2:'C2 trong cấu hình mã độc',known_c2:'C2 (threat intel)',suspected_c2:'Nghi C2 (mã độc kết nối thẳng IP)',malware_distribution:'Phát tán mã độc',smb_propagation:'Quét/lây lan SMB',payload_download:'Tải payload',malicious_reported:'ANY.RUN: độc hại',unverified_destination:'Chưa xếp loại',dns_only:'Chỉ phân giải DNS',kill_switch:'Kill-switch (không chặn)',benign_infrastructure:'Hạ tầng hợp lệ (whitelisted)',local_network:'Mạng nội bộ sandbox'};
   if (profiles.length) {
     const net = add(root, 'section', undefined, 'card case-agent');
     add(net, 'h3', 'Phân tích đích mạng');

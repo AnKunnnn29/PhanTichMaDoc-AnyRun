@@ -55,6 +55,10 @@ ROLE_TEXT = {
                          "Có thể là giai đoạn tải payload tiếp theo; tệp tải về cần được phân tích.",
                          "Tìm cùng URL/host trong log proxy; đối chiếu hash tệp tải về trên endpoint.",
                          "block_after_verification"),
+    "suspected_c2": ("Tiến trình mà sandbox nhận diện là mã độc đã biết kết nối thẳng tới IP công khai này, không qua phân giải tên miền.",
+                     "Nhiều khả năng là máy chủ điều khiển (C2) hoặc hạ tầng của mã độc; chưa có cấu hình trích xuất hay threat intel xác nhận.",
+                     "Tra cứu threat intel và tìm kết nối tới IP này trong log firewall/proxy để xác định máy nhiễm thật trước khi chặn.",
+                     "block_after_verification"),
     "malicious_reported": ("ANY.RUN đánh giá đích này là độc hại.",
                            "Có thể là hạ tầng của mã độc; cần xác định vai trò cụ thể (C2, tải payload, exfiltration).",
                            "Tìm kết nối tới đích này trong log của tổ chức trước khi chặn.",
@@ -77,7 +81,7 @@ ROLE_TEXT = {
                                "monitor"),
 }
 ROLE_SEVERITY = {"config_c2": "critical", "known_c2": "high", "malware_distribution": "high", "smb_propagation": "high", "payload_download": "medium",
-                 "malicious_reported": "medium", "kill_switch": "low", "dns_only": "low", "unverified_destination": "unknown",
+                 "suspected_c2": "medium", "malicious_reported": "medium", "kill_switch": "low", "dns_only": "low", "unverified_destination": "unknown",
                  "benign_infrastructure": "low", "local_network": "low"}
 
 
@@ -89,6 +93,15 @@ def _is_private(value: str) -> bool:
     return ip.is_private or ip.is_link_local or ip.is_multicast or ip.is_reserved or str(ip).endswith(".255")
 
 
+def _ip_host(value: str) -> str:
+    """The host of an IP or of a URL whose host is an IP literal; empty for domain names."""
+    host = urlsplit(value).hostname if "://" in value else value
+    try:
+        return str(ipaddress.ip_address(host or ""))
+    except ValueError:
+        return ""
+
+
 def _worst(reputations) -> str:
     known = [r for r in reputations if r is not None]
     return max(known, key=lambda r: REPUTATION_RANK.get(r, 1)) if known else ""
@@ -98,6 +111,9 @@ def build_network_profiles(bundle) -> dict:
     """Aggregate every evidence row of each network observable into one profile."""
     evidence = {e["id"]: e for e in bundle["evidence"]}
     configs = [e for e in bundle["evidence"] if e["type"] == "malware_config"]
+    # Processes the sandbox itself matched to a known malware family (ANY.RUN indicator "knownThreat").
+    threat_pids = {e["context"].get("pid") for e in bundle["evidence"]
+                   if e["type"] == "process" and "knownThreat" in (e["context"].get("indicators") or [])} - {None, 0}
     profiles = {}
     smb_targets = {}
     for obs in bundle["observables"]:
@@ -143,6 +159,7 @@ def build_network_profiles(bundle) -> dict:
     for p in profiles.values():
         p["smb_scan_peers"] = max((len(t) for t in scanners.values() if p["ioc_id"] in t), default=0)
         p["ports"] = sorted(p["ports"])
+        p["threat_process"] = any(x["pid"] in threat_pids for x in p["processes"].values())
         p["processes"] = list(p["processes"].values())[:10]
         p["resolved_from"] = sorted(x for x in p["resolved_from"] if x)
         p["resolves_to"] = sorted(p["resolves_to"])[:20]
@@ -175,6 +192,10 @@ def classify(p: dict) -> dict:
         role = "payload_download"
     elif p["reputation"] == "whitelisted":
         role = "benign_infrastructure"
+    elif p.get("threat_process") and _ip_host(p["value"]) and not _is_private(_ip_host(p["value"])) and not p["resolved_from"]:
+        # Malware the sandbox recognised talking to a bare public IP is how Emotet-style C2 lists look
+        # when no config was extracted. It stays a hypothesis: blocked only after verification.
+        role = "suspected_c2"
     elif p["type"] == "domain" and not p["connections"] and not p["http"]:
         role = "dns_only"
     else:
@@ -196,6 +217,8 @@ def classify(p: dict) -> dict:
         facts.append("mạng " + " / ".join(x for x in (p["asn"], p["country"]) if x))
     if "config_family" in p:
         facts.append(f"có trong cấu hình {p['config_family'] or 'mã độc'} trích xuất được")
+    if role == "suspected_c2":
+        facts.append("tiến trình kết nối được sandbox gắn knownThreat (họ mã độc đã biết)")
     if p.get("smb_scan_peers"):
         facts.append(f"cùng tiến trình kết nối SMB tới {p['smb_scan_peers']} địa chỉ")
     for i in intel:

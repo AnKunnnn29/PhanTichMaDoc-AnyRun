@@ -230,7 +230,8 @@ def test_attack_ids_are_corrected_against_the_catalogue_and_recorded(monkeypatch
                            {"tool": "submit_assessment", "assessment": answer}])
     case = investigate_case(bundle, behavior, mappings, actions, threat)
     assert case["mode"] == "llm"
-    assert case["assessment"]["behavior_chain"][0]["mitre"] == ["T1685"]
+    stage = next(s for s in case["assessment"]["behavior_chain"] if s["stage"] == "defense-impairment")
+    assert stage["mitre"][0] == "T1685"
     reasons = {c["from"]: c["reason"] for c in case["assessment"]["mitre_corrections"]}
     assert reasons["T1562.001"] == "replaced_in_catalog" and reasons["T9999"] == "not_in_catalog"
     assert reasons["T1027"].startswith("tactic_mismatch")
@@ -492,3 +493,60 @@ def test_agent_is_told_the_rule_severity_and_corrects_a_rejected_level(monkeypat
     assert json.loads(calls[0][1]["content"])["rule_impact"]["severity"] == "critical"
     assert case["tool_trace"][1]["status"] == "rejected" and "lệch" in case["tool_trace"][1]["reason"]
     assert case["mode"] == "llm" and case["assessment"]["impact"]["severity"] == "critical"
+
+
+# ── ATT&CK techniques are anchored to the rules: a rule technique stays unless the agent drops it with a reason.
+
+def chain_only(tools, stages, dropped=None):
+    from ir_workspace.ai.case_agent import rule_severity
+    ev = [e["id"] for e in tools.bundle["evidence"] if e["type"] == "process"][:1]
+    tools.seen.update(ev)
+    answer = {"summary": "Tóm tắt.", "impact": {"severity": rule_severity(tools), "summary": "Theo bộ luật.", "evidence_ids": ev},
+              "behavior_chain": stages, "action_plan": [], "open_questions": []}
+    if dropped is not None:
+        answer["mitre_dropped"] = dropped
+    return answer
+
+
+def test_rule_techniques_the_agent_skips_are_kept_and_recorded(wannacry):
+    from ir_workspace.ai.case_agent import rule_techniques
+    bundle, behavior, mappings, actions, threat, _ = wannacry
+    tools = CaseTools(bundle, behavior, mappings, actions, threat)
+    rules = rule_techniques(tools)
+    assert len(rules) >= 2
+    first, *rest = sorted(rules)
+    stage, mapping = rules[first]
+    tools.seen.update(mapping["evidence_ids"][:1])
+    clean = validate_assessment(chain_only(tools, [{"stage": stage, "summary": "Agent tự nhận định.", "evidence_ids": mapping["evidence_ids"][:1],
+                                             "mitre": [first], "assessment_status": "reported"}]), tools)
+    listed = {t for s in clean["behavior_chain"] for t in s["mitre"]}
+    assert set(rules) <= listed
+    assert {a["technique_id"] for a in clean["mitre_added_from_rules"]} == set(rest)
+    added_stages = [s for s in clean["behavior_chain"] if s.get("origin") == "rules"]
+    assert all(s["evidence_ids"] for s in added_stages)
+
+
+def test_agent_may_drop_a_rule_technique_only_with_a_reason(wannacry):
+    from ir_workspace.ai.case_agent import rule_techniques
+    bundle, behavior, mappings, actions, threat, _ = wannacry
+    tools = CaseTools(bundle, behavior, mappings, actions, threat)
+    tid = sorted(rule_techniques(tools))[0]
+    with pytest.raises(ValueError, match="reason"):
+        validate_assessment(chain_only(tools, [], [{"technique_id": tid, "reason": ""}]), tools)
+    clean = validate_assessment(chain_only(tools, [], [{"technique_id": tid, "reason": "Chỉ đọc cấu hình chung."},
+                                                {"technique_id": "T1001", "reason": "Không phải kỹ thuật của bộ luật."}]), tools)
+    assert clean["mitre_dropped"] == [{"technique_id": tid, "reason": "Chỉ đọc cấu hình chung."}]
+    assert tid not in {t for s in clean["behavior_chain"] for t in s["mitre"]}
+
+
+def test_agent_is_told_the_rule_techniques(monkeypatch, wannacry):
+    import json
+    from ir_workspace.ai.case_agent import rule_techniques
+    bundle, behavior, mappings, actions, threat, _ = wannacry
+    ids = [e["id"] for e in bundle["evidence"] if e["type"] == "process"]
+    calls = scripted(monkeypatch, [{"tool": "get_evidence", "args": {"evidence_ids": ids[:1]}},
+                                   {"tool": "submit_assessment", "assessment": valid_assessment(bundle, actions, ids)}])
+    investigate_case(bundle, behavior, mappings, actions, threat)
+    opening = json.loads(calls[0][1]["content"])
+    assert opening["rule_mitre"] == sorted(rule_techniques(CaseTools(bundle, behavior, mappings, actions, threat)))
+    assert "mitre_dropped" in calls[0][0]["content"]

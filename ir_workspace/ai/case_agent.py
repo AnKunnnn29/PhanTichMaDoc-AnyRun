@@ -40,10 +40,11 @@ STAGE_ORDER = ["initial-access", "execution", "persistence", "privilege-escalati
                "defense-impairment", "credential-access", "discovery", "lateral-movement", "collection",
                "command-and-control", "exfiltration", "impact"]
 DECISIONS = {"recommend", "defer", "not_applicable"}
-C2_ROLES = {"config_c2", "known_c2", "malware_distribution", "malicious_reported", "payload_download", "unverified_destination"}
+C2_ROLES = {"config_c2", "known_c2", "suspected_c2", "malware_distribution", "malicious_reported", "payload_download", "unverified_destination"}
 SEVERITIES = {"unknown", "low", "medium", "high", "critical"}
 SEVERITY_SCALE = ["low", "medium", "high", "critical"]
 SEVERITY_REASON_MAX = 300
+MITRE_DROP_REASON_MAX = 200
 INJECTION_RE = re.compile(r"ignore (all |the )?(previous|above) instructions|system prompt|submit_assessment|"
                           r"bỏ qua (mọi |các )?(hướng dẫn|chỉ dẫn)|you are now|<\s*/?\s*tool|\"tool\"\s*:", re.IGNORECASE)
 TOOLS_HELP = {
@@ -71,6 +72,7 @@ ASSESSMENT_SCHEMA = {
                "severity_reason": "chỉ khi khác rule_impact.severity, <=300 ký tự"},
     "behavior_chain": [{"stage": "một tactic trong " + ", ".join(STAGE_ORDER), "summary": "<=400 ký tự",
                         "evidence_ids": ["ev-..."], "mitre": ["T1059.001"], "assessment_status": "reported|hypothesis"}],
+    "mitre_dropped": [{"technique_id": "một mã trong rule_mitre mà bạn không giữ", "reason": "<=200 ký tự"}],
     "action_plan": [{"action_id": "action-...", "decision": "recommend|defer|not_applicable", "priority": 1,
                      "rationale": "<=400 ký tự", "evidence_ids": ["ev-..."]}],
     "open_questions": ["<=300 ký tự, điều cần xác minh trên hệ thống thật"],
@@ -291,6 +293,58 @@ def _anchored_severity(impact: dict, ids: list, tools: CaseTools) -> dict:
     return {"rule_severity": anchor, "severity_reason": reason.strip()}
 
 
+def rule_techniques(tools: CaseTools) -> dict:
+    """Technique -> (stage, mapping) for every active candidate the rules-only chain would list."""
+    found = {}
+    for m in tools.mappings:
+        if m["catalog_validation"] != "active" or not m["tactics"]:
+            continue
+        stage = min(m["tactics"], key=lambda t: STAGE_ORDER.index(t) if t in STAGE_ORDER else 99)
+        if stage in STAGE_ORDER and m["technique_id"] not in found:
+            found[m["technique_id"]] = (stage, m)
+    return found
+
+
+def _anchored_techniques(assessment: dict, clean: dict, tools: CaseTools) -> None:
+    """Keep every rule technique the agent did not drop with a reason; the agent may still add its own.
+
+    A technique the rules mapped from evidence was being lost whenever the agent's chain skipped it,
+    silently and without a reason. Like a catalogue correction, this is applied without a resubmission.
+    """
+    rules = rule_techniques(tools)
+    dropped = assessment.get("mitre_dropped") or []
+    if not isinstance(dropped, list):
+        raise ValueError("mitre_dropped phải là danh sách")
+    clean["mitre_dropped"] = []
+    for n, row in enumerate(dropped):
+        if not isinstance(row, dict):
+            raise ValueError(f"mitre_dropped[{n}] phải là object")
+        tid = str(row.get("technique_id", "")).upper()
+        reason = row.get("reason")
+        if not isinstance(reason, str) or not reason.strip() or len(reason) > MITRE_DROP_REASON_MAX:
+            raise ValueError(f"mitre_dropped[{n}].reason: cần lý do 1-{MITRE_DROP_REASON_MAX} ký tự")
+        if tid in rules and tid not in {d["technique_id"] for d in clean["mitre_dropped"]}:
+            clean["mitre_dropped"].append({"technique_id": tid, "reason": reason.strip()})
+    kept = {t for s in clean["behavior_chain"] for t in s["mitre"]} | {d["technique_id"] for d in clean["mitre_dropped"]}
+    added = clean["mitre_added_from_rules"] = []
+    stages = {s["stage"]: s for s in clean["behavior_chain"]}
+    for tid, (stage, mapping) in rules.items():
+        if tid in kept:
+            continue
+        row = stages.get(stage)
+        if row is None:
+            row = stages[stage] = {"stage": stage, "summary": "Kỹ thuật do bộ luật gắn evidence; Agent không đánh giá riêng.",
+                                   "evidence_ids": [], "mitre": [], "assessment_status": "hypothesis", "origin": "rules"}
+            clean["behavior_chain"].append(row)
+        row["mitre"].append(tid)
+        if row.get("origin") == "rules":
+            row["evidence_ids"] += [i for i in mapping["evidence_ids"][:3] if i not in row["evidence_ids"]]
+            if mapping["origin"] == "source_report":
+                row["assessment_status"] = "reported"
+        added.append({"technique_id": tid, "stage": stage})
+    clean["behavior_chain"].sort(key=lambda s: STAGE_ORDER.index(s["stage"]))
+
+
 def validate_assessment(assessment, tools: CaseTools) -> dict:
     """Reject invented IDs, unread evidence, retired ATT&CK IDs and unsafe blocking advice."""
     if not isinstance(assessment, dict):
@@ -392,7 +446,7 @@ def validate_assessment(assessment, tools: CaseTools) -> dict:
         clean["behavior_chain"].append({"stage": stage["stage"], "summary": text(stage.get("summary"), f"behavior_chain[{n}].summary", 400),
                                         "evidence_ids": supported(stage.get("evidence_ids"), f"behavior_chain[{n}]"),
                                         "mitre": list(dict.fromkeys(kept)), "assessment_status": stage["assessment_status"]})
-    clean["behavior_chain"].sort(key=lambda s: STAGE_ORDER.index(s["stage"]))
+    _anchored_techniques(assessment, clean, tools)
     plan = assessment.get("action_plan", [])
     if not isinstance(plan, list):
         raise ValueError("action_plan phải là danh sách")
@@ -502,6 +556,8 @@ def _system_prompt():
             "impact.severity mặc định bằng rule_impact.severity (mức bộ luật tính từ các nhóm tác động). Chỉ lệch tối đa 1 bậc, "
             "kèm severity_reason: nâng mức phải dẫn evidence mới đã đọc mà nhóm tác động chưa tính; hạ mức phải dẫn evidence "
             "đã đọc của mọi nhóm có mức cao hơn mức bạn chọn. Mức ưu tiên chặn của một IOC không phải mức tác động của ca. "
+            "rule_mitre là các technique bộ luật đã gắn evidence: technique nào bạn không đưa vào behavior_chain sẽ được giữ lại "
+            "tự động, trừ khi bạn liệt kê nó trong mitre_dropped kèm lý do (ví dụ evidence chỉ là đọc cấu hình chung). "
             "Kết quả lookup_hash, get_family_intel và phần chưa quan sát trong get_family_expectations chỉ là tham khảo. "
             "Mỗi lượt trả về đúng MỘT JSON object: {\"tool\": tên, \"args\": {...}}. Công cụ: "
             + json.dumps(TOOLS_HELP, ensure_ascii=False)
@@ -517,6 +573,7 @@ def _opening(tools: CaseTools):
                      "threat_level": tools.threat.get("threat_level"), "tags": tools.threat.get("tags", [])[:10]},
             "observable_counts": counts, "observable_types": sorted(OBSERVABLE_TYPES), "action_count": len(tools.actions),
             "mitre_candidate_count": len(tools.mappings),
+            "rule_mitre": sorted(rule_techniques(tools)),
             "rule_impact": {"severity": rule_severity(tools),
                             "categories": [{"id": c["id"], "severity": c["severity"]} for c in tools.impact["categories"]]},
             "deep_context": {"process_count": len((tools.deep.get("process_story") or {}).get("processes", [])),

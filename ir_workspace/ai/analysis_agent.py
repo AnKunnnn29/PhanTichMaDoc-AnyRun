@@ -105,6 +105,7 @@ ROLE_PURPOSE = {
 NETWORK_PURPOSE = {
     "config_c2": "Nhận lệnh điều khiển hoặc gửi dữ liệu về hạ tầng của kẻ tấn công.",
     "known_c2": "Nhận lệnh điều khiển hoặc gửi dữ liệu về hạ tầng của kẻ tấn công.",
+    "suspected_c2": "Có thể là kênh điều khiển (C2) của mã độc; cần xác minh trước khi khẳng định.",
     "malware_distribution": "Tải thêm thành phần thực thi về máy.",
     "payload_download": "Tải thêm thành phần thực thi về máy.",
     "smb_propagation": "Dò tìm và lây sang máy khác qua SMB.",
