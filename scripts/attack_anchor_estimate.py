@@ -5,7 +5,9 @@ rules-only run on the same case (the agent in those runs could not drop any: `mi
 This is an upper bound on what the anchor adds and a lower bound on precision; only a new run shows what the
 agent drops.
 
-    python scripts/attack_anchor_estimate.py reports/eval-2026-12-tokens datasets/eval-2026-12/manifest.json
+    python scripts/attack_anchor_estimate.py reports/eval-2026-12-tokens datasets/eval-2026-12/manifest.json [out.json]
+
+With a third argument the rows are also written as JSON, for the web results page.
 """
 from __future__ import annotations
 
@@ -38,7 +40,7 @@ def pct(value) -> str:
     return "—" if value is None else f"{value:.0%}"
 
 
-def main(folder: str, manifest: str) -> str:
+def main(folder: str, manifest: str, json_out: str | None = None) -> str:
     folder = Path(folder)
     labels = {c["id"]: set(c["expected_techniques"])
               for c in json.loads(Path(manifest).read_text(encoding="utf-8"))["cases"] if c.get("expected_techniques")}
@@ -51,6 +53,10 @@ def main(folder: str, manifest: str) -> str:
                 if p["case_agent"]["mode"] == "llm" and cid in labels]
         anchored = score((t | rules[c], labels[c]) for c, t in done)
         rows.append((name, score((t, labels[c]) for c, t in done), anchored, len(done)))
+    if json_out:
+        Path(json_out).write_text(json.dumps([{"config": name, "runs": count, "before": before, "after": after}
+                                              for name, before, after, count in rows], ensure_ascii=False, indent=1)
+                                  + "\n", encoding="utf-8")
     for name, before, after, count in rows:
         after_text = f"{pct(after['precision'])} / {pct(after['recall'])}" if after else "—"
         lines.append(f"| {name} | {count} | {pct(before['precision'])} / {pct(before['recall'])} | {after_text} |")
@@ -58,4 +64,4 @@ def main(folder: str, manifest: str) -> str:
 
 
 if __name__ == "__main__":
-    print(main(*sys.argv[1:3]))
+    print(main(*sys.argv[1:4]))

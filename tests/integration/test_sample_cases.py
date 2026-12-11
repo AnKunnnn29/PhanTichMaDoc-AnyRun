@@ -8,7 +8,9 @@ import pytest
 from ir_workspace.storage import sample_cases
 
 IDS = {"sample-wannacry-0", "sample-redline-0", "sample-emotet-6", "sample-emotet-7", "sample-emotet-8",
-       "sample-redline-6", "sample-redline-7", "sample-redline-8", "sample-redline-9", "sample-redline-10"}
+       "sample-redline-6", "sample-redline-7", "sample-redline-8", "sample-redline-9", "sample-redline-10",
+       *(f"sample-benign-{name}" for name in ("putty", "notepadpp", "git", "winscp", "keepass", "nodejs", "firefox",
+                                               "thunderbird", "wireshark", "python"))}
 
 
 @pytest.fixture

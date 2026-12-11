@@ -3,9 +3,9 @@
 python scripts/build_sample_cases.py
 
 The web deployment keeps each browser's history in a temporary folder, so a new visitor sees an empty workspace. These
-cases are always listed there. They are the ten Any.Run reports of the 12/2026 evaluation, analysed by the rules (no
-model call, no network lookup), so anyone can rebuild the same output without a key. Each case is written gzipped,
-with a stable case id, after checking it carries no path or secret from this machine.
+cases are always listed there. They are the ten Any.Run reports of the 12/2026 evaluation and the ten benign controls,
+analysed by the rules (no model call, no network lookup), so anyone can rebuild the same output without a key. Each
+case is written gzipped, with a stable case id, after checking it carries no path or secret from this machine.
 """
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "datasets" / "eval-2026-12"
 OUTPUT = ROOT / "data" / "sample_cases"
+MANIFESTS = ("manifest.json", "manifest-benign.json")
 # Things that must never ship: this machine's paths and anything shaped like a key.
 FORBIDDEN = (str(ROOT), str(ROOT).replace("\\", "/"), str(ROOT).replace("\\", "\\\\"), str(Path.home()),
              str(Path.home()).replace("\\", "\\\\"), "sk-", "DEEPSEEK_API_KEY", "ANYRUN_API_KEY")
@@ -57,10 +58,12 @@ def main() -> None:
     import app as app_module
     from ir_workspace.storage import history_store
 
-    manifest = json.loads((DATASET / "manifest.json").read_text(encoding="utf-8"))
+    # The labelled malware cases, then the benign controls (VirusTotal sandbox reports of vendor installers).
+    cases = [case for name in MANIFESTS if (DATASET / name).is_file()
+             for case in json.loads((DATASET / name).read_text(encoding="utf-8"))["cases"]]
     OUTPUT.mkdir(parents=True, exist_ok=True)
     index = []
-    for case in manifest["cases"]:
+    for case in cases:
         report = json.loads((DATASET / case["report_file"]).read_text(encoding="utf-8"))
         payload = _analyse(app_module, report, case["id"])
         raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")

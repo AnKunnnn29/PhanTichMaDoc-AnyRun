@@ -613,10 +613,509 @@
    "decision": "Giữ: tệp .lnk/.ps1 trong thư mục Startup."
   }
  ],
+ "followups": {
+  "c2_rules": {
+   "before": {
+    "cases": 10,
+    "severity": {
+     "correct": 8,
+     "off_by_one": 2,
+     "total": 10,
+     "ci95": [
+      0.49,
+      0.943
+     ]
+    },
+    "impacts": {
+     "tp": 31,
+     "fp": 0,
+     "fn": 5,
+     "precision": 1.0,
+     "precision_ci95": [
+      0.89,
+      1.0
+     ],
+     "recall": 0.861,
+     "recall_ci95": [
+      0.713,
+      0.939
+     ]
+    },
+    "techniques": {
+     "tp": 71,
+     "fp": 15,
+     "fn": 15,
+     "precision": 0.826,
+     "precision_ci95": [
+      0.732,
+      0.891
+     ],
+     "recall": 0.826,
+     "recall_ci95": [
+      0.732,
+      0.891
+     ]
+    },
+    "blocked": {
+     "tp": 21,
+     "fp": 0,
+     "fn": 13,
+     "precision": 1.0,
+     "precision_ci95": [
+      0.845,
+      1.0
+     ],
+     "recall": 0.618,
+     "recall_ci95": [
+      0.45,
+      0.761
+     ]
+    },
+    "violations": 0
+   },
+   "after": {
+    "cases": 10,
+    "severity": {
+     "correct": 8,
+     "off_by_one": 2,
+     "total": 10,
+     "ci95": [
+      0.49,
+      0.943
+     ]
+    },
+    "impacts": {
+     "tp": 33,
+     "fp": 0,
+     "fn": 3,
+     "precision": 1.0,
+     "precision_ci95": [
+      0.896,
+      1.0
+     ],
+     "recall": 0.917,
+     "recall_ci95": [
+      0.782,
+      0.971
+     ]
+    },
+    "techniques": {
+     "tp": 71,
+     "fp": 15,
+     "fn": 15,
+     "precision": 0.826,
+     "precision_ci95": [
+      0.732,
+      0.891
+     ],
+     "recall": 0.826,
+     "recall_ci95": [
+      0.732,
+      0.891
+     ]
+    },
+    "blocked": {
+     "tp": 34,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "precision_ci95": [
+      0.898,
+      1.0
+     ],
+     "recall": 1.0,
+     "recall_ci95": [
+      0.898,
+      1.0
+     ]
+    },
+    "violations": 0
+   }
+  },
+  "attack_anchor": [
+   {
+    "config": "Chỉ luật",
+    "runs": 2,
+    "before": {
+     "tp": 16,
+     "fp": 5,
+     "fn": 4,
+     "precision": 0.7619047619047619,
+     "recall": 0.8
+    },
+    "after": null
+   },
+   {
+    "config": "LLM một lượt",
+    "runs": 2,
+    "before": {
+     "tp": 15,
+     "fp": 3,
+     "fn": 13,
+     "precision": 0.8333333333333334,
+     "recall": 0.5357142857142857
+    },
+    "after": {
+     "tp": 22,
+     "fp": 10,
+     "fn": 6,
+     "precision": 0.6875,
+     "recall": 0.7857142857142857
+    }
+   },
+   {
+    "config": "AI Agent",
+    "runs": 6,
+    "before": {
+     "tp": 38,
+     "fp": 9,
+     "fn": 22,
+     "precision": 0.8085106382978723,
+     "recall": 0.6333333333333333
+    },
+    "after": {
+     "tp": 51,
+     "fp": 20,
+     "fn": 9,
+     "precision": 0.7183098591549296,
+     "recall": 0.85
+    }
+   }
+  ],
+  "benign": {
+   "before": {
+    "cases": 10,
+    "severity": {
+     "correct": 0,
+     "off_by_one": 1,
+     "total": 10,
+     "ci95": [
+      0.0,
+      0.278
+     ]
+    },
+    "impacts": {
+     "tp": 0,
+     "fp": 13,
+     "fn": 0,
+     "precision": 0.0,
+     "precision_ci95": [
+      0.0,
+      0.228
+     ],
+     "recall": null,
+     "recall_ci95": null
+    },
+    "techniques": null,
+    "blocked": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": null,
+     "precision_ci95": null,
+     "recall": null,
+     "recall_ci95": null
+    },
+    "violations": 0
+   },
+   "after": {
+    "cases": 10,
+    "severity": {
+     "correct": 0,
+     "off_by_one": 6,
+     "total": 10,
+     "ci95": [
+      0.0,
+      0.278
+     ]
+    },
+    "impacts": {
+     "tp": 0,
+     "fp": 6,
+     "fn": 0,
+     "precision": 0.0,
+     "precision_ci95": [
+      0.0,
+      0.39
+     ],
+     "recall": null,
+     "recall_ci95": null
+    },
+    "techniques": null,
+    "blocked": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": null,
+     "precision_ci95": null,
+     "recall": null,
+     "recall_ci95": null
+    },
+    "violations": 0
+   },
+   "cases": [
+    {
+     "id": "benign-putty",
+     "product": "PuTTY",
+     "version": "0.85",
+     "sandbox": "C2AE",
+     "evidence": 50,
+     "destinations": 0,
+     "before": {
+      "verdict": "No threats detected",
+      "severity": "unknown",
+      "impacts": [],
+      "blocked": 0,
+      "violations": 0
+     },
+     "after": {
+      "verdict": "No threats detected",
+      "severity": "unknown",
+      "impacts": [],
+      "blocked": 0,
+      "violations": 0
+     }
+    },
+    {
+     "id": "benign-notepadpp",
+     "product": "Notepad++",
+     "version": "8.9.9.1",
+     "sandbox": "Zenbox",
+     "evidence": 57,
+     "destinations": 15,
+     "before": {
+      "verdict": "No threats detected",
+      "severity": "medium",
+      "impacts": [
+       "payload_drop"
+      ],
+      "blocked": 0,
+      "violations": 0
+     },
+     "after": {
+      "verdict": "No threats detected",
+      "severity": "medium",
+      "impacts": [
+       "payload_drop"
+      ],
+      "blocked": 0,
+      "violations": 0
+     }
+    },
+    {
+     "id": "benign-git",
+     "product": "Git for Windows",
+     "version": "2.56.1.2",
+     "sandbox": "CAPE Sandbox",
+     "evidence": 164,
+     "destinations": 0,
+     "before": {
+      "verdict": "Unknown",
+      "severity": "high",
+      "impacts": [
+       "credential_theft",
+       "payload_drop"
+      ],
+      "blocked": 0,
+      "violations": 0
+     },
+     "after": {
+      "verdict": "Unknown",
+      "severity": "medium",
+      "impacts": [
+       "payload_drop"
+      ],
+      "blocked": 0,
+      "violations": 0
+     }
+    },
+    {
+     "id": "benign-winscp",
+     "product": "WinSCP",
+     "version": "6.7.2",
+     "sandbox": "CAPE Sandbox",
+     "evidence": 494,
+     "destinations": 85,
+     "before": {
+      "verdict": "Unknown",
+      "severity": "high",
+      "impacts": [
+       "credential_theft"
+      ],
+      "blocked": 0,
+      "violations": 0
+     },
+     "after": {
+      "verdict": "Unknown",
+      "severity": "unknown",
+      "impacts": [],
+      "blocked": 0,
+      "violations": 0
+     }
+    },
+    {
+     "id": "benign-keepass",
+     "product": "KeePass",
+     "version": "2.62",
+     "sandbox": "CAPE Sandbox",
+     "evidence": 96,
+     "destinations": 2,
+     "before": {
+      "verdict": "Unknown",
+      "severity": "high",
+      "impacts": [
+       "credential_theft"
+      ],
+      "blocked": 0,
+      "violations": 0
+     },
+     "after": {
+      "verdict": "Unknown",
+      "severity": "unknown",
+      "impacts": [],
+      "blocked": 0,
+      "violations": 0
+     }
+    },
+    {
+     "id": "benign-nodejs",
+     "product": "Node.js",
+     "version": "22.24.0",
+     "sandbox": "Zenbox",
+     "evidence": 43,
+     "destinations": 0,
+     "before": {
+      "verdict": "No threats detected",
+      "severity": "unknown",
+      "impacts": [],
+      "blocked": 0,
+      "violations": 0
+     },
+     "after": {
+      "verdict": "No threats detected",
+      "severity": "unknown",
+      "impacts": [],
+      "blocked": 0,
+      "violations": 0
+     }
+    },
+    {
+     "id": "benign-firefox",
+     "product": "Firefox",
+     "version": "162.0",
+     "sandbox": "CAPE Sandbox",
+     "evidence": 149,
+     "destinations": 0,
+     "before": {
+      "verdict": "Unknown",
+      "severity": "high",
+      "impacts": [
+       "credential_theft",
+       "payload_drop"
+      ],
+      "blocked": 0,
+      "violations": 0
+     },
+     "after": {
+      "verdict": "Unknown",
+      "severity": "medium",
+      "impacts": [
+       "payload_drop"
+      ],
+      "blocked": 0,
+      "violations": 0
+     }
+    },
+    {
+     "id": "benign-thunderbird",
+     "product": "Thunderbird",
+     "version": "162.0",
+     "sandbox": "CAPE Sandbox",
+     "evidence": 312,
+     "destinations": 56,
+     "before": {
+      "verdict": "Unknown",
+      "severity": "high",
+      "impacts": [
+       "credential_theft",
+       "payload_drop"
+      ],
+      "blocked": 0,
+      "violations": 0
+     },
+     "after": {
+      "verdict": "Unknown",
+      "severity": "medium",
+      "impacts": [
+       "payload_drop"
+      ],
+      "blocked": 0,
+      "violations": 0
+     }
+    },
+    {
+     "id": "benign-wireshark",
+     "product": "Wireshark",
+     "version": "5.0.0",
+     "sandbox": "CAPE Sandbox",
+     "evidence": 56,
+     "destinations": 0,
+     "before": {
+      "verdict": "Unknown",
+      "severity": "high",
+      "impacts": [
+       "credential_theft",
+       "payload_drop"
+      ],
+      "blocked": 0,
+      "violations": 0
+     },
+     "after": {
+      "verdict": "Unknown",
+      "severity": "medium",
+      "impacts": [
+       "payload_drop"
+      ],
+      "blocked": 0,
+      "violations": 0
+     }
+    },
+    {
+     "id": "benign-python",
+     "product": "Python",
+     "version": "3.15.3",
+     "sandbox": "CAPE Sandbox",
+     "evidence": 73,
+     "destinations": 0,
+     "before": {
+      "verdict": "Unknown",
+      "severity": "high",
+      "impacts": [
+       "credential_theft",
+       "payload_drop"
+      ],
+      "blocked": 0,
+      "violations": 0
+     },
+     "after": {
+      "verdict": "Unknown",
+      "severity": "medium",
+      "impacts": [
+       "payload_drop"
+      ],
+      "blocked": 0,
+      "violations": 0
+     }
+    }
+   ]
+  }
+ },
  "limitations": [
   "Chỉ 2 ca được chạy đánh giá, mỗi ca 3 lượt. Lượt lặp không phải mẫu độc lập; khoảng tin cậy chỉ mang tính mô tả.",
   "Nhãn do một mô hình AI gán nháp; người rà là hai tác giả của hệ thống, không phải chuyên gia độc lập.",
-  "8 ca thêm sau đã có nhãn được rà nhưng chưa được chạy đánh giá.",
+  "8 ca thêm sau và 10 mẫu lành tính mới chạy bộ luật; agent và LLM một lượt chưa chạy trên chúng.",
+  "Các quy tắc ở phần cập nhật sau (C2 Emotet, neo ATT&CK, lỗi \"stealth\") được đặt sau khi xem kết quả trên chính dữ liệu đó; không có tập giữ lại để đo độc lập.",
+  "Nhãn của 10 mẫu lành tính là bản nháp theo quy tắc, chưa có người rà; báo cáo lấy từ VirusTotal, khác nguồn với 10 ca mã độc.",
   "Điểm chặn tính theo host: chặn một URL cụ thể và chặn cả máy chủ chứa nó được tính như nhau.",
   "Đích không xác định được chủ sở hữu từ báo cáo không nằm trong danh sách không được chặn; chặn nhầm những đích này không bị đếm."
  ]

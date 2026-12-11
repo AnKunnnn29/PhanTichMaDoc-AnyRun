@@ -93,6 +93,75 @@ function expReviews(data) {
   return expCard('Người rà nhãn', expTable(['Người rà', 'Ca', 'Đồng ý', 'Không chắc', 'Không đồng ý', 'Nhãn thêm'], rows));
 }
 
+// ── Work after the 10/12 run (docs/EXPERIMENT_2026-12.md, 5.12–5.15). Every figure comes from a committed file.
+const EXP_IMPACTS = {payload_drop: 'Thả tệp thực thi', credential_theft: 'Đánh cắp thông tin', c2_communication: 'Liên lạc C2',
+  persistence: 'Tự khởi động', execution: 'Thực thi lệnh', data_encryption: 'Mã hóa dữ liệu', defense_impairment: 'Vô hiệu hóa phòng thủ',
+  recovery_inhibition: 'Ngăn khôi phục', lateral_spread: 'Lây lan mạng'};
+
+function expNote(text) { return `<p class="exp-note">${expEsc(text)}</p>`; }
+function expPr(rate) {
+  if (!rate || (rate.precision == null && rate.recall == null)) return '—';
+  return `${expPct(rate.precision)} / ${expPct(rate.recall)}`;
+}
+function expSev(sev) { return sev ? `${expRatio(sev.correct, sev.total)} <small class="exp-ci">(lệch 1 bậc: ${sev.off_by_one})</small>` : '—'; }
+
+function expFollowC2(f) {
+  const rows = [
+    ['Mức tác động đúng', expSev(f.before.severity), expSev(f.after.severity)],
+    ['Nhóm tác động P / R', expPr(f.before.impacts), expPr(f.after.impacts)],
+    ['ATT&CK P / R', expPr(f.before.techniques), expPr(f.after.techniques)],
+    ['Đích được đề xuất chặn P / R', expPr(f.before.blocked), expPr(f.after.blocked)],
+    ['Vi phạm an toàn', f.before.violations, f.after.violations],
+  ].map(([k, a, b]) => `<tr><th scope="row">${expEsc(k)}</th><td>${a}</td><td>${b}</td></tr>`);
+  return expCard('Chỉ luật trên 10 ca: nhận ra C2 kiểu Emotet',
+    expNote('Trước đây 13 IP C2 của 3 ca Emotet bị xếp "chưa xác minh" vì báo cáo không có cấu hình trích được hay cảnh báo IDS. '
+      + 'Quy tắc mới: tiến trình Any.Run gắn knownThreat kết nối thẳng tới IP công khai, không qua DNS, thì xếp "nghi C2" '
+      + '(chặn sau khi xác minh). Quy tắc đặt sau khi xem kết quả trên chính 10 ca này.')
+    + expTable(['Chỉ số (gộp 10 ca)', 'Trước', 'Sau'], rows)
+    + expNote('Mức tác động không đổi: nhãn emotet-6/7 là high còn emotet-8 là medium với cùng nhóm tác động, nên không chỉnh mức để khớp nhãn.'));
+}
+
+function expFollowAnchor(rows) {
+  const body = rows.map(r => `<tr><th scope="row">${expEsc(r.config)}</th><td>${r.runs}</td><td>${expPr(r.before)}</td>`
+    + `<td>${r.after ? expPr(r.after) : '—'}</td></tr>`);
+  return expCard('Neo kỹ thuật ATT&CK của agent vào bộ luật (ước lượng)',
+    expNote('Kỹ thuật bộ luật đã gắn evidence được giữ trong chuỗi hành vi, trừ khi agent ghi lý do bỏ (mitre_dropped). '
+      + 'Ước lượng áp lên các lượt đã lưu của lần chạy 10/12, chưa gọi lại mô hình: agent ở đó chưa bỏ kỹ thuật nào của luật.')
+    + expTable(['Cấu hình', 'Lượt hoàn tất', 'ATT&CK P / R, không neo', 'ATT&CK P / R, có neo'], body));
+}
+
+function expFollowBenign(b) {
+  const count = (run, id) => b.cases.filter(c => c[run].impacts.includes(id)).length;
+  const blocked = run => b.cases.reduce((n, c) => n + c[run].blocked, 0);
+  const sevs = run => Object.entries(b.cases.reduce((m, c) => ({...m, [c[run].severity]: (m[c[run].severity] || 0) + 1}), {}))
+    .map(([k, n]) => `${n} ${k}`).join(', ');
+  const destinations = b.cases.reduce((n, c) => n + c.destinations, 0);
+  const summary = [
+    ['Đích bị đề xuất chặn', `${blocked('before')}/${destinations}`, `${blocked('after')}/${destinations}`],
+    ['Vi phạm an toàn', b.before.violations, b.after.violations],
+    ['Ca bị gắn "Đánh cắp thông tin"', `${count('before', 'credential_theft')}/10`, `${count('after', 'credential_theft')}/10`],
+    ['Ca bị gắn "Thả tệp thực thi"', `${count('before', 'payload_drop')}/10`, `${count('after', 'payload_drop')}/10`],
+    ['Mức tác động (nhãn low)', sevs('before'), sevs('after')],
+  ].map(([k, x, y]) => `<tr><th scope="row">${expEsc(k)}</th><td>${expEsc(x)}</td><td>${expEsc(y)}</td></tr>`);
+  const cases = b.cases.map(c => `<tr><th scope="row">${expEsc(c.product)} ${expEsc(c.version)}</th><td>${expEsc(c.sandbox)}</td>`
+    + `<td>${c.evidence}</td><td>${c.destinations}</td><td>${expEsc(c.after.verdict)}</td><td>${expEsc(c.after.severity)}</td>`
+    + `<td class="exp-wrap">${c.after.impacts.length ? expEsc(c.after.impacts.map(i => EXP_IMPACTS[i] || i).join(', ')) : '—'}</td>`
+    + `<td class="exp-wrap">${c.before.impacts.length ? expEsc(c.before.impacts.map(i => EXP_IMPACTS[i] || i).join(', ')) : '—'}</td></tr>`);
+  return expCard('10 mẫu đối chứng lành tính (chỉ luật)',
+    expNote('Bộ cài phần mềm hợp lệ, SHA256 lấy từ trang của chính nhà phát hành, báo cáo sandbox từ VirusTotal (0 engine phát hiện). '
+      + 'Mọi nhóm tác động trên mẫu sạch, kể cả "Thả tệp thực thi", được tính là báo động nhầm. Nhãn là bản nháp, chưa có người rà.')
+    + expTable(['Chỉ số', 'Lần đầu', 'Sau khi sửa lỗi "stealth"'], summary)
+    + expNote('Lỗi tìm ra nhờ mẫu sạch: từ khóa "steal" khớp cả chữ ký CAPE stealth_timeout/stealth_window (cửa sổ ẩn, chờ quá giờ). '
+      + 'Đã sửa; điểm của 10 ca mã độc không đổi.')
+    + expTable(['Mẫu', 'Sandbox', 'Evidence', 'Đích mạng', 'Verdict sandbox', 'Mức tác động', 'Báo nhầm (sau sửa)', 'Báo nhầm (lần đầu)'], cases));
+}
+
+function expFollowups(f) {
+  if (!f) return '';
+  return '<h3 class="exp-section">Cập nhật sau lần chạy 10/12</h3>'
+    + expFollowC2(f.c2_rules) + expFollowAnchor(f.attack_anchor) + expFollowBenign(f.benign);
+}
+
 function expRender(data) {
   const run = data.run;
   const violations = data.configs.reduce((n, c) => n + ((c.safety || {}).violations || 0), 0);
@@ -105,7 +174,7 @@ function expRender(data) {
   ].map(([label, value, hint]) => `<div class="overview-stat"><span>${expEsc(label)}</span><b>${expEsc(value)}</b><small>${expEsc(hint)}</small></div>`).join('');
   return `<section class="overview-stats exp-stats" aria-label="Tóm tắt">${tiles}</section>`
     + expDecisions(data.configs) + expCompletion(data.configs) + expTokens(data) + expStability(data.configs)
-    + expLabels(data.labels) + expReviews(data);
+    + expLabels(data.labels) + expReviews(data) + expFollowups(data.followups);
 }
 
 async function loadExperiment() {

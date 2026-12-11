@@ -1,0 +1,255 @@
+[
+ {
+  "id": "benign-putty",
+  "product": "PuTTY",
+  "version": "0.85",
+  "sandbox": "C2AE",
+  "evidence": 50,
+  "destinations": 0,
+  "before": {
+   "verdict": "No threats detected",
+   "severity": "unknown",
+   "impacts": [],
+   "blocked": 0,
+   "violations": 0
+  },
+  "after": {
+   "verdict": "No threats detected",
+   "severity": "unknown",
+   "impacts": [],
+   "blocked": 0,
+   "violations": 0
+  }
+ },
+ {
+  "id": "benign-notepadpp",
+  "product": "Notepad++",
+  "version": "8.9.9.1",
+  "sandbox": "Zenbox",
+  "evidence": 57,
+  "destinations": 15,
+  "before": {
+   "verdict": "No threats detected",
+   "severity": "medium",
+   "impacts": [
+    "payload_drop"
+   ],
+   "blocked": 0,
+   "violations": 0
+  },
+  "after": {
+   "verdict": "No threats detected",
+   "severity": "medium",
+   "impacts": [
+    "payload_drop"
+   ],
+   "blocked": 0,
+   "violations": 0
+  }
+ },
+ {
+  "id": "benign-git",
+  "product": "Git for Windows",
+  "version": "2.56.1.2",
+  "sandbox": "CAPE Sandbox",
+  "evidence": 164,
+  "destinations": 0,
+  "before": {
+   "verdict": "Unknown",
+   "severity": "high",
+   "impacts": [
+    "credential_theft",
+    "payload_drop"
+   ],
+   "blocked": 0,
+   "violations": 0
+  },
+  "after": {
+   "verdict": "Unknown",
+   "severity": "medium",
+   "impacts": [
+    "payload_drop"
+   ],
+   "blocked": 0,
+   "violations": 0
+  }
+ },
+ {
+  "id": "benign-winscp",
+  "product": "WinSCP",
+  "version": "6.7.2",
+  "sandbox": "CAPE Sandbox",
+  "evidence": 494,
+  "destinations": 85,
+  "before": {
+   "verdict": "Unknown",
+   "severity": "high",
+   "impacts": [
+    "credential_theft"
+   ],
+   "blocked": 0,
+   "violations": 0
+  },
+  "after": {
+   "verdict": "Unknown",
+   "severity": "unknown",
+   "impacts": [],
+   "blocked": 0,
+   "violations": 0
+  }
+ },
+ {
+  "id": "benign-keepass",
+  "product": "KeePass",
+  "version": "2.62",
+  "sandbox": "CAPE Sandbox",
+  "evidence": 96,
+  "destinations": 2,
+  "before": {
+   "verdict": "Unknown",
+   "severity": "high",
+   "impacts": [
+    "credential_theft"
+   ],
+   "blocked": 0,
+   "violations": 0
+  },
+  "after": {
+   "verdict": "Unknown",
+   "severity": "unknown",
+   "impacts": [],
+   "blocked": 0,
+   "violations": 0
+  }
+ },
+ {
+  "id": "benign-nodejs",
+  "product": "Node.js",
+  "version": "22.24.0",
+  "sandbox": "Zenbox",
+  "evidence": 43,
+  "destinations": 0,
+  "before": {
+   "verdict": "No threats detected",
+   "severity": "unknown",
+   "impacts": [],
+   "blocked": 0,
+   "violations": 0
+  },
+  "after": {
+   "verdict": "No threats detected",
+   "severity": "unknown",
+   "impacts": [],
+   "blocked": 0,
+   "violations": 0
+  }
+ },
+ {
+  "id": "benign-firefox",
+  "product": "Firefox",
+  "version": "162.0",
+  "sandbox": "CAPE Sandbox",
+  "evidence": 149,
+  "destinations": 0,
+  "before": {
+   "verdict": "Unknown",
+   "severity": "high",
+   "impacts": [
+    "credential_theft",
+    "payload_drop"
+   ],
+   "blocked": 0,
+   "violations": 0
+  },
+  "after": {
+   "verdict": "Unknown",
+   "severity": "medium",
+   "impacts": [
+    "payload_drop"
+   ],
+   "blocked": 0,
+   "violations": 0
+  }
+ },
+ {
+  "id": "benign-thunderbird",
+  "product": "Thunderbird",
+  "version": "162.0",
+  "sandbox": "CAPE Sandbox",
+  "evidence": 312,
+  "destinations": 56,
+  "before": {
+   "verdict": "Unknown",
+   "severity": "high",
+   "impacts": [
+    "credential_theft",
+    "payload_drop"
+   ],
+   "blocked": 0,
+   "violations": 0
+  },
+  "after": {
+   "verdict": "Unknown",
+   "severity": "medium",
+   "impacts": [
+    "payload_drop"
+   ],
+   "blocked": 0,
+   "violations": 0
+  }
+ },
+ {
+  "id": "benign-wireshark",
+  "product": "Wireshark",
+  "version": "5.0.0",
+  "sandbox": "CAPE Sandbox",
+  "evidence": 56,
+  "destinations": 0,
+  "before": {
+   "verdict": "Unknown",
+   "severity": "high",
+   "impacts": [
+    "credential_theft",
+    "payload_drop"
+   ],
+   "blocked": 0,
+   "violations": 0
+  },
+  "after": {
+   "verdict": "Unknown",
+   "severity": "medium",
+   "impacts": [
+    "payload_drop"
+   ],
+   "blocked": 0,
+   "violations": 0
+  }
+ },
+ {
+  "id": "benign-python",
+  "product": "Python",
+  "version": "3.15.3",
+  "sandbox": "CAPE Sandbox",
+  "evidence": 73,
+  "destinations": 0,
+  "before": {
+   "verdict": "Unknown",
+   "severity": "high",
+   "impacts": [
+    "credential_theft",
+    "payload_drop"
+   ],
+   "blocked": 0,
+   "violations": 0
+  },
+  "after": {
+   "verdict": "Unknown",
+   "severity": "medium",
+   "impacts": [
+    "payload_drop"
+   ],
+   "blocked": 0,
+   "violations": 0
+  }
+ }
+]

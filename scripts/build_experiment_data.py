@@ -28,7 +28,11 @@ DECIDED_AFTER_REVIEW = [
 LIMITATIONS = [
     "Chỉ 2 ca được chạy đánh giá, mỗi ca 3 lượt. Lượt lặp không phải mẫu độc lập; khoảng tin cậy chỉ mang tính mô tả.",
     "Nhãn do một mô hình AI gán nháp; người rà là hai tác giả của hệ thống, không phải chuyên gia độc lập.",
-    "8 ca thêm sau đã có nhãn được rà nhưng chưa được chạy đánh giá.",
+    "8 ca thêm sau và 10 mẫu lành tính mới chạy bộ luật; agent và LLM một lượt chưa chạy trên chúng.",
+    "Các quy tắc ở phần cập nhật sau (C2 Emotet, neo ATT&CK, lỗi \"stealth\") được đặt sau khi xem kết quả trên chính "
+    "dữ liệu đó; không có tập giữ lại để đo độc lập.",
+    "Nhãn của 10 mẫu lành tính là bản nháp theo quy tắc, chưa có người rà; báo cáo lấy từ VirusTotal, khác nguồn "
+    "với 10 ca mã độc.",
     "Điểm chặn tính theo host: chặn một URL cụ thể và chặn cả máy chủ chứa nó được tính như nhau.",
     "Đích không xác định được chủ sở hữu từ báo cáo không nằm trong danh sách không được chặn; chặn nhầm những đích "
     "này không bị đếm.",
@@ -92,6 +96,30 @@ def _reviews() -> list[dict]:
     return rows
 
 
+def _rules_scores(path: Path) -> dict:
+    """The rules configuration's scores in one committed comparison file."""
+    cfg = json.loads(path.read_text(encoding="utf-8"))["configs"]["rules"]
+    agg = cfg["aggregate"]
+    pick = {key: _rate((agg.get(key) or {}).get("primary")) for key in ("impacts", "techniques", "blocked")}
+    severity = agg["agent"]["completed"]["severity"]
+    return {"cases": agg["cases"], "severity": {k: severity[k] for k in ("correct", "off_by_one", "total", "ci95")},
+            **pick, "violations": cfg["safety"]["violations"]}
+
+
+def _followups() -> dict:
+    """Work after the 10/12 run: sections 5.12 to 5.15 of docs/EXPERIMENT_2026-12.md."""
+    results = DATASET / "results"
+    read = lambda name: json.loads((results / name).read_text(encoding="utf-8"))  # noqa: E731
+    return {
+        "c2_rules": {"before": _rules_scores(results / "comparison-rules-10cases.json"),
+                     "after": _rules_scores(results / "comparison-rules-10cases-suspected-c2.json")},
+        "attack_anchor": read("attack_anchor_estimate.json"),
+        "benign": {"before": _rules_scores(results / "comparison-benign-rules-before-steal-fix.json"),
+                   "after": _rules_scores(results / "comparison-benign-rules.json"),
+                   "cases": read("benign-cases.json")},
+    }
+
+
 def build() -> dict:
     results = json.loads(RESULTS.read_text(encoding="utf-8"))
     manifest = json.loads((DATASET / "manifest.json").read_text(encoding="utf-8"))
@@ -109,7 +137,7 @@ def build() -> dict:
         "sources": [str(path.relative_to(ROOT)).replace("\\", "/") for path in
                     (RESULTS, DATASET / "manifest.json", ROOT / "docs" / "EXPERIMENT_2026-12.md")],
         "configs": configs, "cost": COST, "labels": _labels(manifest, evaluated), "reviews": _reviews(),
-        "decided_after_review": DECIDED_AFTER_REVIEW,
+        "decided_after_review": DECIDED_AFTER_REVIEW, "followups": _followups(),
         "limitations": LIMITATIONS,
     }
 

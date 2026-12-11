@@ -1,0 +1,50 @@
+[
+ {
+  "config": "Chỉ luật",
+  "runs": 2,
+  "before": {
+   "tp": 16,
+   "fp": 5,
+   "fn": 4,
+   "precision": 0.7619047619047619,
+   "recall": 0.8
+  },
+  "after": null
+ },
+ {
+  "config": "LLM một lượt",
+  "runs": 2,
+  "before": {
+   "tp": 15,
+   "fp": 3,
+   "fn": 13,
+   "precision": 0.8333333333333334,
+   "recall": 0.5357142857142857
+  },
+  "after": {
+   "tp": 22,
+   "fp": 10,
+   "fn": 6,
+   "precision": 0.6875,
+   "recall": 0.7857142857142857
+  }
+ },
+ {
+  "config": "AI Agent",
+  "runs": 6,
+  "before": {
+   "tp": 38,
+   "fp": 9,
+   "fn": 22,
+   "precision": 0.8085106382978723,
+   "recall": 0.6333333333333333
+  },
+  "after": {
+   "tp": 51,
+   "fp": 20,
+   "fn": 9,
+   "precision": 0.7183098591549296,
+   "recall": 0.85
+  }
+ }
+]
