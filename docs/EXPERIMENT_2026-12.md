@@ -664,6 +664,44 @@ chạy mẫu vào ngày khác, Emotet đổi danh sách C2.
 - Quy tắc đặt sau khi xem dữ liệu VirusTotal của chính các ca này; 41 báo cáo lành tính là phần kiểm chặn nhầm, nhưng chỉ có
   11 mẫu.
 
+### 5.19 Giảm lượt gọi của AI Agent để vừa hạn 45 giây (2026-12-15)
+
+Bản web cho cả lần phân tích 45 giây (`pipeline_deadline`, giới hạn 60 giây của Vercel). Ở lần chạy mục 5.16 (hạn cục bộ
+110 giây), 3/10 ca vượt 45 giây: wannacry-0 59,5 s, redline-9 55,1 s, redline-7 46,2 s. Trên web, phần vượt sẽ bị cắt và
+dùng kết quả của bộ luật. Đọc nhật ký công cụ đã lưu (không gọi mô hình):
+
+- Ở cả 3 ca, phần chậm nhất là **agent IOC**, không phải agent hồ sơ. Ca nhiều IOC có 15 nhóm (120 IOC, 8 IOC mỗi nhóm) mà
+  chỉ có 8 luồng, nên nhóm phải xếp hàng. Mỗi nhóm thường cần 2 lượt gọi (đọc evidence rồi nộp), có nhóm 5–6 lượt vì nộp bị
+  từ chối do dẫn evidence chưa đọc.
+- 79% evidence agent IOC yêu cầu đọc (1.256/1.593) nằm trong 3 dòng evidence đầu của chính IOC đó; 53% là dòng đầu.
+- **Agent hồ sơ** dùng 7–14 bước, trong đó 5–7 bước đầu chỉ để gọi các bản tóm tắt cố định: `list_actions`,
+  `get_impact_analysis`, `get_static_profile`, `get_family_expectations` (10/10 ca), `get_process_story` (9/10),
+  `get_mitre_candidates` (8/10), `get_network_profiles` (10/10, tham số khác nhau).
+
+Thay đổi (`ir_workspace/ai/analysis_agent.py`, `ir_workspace/ai/case_agent.py`):
+
+- Mỗi nhóm IOC được gửi kèm dòng nguồn của 3 evidence đầu mỗi IOC (`PRELOAD_EVIDENCE`, đúng cách LLM một lượt vẫn làm), tính
+  là đã đọc; agent vẫn gọi `get_evidence` được khi cần thêm.
+- Agent hồ sơ nhận sẵn 7 bản tóm tắt trên trong tin nhắn mở đầu (`CASE_PRELOAD`). Chúng chạy qua đúng công cụ đó, cắt theo
+  cùng giới hạn ký tự, và chỉ dòng nguồn còn hiện sau khi cắt mới tính là đã đọc, như khi agent tự gọi. Giới hạn bước giảm
+  từ 16 xuống 10.
+- Mọi nhóm IOC chạy cùng lúc: mặc định 15 luồng thay vì 8 (`MAX_PARALLEL`; `AGENT_PARALLEL` vẫn hạ được). Số lượt gọi
+  không tăng, chỉ có nhiều request tới nhà cung cấp cùng lúc hơn.
+- Nhãn prompt đổi thành `ioc-evidence-v7` và `case-agent-v5-*`, nên kết quả cũ trong cache không bị dùng lại.
+
+Ước lượng dựng lại từ lần chạy đã lưu (`scripts/estimate_agent_rounds.py`,
+`datasets/eval-2026-12/results/agent-rounds-estimate.md`): tổng lượt gọi của agent IOC 291 → 212, của agent hồ sơ
+114 → 54; số lượt gọi nối tiếp dài nhất của agent IOC giảm ở 7/10 ca (wannacry-0: 10 → 6). Nhân thời gian đã đo với tỉ
+lệ lượt gọi trên đường tới hạn, ca chậm nhất còn khoảng 39 giây (redline-9) và **không ca nào vượt 45 giây** (trước: 3/10).
+
+- **Đây là ước lượng, chưa phải số đo.** Nó coi mọi lượt gọi tốn như nhau, trong khi lượt nộp kết quả viết dài hơn nhiều
+  lượt đọc evidence; nó cũng giả định agent đọc đúng những gì nó đã đọc lần trước. Tin nhắn mở đầu dài hơn (thêm tối đa
+  khoảng 20.000 ký tự mỗi nhóm IOC, khoảng 7 × 12.000 ký tự cho agent hồ sơ) có thể làm lượt đầu chậm hơn một chút. Muốn có số
+  đo thật phải chạy lại AI Agent trên 10 ca (ở lần 15/12, agent chiếm 3,5 trong 4,5 triệu token của khoảng 0,77 USD, tức khoảng 0,6 USD), chưa chạy.
+- Chất lượng chưa được đo lại. Nội dung agent được cho xem không đổi, chỉ đổi thời điểm, nhưng mô hình có thể dừng đọc sớm
+  hơn khi đã có sẵn dữ liệu.
+- 15 request đồng thời chưa được thử với DeepSeek; nếu nhà cung cấp giới hạn, đặt `AGENT_PARALLEL` thấp hơn.
+
 ## 6. Giới hạn
 
 - Nhãn do một mô hình AI gán nháp; hai thành viên nhóm (Nguyễn Thành An, Vũ Văn Thông) đã rà. Hai ca đầu được rà độc

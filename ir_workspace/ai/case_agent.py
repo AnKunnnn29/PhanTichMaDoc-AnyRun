@@ -25,9 +25,9 @@ from ir_workspace.analysis.mitre_mapping import catalogue, replacement
 from ir_workspace.ai.response_policy import RESPONSE_INSTRUCTIONS, is_protected_destination
 
 # Part of the analysis cache key (analysis_pipeline.analysis_key): changing it re-analyses every saved case.
-CASE_PROMPT_VERSION = "case-agent-v4-single-shot"
-CASE_PROMPT_LABEL = "case-agent-v4"  # recorded with the strategy that ran, e.g. case-agent-v4-agent
-MAX_STEPS = 16
+CASE_PROMPT_VERSION = "case-agent-v5-single-shot"
+CASE_PROMPT_LABEL = "case-agent-v5"  # recorded with the strategy that ran, e.g. case-agent-v5-agent
+MAX_STEPS = 10  # model calls; the summaries every run reads first come preloaded (CASE_PRELOAD)
 NARRATIVE_MAX = 6
 CASE_NUDGE_REMAINING = 12  # seconds left before the deadline when the agent is asked to submit
 CASE_MAX_TOKENS = 8192  # the assessment plus a narrative can exceed the default 4,096-token reply
@@ -587,7 +587,7 @@ def _opening(tools: CaseTools):
                              "family_reference_available": bool((tools.deep.get("family_expectations") or {}).get("found"))},
             "network_role_counts": {r: sum(1 for p in tools.profiles.values() if p["role"] == r)
                                     for r in sorted({p["role"] for p in tools.profiles.values()})},
-            "hint": "Bắt đầu bằng list_actions, get_process_story, get_static_profile, get_family_expectations và đọc evidence cần thiết."}
+            "hint": "Đọc evidence cần thiết rồi nộp submit_assessment."}
 
 
 # What a single-shot run is given instead of a tool loop: the same read-only tools, called once on its behalf.
@@ -595,18 +595,28 @@ SINGLE_SHOT_TOOLS = (("list_actions", {}), ("get_impact_analysis", {}), ("get_pr
                      ("get_process_tree", {}), ("get_mitre_candidates", {}), ("get_network_profiles", {"limit": 10}))
 
 
+# What the agent is handed in its opening message: the summaries the agent read first on 15/12/2026 (list_actions,
+# impact, static profile and family reference in 10/10 cases, process story 9/10, ATT&CK candidates 8/10, network
+# profiles 10/10 with varying filters), each of which cost one model round trip. They count as read exactly as if the
+# agent had called them.
+CASE_PRELOAD = (("list_actions", {}), ("get_impact_analysis", {}), ("get_process_story", {"limit": 10}),
+                ("get_static_profile", {}), ("get_family_expectations", {}), ("get_mitre_candidates", {}),
+                ("get_network_profiles", {"limit": 20}))
+
+
 EVIDENCE_ID_RE = re.compile(r"ev-[0-9a-f]{20}")
 SINGLE_SHOT_SOURCE_ROWS = 60
 SINGLE_SHOT_SOURCE_CHARS = 3 * MAX_TOOL_CHARS
 
 
-def _single_shot_context(tools: CaseTools) -> dict:
+def _preloaded(tools: CaseTools, calls) -> dict:
+    """Run read-only tools on the model's behalf; only source rows that survive the size cut count as read."""
     context = {}
-    for name, args in SINGLE_SHOT_TOOLS:
+    for name, args in calls:
         seen = set(tools.seen)
         try:
             result = tools.run(name, args)
-        except (ValueError, TypeError) as exc:
+        except (ValueError, TypeError, KeyError) as exc:  # one broken summary should not cost the whole run
             result = {"error": str(exc)}
         payload = json.dumps(result, ensure_ascii=False)
         if len(payload) > MAX_TOOL_CHARS:
@@ -614,6 +624,11 @@ def _single_shot_context(tools: CaseTools) -> dict:
         # Only rows that survived the size cut were actually shown to the model.
         tools.seen = seen | (_visible_source_ids(result, payload) & tools.evidence.keys())
         context[name] = payload
+    return context
+
+
+def _single_shot_context(tools: CaseTools) -> dict:
+    context = _preloaded(tools, SINGLE_SHOT_TOOLS)
     # Process-story artifacts and ATT&CK candidates name evidence without its source row. With one call the model cannot
     # read those rows later, so attach them: what it was shown is then what it has read (5.16 of the 12/2026 report).
     named = dict.fromkeys(i for i in EVIDENCE_ID_RE.findall(" ".join(context.values())) if i in tools.evidence)
@@ -666,6 +681,11 @@ def investigate_case(bundle, behavior, mappings, actions, threat, network_profil
             opening["hint"] = ("Một lượt, không có công cụ: dữ liệu nằm trong 'context'. Trả ngay submit_assessment, "
                                "chỉ dẫn evidence có dòng nguồn trong context (context.sources chứa dòng nguồn "
                                "của evidence chỉ được nêu mã).")
+        else:
+            opening["context"] = _preloaded(tools, CASE_PRELOAD)
+            opening["hint"] = ("'context' đã có kết quả của " + ", ".join(f"{n} {json.dumps(a)}" for n, a in CASE_PRELOAD)
+                               + ", gọi sẵn và tính như bạn đã gọi. Không gọi lại chúng với cùng tham số; đọc thêm evidence "
+                               "cần thiết rồi nộp submit_assessment.")
         messages = [{"role": "system", "content": _system_prompt()},
                     {"role": "user", "content": json.dumps(opening, ensure_ascii=False)}]
         try:
@@ -747,6 +767,7 @@ def investigate_case(bundle, behavior, mappings, actions, threat, network_profil
             "evidence_read": sorted(tools.seen), "external_lookups": tools.external,
             "possible_prompt_injection": sorted(tools.injection_ids),
             "steps_used": sum(1 for t in trace if t["tool"] != "fallback"), "max_steps": max_steps,
+            "preloaded": [] if single_shot or settings["provider"] == "rules" else [n for n, _ in CASE_PRELOAD],
             "strategy": settings["strategy"], "usage": usage.as_dict(),
             "latency_ms": round((time.perf_counter() - started) * 1000, 2),
             "validation": {"reference_integrity": True, "semantic_accuracy": "requires_analyst_review"},

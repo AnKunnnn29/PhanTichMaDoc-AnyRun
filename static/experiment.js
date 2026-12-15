@@ -301,11 +301,33 @@ function expFollowCross(x) {
       + 'Bộ chấm chính trên 10 ca Any.Run và 10 mẫu lành tính không đổi.'));
 }
 
+function expFollowRounds(r) {
+  if (!r) return '';
+  const sec = v => String(v).replace('.', ',');
+  const sum = (k, f) => r.cases.reduce((n, c) => n + c[k][f], 0);
+  const rows = r.cases.map(c => `<tr><th scope="row">${expEsc(c.case)}</th><td>${sec(c.seconds)}</td>`
+    + `<td>${c.ioc.calls} → ${c.ioc.calls_after}</td><td>${c.ioc.makespan} → ${c.ioc.makespan_after}</td>`
+    + `<td>${c.case_agent.calls} → ${c.case_agent.calls_after}</td><td>${sec(c.seconds_after)}</td></tr>`);
+  return expCard(`AI Agent: giảm lượt gọi để vừa hạn ${r.web_deadline} giây của bản web (15/12)`,
+    expNote(`Ở lần chạy 15/12, ${r.over_deadline_before}/10 ca vượt ${r.web_deadline} giây, và ở cả ${r.over_deadline_before} ca phần chậm nhất `
+      + `là agent IOC: ${r.workers_before} luồng cho tối đa ${r.workers_after} nhóm IOC nên các nhóm phải xếp hàng. Đã sửa ba chỗ: mỗi nhóm IOC `
+      + `được gửi kèm dòng nguồn của ${r.preload_evidence} evidence đầu mỗi IOC (79% evidence agent từng yêu cầu nằm ở đó); agent hồ sơ `
+      + `nhận sẵn ${r.case_preload.length} bản tóm tắt nó vẫn đọc trước tiên (${r.case_preload.join(', ')}; 4 bản đầu ở 10/10 ca, `
+      + `get_process_story 9/10, get_mitre_candidates 8/10, get_network_profiles 10/10 với tham số khác nhau), giới hạn bước giảm `
+      + `từ 16 xuống ${r.max_steps}; mọi nhóm IOC chạy cùng lúc (${r.workers_after} luồng). Dữ liệu nạp sẵn được tính là đã đọc như khi agent tự gọi.`)
+    + expTable(['Ca', 'Đo (s)', 'IOC: lượt gọi', 'IOC: lượt trên đường tới hạn', 'Agent hồ sơ: lượt gọi', 'Ước lượng sau (s)'], rows)
+    + expNote(`Tổng lượt gọi ước lượng: agent IOC ${sum('ioc', 'calls')} → ${sum('ioc', 'calls_after')}, agent hồ sơ `
+      + `${sum('case_agent', 'calls')} → ${sum('case_agent', 'calls_after')}; ca vượt ${r.web_deadline} giây ${r.over_deadline_before}/10 → `
+      + `${r.over_deadline_after}/10. Đây là ước lượng dựng lại từ nhật ký công cụ của lần chạy đã lưu, không gọi mô hình: giây sau khi `
+      + 'sửa lấy thời gian đã đo nhân tỉ lệ lượt gọi, coi mọi lượt tốn như nhau, trong khi lượt nộp kết quả viết dài hơn nhiều. '
+      + 'Muốn có số đo thật phải chạy lại AI Agent (có tốn phí).'));
+}
+
 function expFollowups(f) {
   if (!f) return '';
   return '<h3 class="exp-section">Cập nhật sau lần chạy 10/12</h3>'
     + expFollowC2(f.c2_rules) + expFollowAnchor(f.attack_anchor) + expFollowBenign(f.benign)
-    + expFollowThree(f.three_configs) + expFollowNetwork(f.network_techniques) + expFollowCross(f.cross_sandbox_c2);
+    + expFollowThree(f.three_configs) + expFollowNetwork(f.network_techniques) + expFollowCross(f.cross_sandbox_c2) + expFollowRounds(f.agent_rounds);
 }
 
 function expRender(data) {

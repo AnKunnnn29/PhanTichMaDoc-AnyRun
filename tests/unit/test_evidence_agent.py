@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import json
 
 import pytest
 
@@ -185,18 +186,40 @@ def test_agent_repairs_enum_arrays_within_step_budget(monkeypatch, emotet_report
 
 
 def test_llm_citing_unread_evidence_gets_a_retry(monkeypatch, emotet_report):
+    import ir_workspace.ai.analysis_agent as analysis_agent
     monkeypatch.setenv("AGENT_PROVIDER", "deepseek")
+    monkeypatch.setattr(analysis_agent, "PRELOAD_EVIDENCE", 1)
     bundle = collect_evidence(emotet_report, {})
-    bundle["observables"] = bundle["observables"][:2]
-    rows = [_baseline(x) for x in bundle["observables"]]
-    ids = [e for r in rows for e in r["evidence_ids"]]
-    responses = iter([{"tool": "submit_findings", "findings": rows},
-                      {"tool": "get_evidence", "evidence_ids": ids},
-                      {"tool": "submit_findings", "findings": rows}])
+    bundle["observables"] = [o for o in bundle["observables"] if len(o["evidence_ids"]) > 1][:1]
+    row = {**_baseline(bundle["observables"][0])}
+    late = bundle["observables"][0]["evidence_ids"][1]  # not among the rows sent with the batch
+    row["evidence_ids"] = [late]
+    responses = iter([{"tool": "submit_findings", "findings": [row]},
+                      {"tool": "get_evidence", "evidence_ids": [late]},
+                      {"tool": "submit_findings", "findings": [row]}])
     monkeypatch.setattr('ir_workspace.ai.analysis_agent._call_model', lambda *_: next(responses))
     result = investigate(bundle)
     assert result["mode"] == "llm"
     assert [x["status"] for x in result["tool_trace"][1:]] == ["rejected", "ok", "validated"]
+
+
+def test_evidence_sent_with_the_batch_counts_as_read(monkeypatch, emotet_report):
+    from ir_workspace.ai.analysis_agent import PRELOAD_EVIDENCE
+    monkeypatch.setenv("AGENT_PROVIDER", "deepseek")
+    bundle = collect_evidence(emotet_report, {})
+    bundle["observables"] = bundle["observables"][:2]
+    rows = [{**_baseline(x), "evidence_ids": x["evidence_ids"][:PRELOAD_EVIDENCE]} for x in bundle["observables"]]
+    sent = []
+
+    def model(messages, _settings):
+        sent.append(json.loads(messages[1]["content"]))
+        return {"tool": "submit_findings", "findings": rows}
+
+    monkeypatch.setattr('ir_workspace.ai.analysis_agent._call_model', model)
+    result = investigate(bundle)
+    # One model call per batch: the rows it cites came with the batch.
+    assert result["mode"] == "llm" and [x["status"] for x in result["tool_trace"][1:]] == ["validated"]
+    assert {e["id"] for e in sent[0]["evidence"]} == {e for r in rows for e in r["evidence_ids"]}
 
 
 def test_one_failing_batch_keeps_the_other_llm_findings(monkeypatch, emotet_report):

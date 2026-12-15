@@ -62,7 +62,7 @@ def test_rules_mode_builds_baseline_without_model(monkeypatch, wannacry):
     case = investigate_case(bundle, behavior, mappings, actions, threat)
     a = case["assessment"]
     assert case["mode"] == "rule_based" and not case["tool_trace"]
-    assert case["prompt_version"] == "case-agent-v4-agent"  # the label names the strategy that ran
+    assert case["prompt_version"] == "case-agent-v5-agent"  # the label names the strategy that ran
     assert {row["action_id"] for row in a["action_plan"]} == {x["id"] for x in actions}
     assert [s["stage"] for s in a["behavior_chain"]][-1] == "impact"
     by_id = {e["id"]: e for e in bundle["evidence"]}
@@ -84,7 +84,7 @@ def test_single_shot_submits_with_preloaded_evidence_in_one_call(monkeypatch, wa
     calls = scripted(monkeypatch, [answer])
     case = investigate_case(bundle, behavior, mappings, actions, threat)
     assert len(calls) == 1 and case['mode'] == 'llm' and case['max_steps'] == 1
-    assert case['prompt_version'] == 'case-agent-v4-single-shot'
+    assert case['prompt_version'] == 'case-agent-v5-single-shot'
 
 
 def test_single_shot_cannot_execute_model_requested_tools(monkeypatch, wannacry):
@@ -595,3 +595,33 @@ def test_rule_severity_without_impact_follows_the_sandbox_verdict(wannacry, verd
     tools = CaseTools(bundle, behavior, mappings, actions, {"verdict": verdict, "threat_level": level},
                       impact={"categories": []})
     assert rule_severity(tools) == expected
+
+
+def test_agent_starts_with_the_summaries_preloaded_and_may_cite_their_source_rows(monkeypatch):
+    import json
+    from ir_workspace.ai.case_agent import CASE_PRELOAD
+    result, playbook = run_pipeline(copy.deepcopy(DEMO_WANNACRY_REPORT), copy.deepcopy(DEMO_WANNACRY_IOC))
+    r = result.research
+    actions = [{k: v for k, v in asdict(a).items() if k in {"id", "title", "phase", "category", "priority",
+                                                             "response_profile", "objective", "evidence_ids"}}
+               for a in playbook.actions]
+    threat = {"verdict": result.threat_info.verdict, "threat_name": result.threat_info.threat_name,
+              "threat_level": result.threat_info.threat_level, "tags": result.threat_info.tags}
+    seen = {}
+
+    def submit(messages):
+        opening = json.loads(messages[1]["content"])
+        seen["context"] = set(opening["context"])
+        # A source row shown with a preloaded network profile, cited without calling any tool.
+        profiles = json.loads(opening["context"]["get_network_profiles"])["profiles"]
+        row = next(e for p in profiles for e in p["evidence"])
+        return {"tool": "submit_assessment", "assessment": valid_assessment(r["evidence_bundle"], actions, [row["id"]])}
+
+    scripted(monkeypatch, [submit])
+    case = investigate_case(r["evidence_bundle"], r["behavior_chain"], r["mitre_mappings"], actions, threat,
+                            r["network_profiles"], r["impact_analysis"], {k: r.get(k) for k in ("process_story",
+                                                                                                "static_profile",
+                                                                                                "family_expectations")})
+    assert seen["context"] == {name for name, _ in CASE_PRELOAD}
+    assert case["mode"] == "llm" and case["steps_used"] == 1 and case["max_steps"] == MAX_STEPS
+    assert case["preloaded"] == [name for name, _ in CASE_PRELOAD]

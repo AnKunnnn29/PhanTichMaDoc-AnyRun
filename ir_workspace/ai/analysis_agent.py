@@ -14,12 +14,17 @@ from datetime import datetime, timezone
 import requests
 from ir_workspace.ai.response_policy import RESPONSE_INSTRUCTIONS, is_protected_destination, POLICY_VERSION
 
-PROMPT_VERSION = "ioc-evidence-v6"
+PROMPT_VERSION = "ioc-evidence-v7"
 BATCH_SIZE = 8
 BATCH_STEPS = 6
 RETRY_STATUS = {429, 500, 502, 503, 504}
 LLM_IOC_LIMIT = 120
-SINGLE_SHOT_EVIDENCE = 3  # evidence rows per IOC handed to the model when it cannot ask for more
+# Every batch at once by default: with 8 workers the 15 batches of a large case ran in two rounds, and that, not the
+# case agent, made 3/10 cases of 15/12/2026 overrun the 45 s web deadline. AGENT_PARALLEL lowers it.
+MAX_PARALLEL = -(-LLM_IOC_LIMIT // BATCH_SIZE)
+# Evidence rows per IOC handed over with the batch. 79% of the rows the agent asked for on 15/12/2026 were among the first
+# three of their IOC, so most batches can submit without a get_evidence round trip; single-shot cannot ask for more.
+PRELOAD_EVIDENCE = 3
 ROLES = {"network_destination", "sample_fingerprint", "file_artifact", "process_artifact",
          "registry_artifact", "autorun_candidate", "synchronization_artifact", "protective_service", "unclassified"}
 OUTPUT_SCHEMA = {"findings": [{"ioc_id": "existing ID", "role": "network_destination", "explanation": "Diễn giải dựa trên evidence",
@@ -362,11 +367,13 @@ def investigate(bundle: dict, profiles: dict | None = None, deadline: float | No
                     "role", "summary", "ports", "processes", "reputation", "asn", "country", "threat_intel")}}
                     if o["id"] in profiles else {})} for o in batch]
                 request, inspected = {"observables": shown}, set()
-                if single_shot:
-                    given = [eid for o in batch for eid in o["evidence_ids"][:SINGLE_SHOT_EVIDENCE]]
-                    request["evidence"] = [by_evidence[x] for x in given]
-                    request["note"] = "Một lượt, không có công cụ: trả ngay submit_findings, chỉ dẫn evidence có trong 'evidence'."
-                    inspected.update(given)
+                given = [eid for o in batch for eid in o["evidence_ids"][:PRELOAD_EVIDENCE] if eid in by_evidence]
+                request["evidence"] = [by_evidence[x] for x in given]
+                inspected.update(given)
+                request["note"] = ("Một lượt, không có công cụ: trả ngay submit_findings, chỉ dẫn evidence có trong 'evidence'."
+                                   if single_shot else
+                                   f"'evidence' có dòng nguồn của tối đa {PRELOAD_EVIDENCE} evidence đầu của mỗi IOC, tính là đã đọc. "
+                                   "Nếu đủ căn cứ thì nộp submit_findings ngay; chỉ gọi get_evidence khi cần đọc thêm.")
                 messages = [{"role": "system", "content": system},
                             {"role": "user", "content": json.dumps(request, ensure_ascii=False)}]
                 for _ in range(1 if single_shot else BATCH_STEPS):
@@ -436,7 +443,7 @@ def investigate(bundle: dict, profiles: dict | None = None, deadline: float | No
 
             batches = [llm_items[o:o + BATCH_SIZE] for o in range(0, len(llm_items), BATCH_SIZE)]
             # Batches are independent; running a few at once keeps the request under hosting time limits.
-            workers = max(1, min(int(os.getenv("AGENT_PARALLEL", "8")), len(batches)))
+            workers = max(1, min(int(os.getenv("AGENT_PARALLEL", str(MAX_PARALLEL))), len(batches)))
             def safe_batch(batch):
                 try:
                     return run_batch(batch)

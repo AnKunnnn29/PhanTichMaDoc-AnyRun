@@ -130,7 +130,7 @@ def _three_configs(results: Path) -> dict:
 
 
 def _followups() -> dict:
-    """Work after the 10/12 run: sections 5.12 to 5.18 of docs/EXPERIMENT_2026-12.md."""
+    """Work after the 10/12 run: sections 5.12 to 5.19 of docs/EXPERIMENT_2026-12.md."""
     results = DATASET / "results"
     read = lambda name: json.loads((results / name).read_text(encoding="utf-8"))  # noqa: E731
     return {
@@ -145,6 +145,7 @@ def _followups() -> dict:
         "network_techniques": {"before": _rules_scores(results / "comparison-rules-10cases-suspected-c2.json"),
                                "after": _rules_scores(results / "comparison-rules-10cases-net-attack.json")},
         "cross_sandbox_c2": _cross_sandbox(read("cross-sandbox-c2.json")),
+        "agent_rounds": read("agent-rounds-estimate.json"),
     }
 
 

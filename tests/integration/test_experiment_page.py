@@ -47,6 +47,12 @@ def test_cross_sandbox_c2_adds_no_benign_block():
     assert sum(c["found_after"] for c in cross["cases"]) == cross["recall_after"]["hits"]
 
 
+def test_agent_rounds_estimate_is_served():
+    rounds = app.test_client().get("/api/experiment").get_json()["data"]["followups"]["agent_rounds"]
+    assert rounds["over_deadline_before"] == 3 and rounds["workers_after"] == 15
+    assert len(rounds["cases"]) == 10 and all(c["ioc"]["calls_after"] <= c["ioc"]["calls"] for c in rounds["cases"])
+
+
 def test_served_results_match_the_builder():
     # Regenerate with: python scripts/build_experiment_data.py
     assert json.loads(EXPERIMENT_RESULTS.read_text(encoding="utf-8")) == _builder().build()
