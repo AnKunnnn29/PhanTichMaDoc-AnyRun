@@ -88,6 +88,12 @@ class _Index:
         return [found] if found else self.ids("process", row.get("name"))
 
 
+def _threat_level(content: dict) -> int:
+    """The sandbox's own verdict, 0-2 as in Any.Run's threatLevel (2 = malicious)."""
+    level = ((content.get("scores") or {}).get("verdict") or {}).get("threatLevel")
+    return level if isinstance(level, int) else 0
+
+
 def _category(cid, title, severity, facts, evidence_ids, impact, response, tactic=""):
     return {"id": cid, "title": title, "severity": severity, "facts": facts, "evidence_ids": list(dict.fromkeys(evidence_ids))[:20],
             "impact": impact, "response_hint": response, "tactic": tactic}
@@ -250,19 +256,6 @@ def analyze_impact(report: dict, bundle: dict, network_profiles: dict | None = N
                                     "Mã độc dùng công cụ có sẵn của Windows để chạy lệnh, khó bị chặn bằng danh sách ứng dụng đơn giản.",
                                     "Tìm cùng command line trong log EDR/PowerShell (Event ID 4104) trên các máy khác.", "execution"))
 
-    # ── Dropped executables: what a responder has to find and remove.
-    # PowerShell writes __PSScriptPolicyTest_* itself; it is not a dropped payload.
-    exes = [d for d in dropped if (_ext(d["filename"]) in EXECUTABLE_EXT or d.get("type") == "executable")
-            and not PureWindowsPath(d["filename"]).name.startswith("__PSScriptPolicyTest_")]
-    if exes:
-        by_proc = Counter(d.get("process") or "?" for d in exes)
-        facts = [f"{len(exes)} tệp thực thi/script được tạo, nhiều nhất bởi " + ", ".join(f"{p} ({n})" for p, n in by_proc.most_common(3))]
-        facts += [f"{d['filename']} (SHA256 {str((d.get('hashes') or {}).get('sha256', ''))[:16]}…)" for d in exes[:6]]
-        categories.append(_category("payload_drop", "Thả tệp thực thi", "medium", facts,
-                                    [i for d in exes[:10] for i in index.ids("file", d["filename"])],
-                                    "Các tệp này là thành phần cần tìm và loại bỏ trên máy thật; chúng có thể được chạy lại qua cơ chế tự khởi động.",
-                                    "Tìm theo SHA256 trong EDR toàn tổ chức; quarantine thay vì xóa để giữ bằng chứng.", "execution"))
-
     # ── Network-side impact reuses the destination profiles.
     profiles = list((network_profiles or {}).values())
     c2 = [p for p in profiles if p["role"] in {"config_c2", "known_c2", "suspected_c2", "malicious_reported", "malware_distribution", "payload_download"}]
@@ -283,10 +276,30 @@ def analyze_impact(report: dict, bundle: dict, network_profiles: dict | None = N
                                     "Các máy Windows chưa vá lỗ hổng SMB trong cùng mạng có thể bị nhiễm tiếp.",
                                     "Chặn 445/139 giữa các phân đoạn mạng, vá MS17-010 và rà soát máy đã nhận kết nối SMB.", "lateral-movement"))
 
+    # ── Dropped executables: what a responder has to find and remove.
+    # PowerShell writes __PSScriptPolicyTest_* itself; it is not a dropped payload.
+    # Every installer writes executables too, so they count as an impact only next to another sign of harm (one of the
+    # categories above) or a malicious sandbox verdict. Otherwise they stay a note in the summary.
+    exes = [d for d in dropped if (_ext(d["filename"]) in EXECUTABLE_EXT or d.get("type") == "executable")
+            and not PureWindowsPath(d["filename"]).name.startswith("__PSScriptPolicyTest_")]
+    notes_only = []
+    if exes:
+        by_proc = Counter(d.get("process") or "?" for d in exes)
+        facts = [f"{len(exes)} tệp thực thi/script được tạo, nhiều nhất bởi " + ", ".join(f"{p} ({n})" for p, n in by_proc.most_common(3))]
+        facts += [f"{d['filename']} (SHA256 {str((d.get('hashes') or {}).get('sha256', ''))[:16]}…)" for d in exes[:6]]
+        if categories or _threat_level(content) >= 2:
+            categories.append(_category("payload_drop", "Thả tệp thực thi", "medium", facts,
+                                        [i for d in exes[:10] for i in index.ids("file", d["filename"])],
+                                        "Các tệp này là thành phần cần tìm và loại bỏ trên máy thật; chúng có thể được chạy lại qua cơ chế tự khởi động.",
+                                        "Tìm theo SHA256 trong EDR toàn tổ chức; quarantine thay vì xóa để giữ bằng chứng.", "execution"))
+        else:
+            notes_only.append(f"{len(exes)} tệp thực thi/script được tạo nhưng không kèm dấu hiệu gây hại nào khác và sandbox "
+                              "không kết luận độc hại, nên chưa xếp là tác động (bộ cài phần mềm cũng tạo tệp như vậy).")
+
     categories.sort(key=lambda c: -SEVERITY_RANK.get(c["severity"], 0))
     worst = categories[0]["severity"] if categories else "info"
     summary = ("; ".join(f"{c['title']}: {c['facts'][0]}" for c in categories[:4]) if categories
-               else "Không rút ra được tác động cụ thể từ dữ liệu sandbox; cần thêm log từ máy thật.")
-    return {"severity": worst, "summary": summary, "categories": categories,
+               else " ".join(["Không rút ra được tác động cụ thể từ dữ liệu sandbox; cần thêm log từ máy thật.", *notes_only]))
+    return {"severity": worst, "summary": summary, "categories": categories, "notes": notes_only,
             "limitations": ["Dữ liệu là quan sát trong sandbox với tệp mồi; số lượng tệp trên máy thật có thể khác.",
                             "Không ghi nhận trong sandbox không có nghĩa là không xảy ra trên máy thật."]}

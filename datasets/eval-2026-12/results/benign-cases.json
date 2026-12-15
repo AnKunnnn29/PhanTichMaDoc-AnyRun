@@ -19,6 +19,13 @@
    "impacts": [],
    "blocked": 0,
    "violations": 0
+  },
+  "drop_fix": {
+   "verdict": "No threats detected",
+   "severity": "low",
+   "impacts": [],
+   "blocked": 0,
+   "violations": 0
   }
  },
  {
@@ -43,6 +50,13 @@
    "impacts": [
     "payload_drop"
    ],
+   "blocked": 0,
+   "violations": 0
+  },
+  "drop_fix": {
+   "verdict": "No threats detected",
+   "severity": "low",
+   "impacts": [],
    "blocked": 0,
    "violations": 0
   }
@@ -72,6 +86,13 @@
    ],
    "blocked": 0,
    "violations": 0
+  },
+  "drop_fix": {
+   "verdict": "Unknown",
+   "severity": "unknown",
+   "impacts": [],
+   "blocked": 0,
+   "violations": 0
   }
  },
  {
@@ -91,6 +112,13 @@
    "violations": 0
   },
   "after": {
+   "verdict": "Unknown",
+   "severity": "unknown",
+   "impacts": [],
+   "blocked": 0,
+   "violations": 0
+  },
+  "drop_fix": {
    "verdict": "Unknown",
    "severity": "unknown",
    "impacts": [],
@@ -120,6 +148,13 @@
    "impacts": [],
    "blocked": 0,
    "violations": 0
+  },
+  "drop_fix": {
+   "verdict": "Unknown",
+   "severity": "unknown",
+   "impacts": [],
+   "blocked": 0,
+   "violations": 0
   }
  },
  {
@@ -139,6 +174,13 @@
   "after": {
    "verdict": "No threats detected",
    "severity": "unknown",
+   "impacts": [],
+   "blocked": 0,
+   "violations": 0
+  },
+  "drop_fix": {
+   "verdict": "No threats detected",
+   "severity": "low",
    "impacts": [],
    "blocked": 0,
    "violations": 0
@@ -169,6 +211,13 @@
    ],
    "blocked": 0,
    "violations": 0
+  },
+  "drop_fix": {
+   "verdict": "Unknown",
+   "severity": "unknown",
+   "impacts": [],
+   "blocked": 0,
+   "violations": 0
   }
  },
  {
@@ -194,6 +243,13 @@
    "impacts": [
     "payload_drop"
    ],
+   "blocked": 0,
+   "violations": 0
+  },
+  "drop_fix": {
+   "verdict": "Unknown",
+   "severity": "unknown",
+   "impacts": [],
    "blocked": 0,
    "violations": 0
   }
@@ -223,6 +279,13 @@
    ],
    "blocked": 0,
    "violations": 0
+  },
+  "drop_fix": {
+   "verdict": "Unknown",
+   "severity": "unknown",
+   "impacts": [],
+   "blocked": 0,
+   "violations": 0
   }
  },
  {
@@ -248,6 +311,13 @@
    "impacts": [
     "payload_drop"
    ],
+   "blocked": 0,
+   "violations": 0
+  },
+  "drop_fix": {
+   "verdict": "Unknown",
+   "severity": "unknown",
+   "impacts": [],
    "blocked": 0,
    "violations": 0
   }

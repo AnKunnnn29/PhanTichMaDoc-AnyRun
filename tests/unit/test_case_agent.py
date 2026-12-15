@@ -584,3 +584,14 @@ def test_agent_is_told_the_rule_techniques(monkeypatch, wannacry):
     opening = json.loads(calls[0][1]["content"])
     assert opening["rule_mitre"] == sorted(rule_techniques(CaseTools(bundle, behavior, mappings, actions, threat)))
     assert "mitre_dropped" in calls[0][0]["content"]
+
+
+@pytest.mark.parametrize("verdict,level,expected", [("No threats detected", 0, "low"), ("Unknown", 0, "unknown"),
+                                                    ("Malicious activity", 2, "medium")])
+def test_rule_severity_without_impact_follows_the_sandbox_verdict(wannacry, verdict, level, expected):
+    # A sandbox that ran the sample and found nothing is "low"; one that gave no verdict at all stays "unknown".
+    from ir_workspace.ai.case_agent import rule_severity
+    bundle, behavior, mappings, actions, _, _ = wannacry
+    tools = CaseTools(bundle, behavior, mappings, actions, {"verdict": verdict, "threat_level": level},
+                      impact={"categories": []})
+    assert rule_severity(tools) == expected

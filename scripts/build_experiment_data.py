@@ -139,6 +139,7 @@ def _followups() -> dict:
         "attack_anchor": read("attack_anchor_estimate.json"),
         "benign": {"before": _rules_scores(results / "comparison-benign-rules-before-steal-fix.json"),
                    "after": _rules_scores(results / "comparison-benign-rules.json"),
+                   "drop_fix": _rules_scores(results / "comparison-benign-rules-drop-fix.json"),
                    "cases": read("benign-cases.json")},
         "three_configs": _three_configs(results),
     }

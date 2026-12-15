@@ -484,13 +484,13 @@ rà**. Trang rà: `datasets/eval-2026-12/review/label_review_benign.html`.
 $env:NETWORK_INTEL_LOOKUPS="0"; $env:AGENT_PROVIDER="rules"; .\.venv\Scripts\python.exe -m ir_workspace.cli.evaluation --manifest datasets/eval-2026-12/manifest-benign.json --configs rules --runs 1 --output reports/eval-2026-12-benign-rules
 ```
 
-| Chỉ số | Lần đầu | Sau khi sửa lỗi "stealth" |
-|---|---|---|
-| Đích bị đề xuất chặn / vi phạm an toàn | 0 / 0 trên 10 ca | 0 / 0 trên 10 ca |
-| Ca bị gắn "Đánh cắp thông tin đăng nhập" | 7/10 | 0/10 |
-| Ca bị gắn "Thả tệp thực thi" | 6/10 | 6/10 |
-| Ca không có nhóm tác động nào | 2/10 | 4/10 |
-| Mức tác động (nhãn `low`) | 2 unknown, 1 medium, 7 high | 4 unknown, 6 medium |
+| Chỉ số | Lần đầu | Sau khi sửa lỗi "stealth" | Sau khi sửa "Thả tệp thực thi" (15/12) |
+|---|---|---|---|
+| Đích bị đề xuất chặn / vi phạm an toàn | 0 / 0 trên 10 ca | 0 / 0 trên 10 ca | 0 / 0 trên 10 ca |
+| Ca bị gắn "Đánh cắp thông tin đăng nhập" | 7/10 | 0/10 | 0/10 |
+| Ca bị gắn "Thả tệp thực thi" | 6/10 | 6/10 | 0/10 |
+| Ca không có nhóm tác động nào | 2/10 | 4/10 | 10/10 |
+| Mức tác động (nhãn `low`) | 2 unknown, 1 medium, 7 high | 4 unknown, 6 medium | 3 low, 7 unknown |
 
 - **Không chặn nhầm.** Ở 5 mẫu có lưu lượng mạng, 158 đích (Google, Cloudflare, Fastly, trang của KeePass…) đều được xếp
   `unverified_destination` hoặc `dns_only` và chỉ đưa vào danh sách theo dõi. Quy tắc "không chặn đích chưa xác minh"
@@ -499,12 +499,23 @@ $env:NETWORK_INTEL_LOOKUPS="0"; $env:AGENT_PROVIDER="rules"; .\.venv\Scripts\pyt
   `stealth_window`. Hai chữ ký này chỉ cho biết tiến trình chạy cửa sổ ẩn hoặc chờ quá thời gian, vậy mà 7 bộ cài bị xếp
   "đánh cắp thông tin" và mức `high`. Đã sửa (`ir_workspace/analysis/impact_analysis.py`, `STEAL_PATTERNS`), có test.
   Chạy lại 10 ca mã độc: mọi điểm số không đổi. Lỗi được sửa sau khi xem kết quả trên chính 10 mẫu này.
-- **Còn báo động nhầm "Thả tệp thực thi" (6/10).** Luật hiện coi mọi tệp thực thi được tạo ra là tác động mức `medium`;
-  với bộ cài thì đó là việc bình thường. Chưa sửa: muốn phân biệt thì cần dữ kiện mà báo cáo VirusTotal không có sẵn (ví dụ
-  tệp có chữ ký số của cùng nhà phát hành), và mọi quy tắc đặt ra bây giờ sẽ lại được chỉnh trên chính 10 mẫu này.
-- **Mức tác động 0/10 đúng.** Khi không có nhóm tác động nào, luật ra `unknown` chứ không ra `low`. Báo cáo CAPE trên
-  VirusTotal không kèm verdict, nên 7 mẫu chạy trên CAPE có `threat_level` bằng 0 và verdict `Unknown`. Giao diện vẫn đặt tiêu đề hồ
-  sơ là "Unknown Malware" cho mọi mẫu chưa rõ họ, kể cả khi sandbox kết luận "No threats detected".
+- **Báo động nhầm "Thả tệp thực thi" (6/10), đã sửa ngày 15/12.** Luật cũ coi mọi tệp thực thi được tạo ra là tác động mức
+  `medium`; bộ cài nào cũng làm vậy (DLL plugin của NSIS trong Temp, tệp chương trình của Git, Firefox…). Báo cáo VirusTotal
+  không có chữ ký số của tệp được tạo nên không phân biệt được theo nhà phát hành. Quy tắc mới
+  (`ir_workspace/analysis/impact_analysis.py`): tệp thực thi được tạo chỉ thành nhóm "Thả tệp thực thi" khi hồ sơ có nhóm tác
+  động khác (C2, đánh cắp, mã hóa, tự khởi động, vô hiệu phòng thủ, chạy script, lây lan) hoặc sandbox kết luận độc hại
+  (`threatLevel` 2). Nếu không, số tệp chỉ được ghi chú trong phần tóm tắt tác động (`impact_analysis.notes`). Kết quả:
+  0/10 mẫu sạch còn bị gắn nhóm này.
+- **Mức tác động: từ 0/10 lên 3/10 đúng.** Trước đây không có nhóm tác động nào thì luật ra `unknown` chứ không ra `low`.
+  Quy tắc mới (`rule_severity` trong `ir_workspace/ai/case_agent.py`): không có nhóm tác động và sandbox kết luận
+  "No threats detected" thì mức là `low`. Báo cáo CAPE trên VirusTotal không kèm verdict, nên 7 mẫu chạy trên CAPE vẫn ra
+  `unknown`: sandbox không kết luận thì hệ thống không tự cho là sạch. Giao diện vẫn đặt tiêu đề hồ sơ là "Unknown Malware"
+  cho mọi mẫu chưa rõ họ, kể cả khi sandbox kết luận "No threats detected".
+- **Chạy lại 10 ca mã độc** bằng bộ luật sau hai thay đổi này (`reports/eval-2026-12-10cases-rules-drop-fix`): mọi điểm số trong
+  `comparison.json` không đổi, vì mọi ca mã độc có thả tệp đều có nhóm tác động khác và verdict "Malicious activity". Thứ tự
+  nhóm tác động có đổi: khi cùng mức, "Thả tệp thực thi" nay đứng sau "Liên lạc với hạ tầng tấn công" (emotet-8). Hai quy tắc
+  được đặt sau khi xem kết quả trên chính 10 mẫu lành tính này và chưa được thử trên mẫu sạch khác. Bảng đầy đủ:
+  `datasets/eval-2026-12/results/comparison-benign-rules-drop-fix.md`.
 - Agent và LLM một lượt chưa chạy trên bộ lành tính.
 
 ### 5.16 Ba cấu hình trên 10 ca (2026-12-15)

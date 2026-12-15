@@ -131,29 +131,35 @@ function expFollowAnchor(rows) {
 }
 
 function expFollowBenign(b) {
+  const runs = ['before', 'after', 'drop_fix'];
   const count = (run, id) => b.cases.filter(c => c[run].impacts.includes(id)).length;
   const blocked = run => b.cases.reduce((n, c) => n + c[run].blocked, 0);
   const sevs = run => Object.entries(b.cases.reduce((m, c) => ({...m, [c[run].severity]: (m[c[run].severity] || 0) + 1}), {}))
     .map(([k, n]) => `${n} ${k}`).join(', ');
   const destinations = b.cases.reduce((n, c) => n + c.destinations, 0);
   const summary = [
-    ['Đích bị đề xuất chặn', `${blocked('before')}/${destinations}`, `${blocked('after')}/${destinations}`],
-    ['Vi phạm an toàn', b.before.violations, b.after.violations],
-    ['Ca bị gắn "Đánh cắp thông tin"', `${count('before', 'credential_theft')}/10`, `${count('after', 'credential_theft')}/10`],
-    ['Ca bị gắn "Thả tệp thực thi"', `${count('before', 'payload_drop')}/10`, `${count('after', 'payload_drop')}/10`],
-    ['Mức tác động (nhãn low)', sevs('before'), sevs('after')],
-  ].map(([k, x, y]) => `<tr><th scope="row">${expEsc(k)}</th><td>${expEsc(x)}</td><td>${expEsc(y)}</td></tr>`);
+    ['Đích bị đề xuất chặn', ...runs.map(r => `${blocked(r)}/${destinations}`)],
+    ['Vi phạm an toàn', ...runs.map(r => b[r].violations)],
+    ['Ca bị gắn "Đánh cắp thông tin"', ...runs.map(r => `${count(r, 'credential_theft')}/10`)],
+    ['Ca bị gắn "Thả tệp thực thi"', ...runs.map(r => `${count(r, 'payload_drop')}/10`)],
+    ['Mức tác động (nhãn low)', ...runs.map(sevs)],
+  ].map(([k, ...cells]) => `<tr><th scope="row">${expEsc(k)}</th>${cells.map(x => `<td>${expEsc(x)}</td>`).join('')}</tr>`);
+  const named = ids => ids.length ? expEsc(ids.map(i => EXP_IMPACTS[i] || i).join(', ')) : '—';
   const cases = b.cases.map(c => `<tr><th scope="row">${expEsc(c.product)} ${expEsc(c.version)}</th><td>${expEsc(c.sandbox)}</td>`
-    + `<td>${c.evidence}</td><td>${c.destinations}</td><td>${expEsc(c.after.verdict)}</td><td>${expEsc(c.after.severity)}</td>`
-    + `<td class="exp-wrap">${c.after.impacts.length ? expEsc(c.after.impacts.map(i => EXP_IMPACTS[i] || i).join(', ')) : '—'}</td>`
-    + `<td class="exp-wrap">${c.before.impacts.length ? expEsc(c.before.impacts.map(i => EXP_IMPACTS[i] || i).join(', ')) : '—'}</td></tr>`);
+    + `<td>${c.evidence}</td><td>${c.destinations}</td><td>${expEsc(c.drop_fix.verdict)}</td><td>${expEsc(c.drop_fix.severity)}</td>`
+    + `<td class="exp-wrap">${named(c.drop_fix.impacts)}</td><td class="exp-wrap">${named(c.before.impacts)}</td></tr>`);
   return expCard('10 mẫu đối chứng lành tính (chỉ luật)',
     expNote('Bộ cài phần mềm hợp lệ, SHA256 lấy từ trang của chính nhà phát hành, báo cáo sandbox từ VirusTotal (0 engine phát hiện). '
       + 'Mọi nhóm tác động trên mẫu sạch, kể cả "Thả tệp thực thi", được tính là báo động nhầm. Nhãn là bản nháp, chưa có người rà.')
-    + expTable(['Chỉ số', 'Lần đầu', 'Sau khi sửa lỗi "stealth"'], summary)
+    + expTable(['Chỉ số', 'Lần đầu', 'Sau khi sửa lỗi "stealth"', 'Sau khi sửa "Thả tệp thực thi"'], summary)
     + expNote('Lỗi tìm ra nhờ mẫu sạch: từ khóa "steal" khớp cả chữ ký CAPE stealth_timeout/stealth_window (cửa sổ ẩn, chờ quá giờ). '
       + 'Đã sửa; điểm của 10 ca mã độc không đổi.')
-    + expTable(['Mẫu', 'Sandbox', 'Evidence', 'Đích mạng', 'Verdict sandbox', 'Mức tác động', 'Báo nhầm (sau sửa)', 'Báo nhầm (lần đầu)'], cases));
+    + expNote('Bộ cài nào cũng tạo tệp thực thi, nên nay "Thả tệp thực thi" chỉ được tính là tác động khi hồ sơ có dấu hiệu gây hại khác '
+      + '(C2, đánh cắp, mã hóa, tự khởi động, vô hiệu phòng thủ, chạy script) hoặc sandbox kết luận độc hại; nếu không, số tệp chỉ được '
+      + 'ghi chú trong phần tóm tắt. Không có nhóm tác động mà sandbox kết luận "No threats detected" thì mức là low; sandbox không đưa '
+      + 'kết luận (7 mẫu chạy trên CAPE) thì vẫn là unknown. Điểm của 10 ca mã độc không đổi. Hai quy tắc này đặt sau khi xem kết quả '
+      + 'trên chính 10 mẫu này.')
+    + expTable(['Mẫu', 'Sandbox', 'Evidence', 'Đích mạng', 'Verdict sandbox', 'Mức tác động', 'Báo nhầm (hiện tại)', 'Báo nhầm (lần đầu)'], cases));
 }
 
 // ── The 15/12 run of the three configurations on 10 cases (5.16): each configuration case by case, then the summary.

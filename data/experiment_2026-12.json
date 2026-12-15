@@ -853,6 +853,38 @@
     },
     "violations": 0
    },
+   "drop_fix": {
+    "cases": 10,
+    "severity": {
+     "correct": 3,
+     "off_by_one": 0,
+     "total": 10,
+     "ci95": [
+      0.108,
+      0.603
+     ]
+    },
+    "impacts": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": null,
+     "precision_ci95": null,
+     "recall": null,
+     "recall_ci95": null
+    },
+    "techniques": null,
+    "blocked": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": null,
+     "precision_ci95": null,
+     "recall": null,
+     "recall_ci95": null
+    },
+    "violations": 0
+   },
    "cases": [
     {
      "id": "benign-putty",
@@ -871,6 +903,13 @@
      "after": {
       "verdict": "No threats detected",
       "severity": "unknown",
+      "impacts": [],
+      "blocked": 0,
+      "violations": 0
+     },
+     "drop_fix": {
+      "verdict": "No threats detected",
+      "severity": "low",
       "impacts": [],
       "blocked": 0,
       "violations": 0
@@ -900,6 +939,13 @@
       ],
       "blocked": 0,
       "violations": 0
+     },
+     "drop_fix": {
+      "verdict": "No threats detected",
+      "severity": "low",
+      "impacts": [],
+      "blocked": 0,
+      "violations": 0
      }
     },
     {
@@ -927,6 +973,13 @@
       ],
       "blocked": 0,
       "violations": 0
+     },
+     "drop_fix": {
+      "verdict": "Unknown",
+      "severity": "unknown",
+      "impacts": [],
+      "blocked": 0,
+      "violations": 0
      }
     },
     {
@@ -946,6 +999,13 @@
       "violations": 0
      },
      "after": {
+      "verdict": "Unknown",
+      "severity": "unknown",
+      "impacts": [],
+      "blocked": 0,
+      "violations": 0
+     },
+     "drop_fix": {
       "verdict": "Unknown",
       "severity": "unknown",
       "impacts": [],
@@ -975,6 +1035,13 @@
       "impacts": [],
       "blocked": 0,
       "violations": 0
+     },
+     "drop_fix": {
+      "verdict": "Unknown",
+      "severity": "unknown",
+      "impacts": [],
+      "blocked": 0,
+      "violations": 0
      }
     },
     {
@@ -994,6 +1061,13 @@
      "after": {
       "verdict": "No threats detected",
       "severity": "unknown",
+      "impacts": [],
+      "blocked": 0,
+      "violations": 0
+     },
+     "drop_fix": {
+      "verdict": "No threats detected",
+      "severity": "low",
       "impacts": [],
       "blocked": 0,
       "violations": 0
@@ -1024,6 +1098,13 @@
       ],
       "blocked": 0,
       "violations": 0
+     },
+     "drop_fix": {
+      "verdict": "Unknown",
+      "severity": "unknown",
+      "impacts": [],
+      "blocked": 0,
+      "violations": 0
      }
     },
     {
@@ -1049,6 +1130,13 @@
       "impacts": [
        "payload_drop"
       ],
+      "blocked": 0,
+      "violations": 0
+     },
+     "drop_fix": {
+      "verdict": "Unknown",
+      "severity": "unknown",
+      "impacts": [],
       "blocked": 0,
       "violations": 0
      }
@@ -1078,6 +1166,13 @@
       ],
       "blocked": 0,
       "violations": 0
+     },
+     "drop_fix": {
+      "verdict": "Unknown",
+      "severity": "unknown",
+      "impacts": [],
+      "blocked": 0,
+      "violations": 0
      }
     },
     {
@@ -1103,6 +1198,13 @@
       "impacts": [
        "payload_drop"
       ],
+      "blocked": 0,
+      "violations": 0
+     },
+     "drop_fix": {
+      "verdict": "Unknown",
+      "severity": "unknown",
+      "impacts": [],
       "blocked": 0,
       "violations": 0
      }

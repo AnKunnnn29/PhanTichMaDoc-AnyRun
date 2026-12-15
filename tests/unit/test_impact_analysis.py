@@ -102,6 +102,27 @@ def test_ransomware_signature_is_not_read_as_credential_theft_and_policy_test_fi
     assert any("updater.exe" in f for f in cats["payload_drop"]["facts"])
 
 
+def installer(verdict_type, verdict):
+    return {"general": {"mainObject": {"value": "setup.exe"}, "verdict": {"type": verdict_type, "value": verdict}, "tags": []},
+            "meta": {"uuid": UUID},
+            "filesActivity": {"droppedFiles": [dropped(r"C:\Users\admin\AppData\Local\Temp\nsb1.tmp\System.dll", "setup.exe"),
+                                               dropped(r"C:\Program Files\App\app.exe", "setup.exe", "executable")]},
+            "networkActivity": {"connections": [], "requests": [], "dns": [], "threats": []}}
+
+
+def test_executables_alone_are_a_note_not_an_impact():
+    # Every installer writes executables; with no other sign of harm and no malicious verdict this is not an impact.
+    result = impact_for(installer("0", "No threats detected"))[0]
+    assert result["categories"] == [] and result["severity"] == "info"
+    assert "2 tệp thực thi/script được tạo" in result["summary"] and result["notes"]
+
+
+def test_executables_count_when_the_sandbox_says_malicious_or_harm_is_seen():
+    assert "payload_drop" in by_id(impact_for(installer("2", "Malicious activity"))[0])
+    cats = by_id(impact_for(RANSOM)[0])  # next to encryption and persistence
+    assert "payload_drop" in cats and impact_for(RANSOM)[0]["notes"] == []
+
+
 def test_encoded_powershell_is_decoded():
     assert decode_powershell("powershell -enc " + encoded("Get-Process")) == "Get-Process"
     assert decode_powershell("powershell -Command Get-Process") == ""

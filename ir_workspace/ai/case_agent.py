@@ -248,6 +248,9 @@ def _evidence_list(value, field):
 def rule_severity(tools: CaseTools) -> str:
     """The impact level the rules give this case: the worst impact category, else the sandbox threat level.
 
+    No impact category and a sandbox that ran the sample and found no threat is "low"; a sandbox that gave no verdict
+    at all leaves it "unknown".
+
     It is also the level the rules-only configuration reports, and the anchor the agent's level is checked against.
     """
     categories = tools.impact["categories"]
@@ -259,6 +262,8 @@ def rule_severity(tools: CaseTools) -> str:
     if rated:
         return max(rated, key=SEVERITY_SCALE.index)
     level = tools.threat.get("threat_level") or 0
+    if not categories and not level and tools.threat.get("verdict") == "No threats detected":
+        return "low"
     return {4: "critical", 3: "high", 2: "medium", 1: "low"}.get(int(level) if str(level).isdigit() else 0, "unknown")
 
 
@@ -529,7 +534,8 @@ def baseline_assessment(tools: CaseTools) -> dict:
                        "chuỗi hành vi dựng từ technique được báo cáo/quy tắc, chưa có suy luận riêng của Agent.",
             "impact": {"severity": severity if sample else "unknown",
                        "summary": (tools.impact.get("summary", "")[:560] if impact_rows else
-                                   "Mức độ lấy theo threat level của sandbox; chưa xác nhận ảnh hưởng trên endpoint thật."),
+                                   " ".join(["Mức độ lấy theo kết luận của sandbox; chưa xác nhận ảnh hưởng trên endpoint thật.",
+                                             *(tools.impact.get("notes") or [])])[:560]),
                        "evidence_ids": sample if severity != "unknown" else []},
             "behavior_chain": sorted(chain.values(), key=lambda s: STAGE_ORDER.index(s["stage"])),
             "action_plan": [{"action_id": a["id"], "decision": "recommend" if a.get("evidence_ids") else "defer",
