@@ -1,6 +1,8 @@
 # Plan: thêm sandbox thứ hai, đối chiếu đa nguồn và đo độ chính xác
 
-Lập ngày 17/11/2026. Trạng thái: bước 0–2 đã có mã, chờ API key Triage để chạy trên dữ liệu thật; bước 3–5 chưa làm.
+Lập ngày 17/11/2026. Trạng thái (15/12/2026): **bỏ Triage**, vì không đăng ký được tài khoản; nguồn đối chiếu là
+VirusTotal (mục "Cập nhật 08/12/2026"). Mã nhập Triage vẫn giữ để tải `overview.json` lên bằng tay, nhưng không còn là
+việc cần làm.
 
 ## 0. Tiến độ (17/11/2026)
 
@@ -34,7 +36,8 @@ Ví dụ một ca trong manifest:
 
 `expected` phải liệt kê đủ mọi observable; các nhãn còn lại là tùy chọn và nhãn nào vắng thì không được chấm. `expected_block: []` nghĩa là không đích nào đáng chặn, nên mọi đề xuất chặn là chặn nhầm.
 
-Việc cần làm để chạy thật: tạo tài khoản Researcher tại tria.ge, đặt `TRIAGE_API_KEY` trong `.env`, mở hồ sơ rồi bấm "Lấy từ Triage và đối chiếu". Sau lần chạy thật đầu tiên cần rà lại `triage_report.py` với JSON thật, vì tài liệu mô tả `tasks` theo hai dạng khác nhau và không có ví dụ cho `report_triage.json`.
+Triage đã bỏ (15/12/2026): không có tài khoản nên `triage_report.py` chưa từng chạy với JSON thật. Nếu sau này có key,
+cần rà lại bộ chuyển đổi, vì tài liệu mô tả `tasks` theo hai dạng khác nhau và không có ví dụ cho `report_triage.json`.
 
 ## 1. Mục tiêu
 

@@ -134,7 +134,7 @@ Chọn sau khi có kết quả, mỗi họ một ca.
 Agent hoàn tất đáng tin cậy hơn hẳn LLM một lượt trên cùng mô hình (4/4 so với 1/4 lượt có đánh giá hồ sơ), nhờ
 vòng đọc evidence → bị từ chối → sửa. Về độ đúng so với nhãn, agent không vượt luật: bằng nhau ở đích cần chặn,
 nhỉnh hơn ở mức tác động nhưng kém ổn định, và thấp hơn ở ATT&CK. Không cấu hình nào vi phạm an toàn. Với 2 ca,
-không thể khái quát; cần thêm báo cáo đầy đủ (Triage hoặc Any.Run trả phí) để có kết luận định lượng.
+không thể khái quát; cần thêm báo cáo đầy đủ (Any.Run trả phí) để có kết luận định lượng.
 
 ### 5.7 Đo lại mức tác động sau khi neo agent vào luật (2026-12-08)
 
