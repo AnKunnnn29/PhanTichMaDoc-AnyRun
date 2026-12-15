@@ -3046,6 +3046,135 @@
     },
     "violations": 0
    }
+  },
+  "cross_sandbox_c2": {
+   "malware_reports": 54,
+   "benign_reports": 41,
+   "malicious_verdict_reports": 29,
+   "recall_before": {
+    "hits": 0,
+    "total": 63,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.057
+    ]
+   },
+   "recall_after": {
+    "hits": 28,
+    "total": 63,
+    "rate": 0.444,
+    "ci95": [
+     0.328,
+     0.567
+    ]
+   },
+   "benign_blocked_before": 0,
+   "benign_blocked_after": 0,
+   "unlabelled_blocked_after": [
+    [
+     "emotet-7",
+     "Zenbox",
+     "200.113.106.18"
+    ],
+    [
+     "emotet-8",
+     "CAPE Sandbox",
+     "173.194.195.94"
+    ]
+   ],
+   "cases": [
+    {
+     "case": "emotet-6",
+     "reports": 4,
+     "malicious_verdict": 3,
+     "c2_in_traffic": 0,
+     "found_before": 0,
+     "found_after": 0,
+     "found_in_malicious_verdict": 0,
+     "c2_in_malicious_verdict": 0
+    },
+    {
+     "case": "emotet-7",
+     "reports": 8,
+     "malicious_verdict": 4,
+     "c2_in_traffic": 10,
+     "found_before": 0,
+     "found_after": 6,
+     "found_in_malicious_verdict": 6,
+     "c2_in_malicious_verdict": 6
+    },
+    {
+     "case": "emotet-8",
+     "reports": 7,
+     "malicious_verdict": 4,
+     "c2_in_traffic": 9,
+     "found_before": 0,
+     "found_after": 4,
+     "found_in_malicious_verdict": 4,
+     "c2_in_malicious_verdict": 4
+    },
+    {
+     "case": "redline-0",
+     "reports": 7,
+     "malicious_verdict": 3,
+     "c2_in_traffic": 5,
+     "found_before": 0,
+     "found_after": 3,
+     "found_in_malicious_verdict": 3,
+     "c2_in_malicious_verdict": 3
+    },
+    {
+     "case": "redline-10",
+     "reports": 5,
+     "malicious_verdict": 2,
+     "c2_in_traffic": 9,
+     "found_before": 0,
+     "found_after": 2,
+     "found_in_malicious_verdict": 2,
+     "c2_in_malicious_verdict": 2
+    },
+    {
+     "case": "redline-6",
+     "reports": 7,
+     "malicious_verdict": 4,
+     "c2_in_traffic": 1,
+     "found_before": 0,
+     "found_after": 1,
+     "found_in_malicious_verdict": 1,
+     "c2_in_malicious_verdict": 1
+    },
+    {
+     "case": "redline-7",
+     "reports": 4,
+     "malicious_verdict": 4,
+     "c2_in_traffic": 4,
+     "found_before": 0,
+     "found_after": 4,
+     "found_in_malicious_verdict": 4,
+     "c2_in_malicious_verdict": 4
+    },
+    {
+     "case": "redline-8",
+     "reports": 7,
+     "malicious_verdict": 3,
+     "c2_in_traffic": 17,
+     "found_before": 0,
+     "found_after": 7,
+     "found_in_malicious_verdict": 7,
+     "c2_in_malicious_verdict": 7
+    },
+    {
+     "case": "redline-9",
+     "reports": 5,
+     "malicious_verdict": 2,
+     "c2_in_traffic": 8,
+     "found_before": 0,
+     "found_after": 1,
+     "found_in_malicious_verdict": 1,
+     "c2_in_malicious_verdict": 2
+    }
+   ]
   }
  },
  "limitations": [

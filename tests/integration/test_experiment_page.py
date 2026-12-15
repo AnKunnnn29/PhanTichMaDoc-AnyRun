@@ -40,6 +40,13 @@ def test_three_configurations_on_ten_cases_are_served_case_by_case():
     assert {s["id"] for s in three["shown"]} == {s["id"] for s in shipped}
 
 
+def test_cross_sandbox_c2_adds_no_benign_block():
+    cross = app.test_client().get("/api/experiment").get_json()["data"]["followups"]["cross_sandbox_c2"]
+    assert cross["recall_before"]["hits"] == 0 and cross["recall_after"]["hits"] == 28
+    assert cross["benign_reports"] == 41 and cross["benign_blocked_after"] == 0
+    assert sum(c["found_after"] for c in cross["cases"]) == cross["recall_after"]["hits"]
+
+
 def test_served_results_match_the_builder():
     # Regenerate with: python scripts/build_experiment_data.py
     assert json.loads(EXPERIMENT_RESULTS.read_text(encoding="utf-8")) == _builder().build()

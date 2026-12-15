@@ -130,7 +130,7 @@ def _three_configs(results: Path) -> dict:
 
 
 def _followups() -> dict:
-    """Work after the 10/12 run: sections 5.12 to 5.17 of docs/EXPERIMENT_2026-12.md."""
+    """Work after the 10/12 run: sections 5.12 to 5.18 of docs/EXPERIMENT_2026-12.md."""
     results = DATASET / "results"
     read = lambda name: json.loads((results / name).read_text(encoding="utf-8"))  # noqa: E731
     return {
@@ -144,7 +144,30 @@ def _followups() -> dict:
         "three_configs": _three_configs(results),
         "network_techniques": {"before": _rules_scores(results / "comparison-rules-10cases-suspected-c2.json"),
                                "after": _rules_scores(results / "comparison-rules-10cases-net-attack.json")},
+        "cross_sandbox_c2": _cross_sandbox(read("cross-sandbox-c2.json")),
     }
+
+
+def _cross_sandbox(result: dict) -> dict:
+    """Rules on the VirusTotal sandbox reports of the labelled cases, per case, plus the benign false blocks."""
+    cases = {}
+    for row in result["reports"]:
+        if row["kind"] != "malware":
+            continue
+        c = cases.setdefault(row["case"], {"case": row["case"], "reports": 0, "malicious_verdict": 0, "c2_in_traffic": 0,
+                                           "found_before": 0, "found_after": 0, "found_in_malicious_verdict": 0,
+                                           "c2_in_malicious_verdict": 0})
+        malicious = row["verdict_level"] == 2
+        c["reports"] += 1
+        c["malicious_verdict"] += malicious
+        c["c2_in_traffic"] += len(row["labelled_c2_in_traffic"])
+        c["found_before"] += len(row["c2_found_before"])
+        c["found_after"] += len(row["c2_found_after"])
+        c["c2_in_malicious_verdict"] += len(row["labelled_c2_in_traffic"]) if malicious else 0
+        c["found_in_malicious_verdict"] += len(row["c2_found_after"]) if malicious else 0
+    keep = ("malware_reports", "benign_reports", "malicious_verdict_reports", "recall_before", "recall_after",
+            "benign_blocked_before", "benign_blocked_after", "unlabelled_blocked_after")
+    return {**{k: result[k] for k in keep}, "cases": list(cases.values())}
 
 
 def build() -> dict:

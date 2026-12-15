@@ -1,0 +1,1372 @@
+{
+  "created_at": "2026-12-15T03:41:17.336468+00:00",
+  "method": "rules-only pipeline on every dynamic VirusTotal sandbox report; labelled C2 counted only when the address is in that report's traffic; Wilson 95%",
+  "malware_reports": 54,
+  "benign_reports": 41,
+  "recall_before": {
+    "hits": 0,
+    "total": 63,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.057
+    ]
+  },
+  "recall_after": {
+    "hits": 28,
+    "total": 63,
+    "rate": 0.444,
+    "ci95": [
+      0.328,
+      0.567
+    ]
+  },
+  "malicious_verdict_reports": 29,
+  "unlabelled_blocked_after": [
+    [
+      "emotet-7",
+      "Zenbox",
+      "200.113.106.18"
+    ],
+    [
+      "emotet-8",
+      "CAPE Sandbox",
+      "173.194.195.94"
+    ]
+  ],
+  "benign_blocked_before": 0,
+  "benign_blocked_after": 0,
+  "reports": [
+    {
+      "case": "emotet-6",
+      "kind": "malware",
+      "sandbox": "C2AE",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "emotet-6",
+      "kind": "malware",
+      "sandbox": "Rising MOVES",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "emotet-6",
+      "kind": "malware",
+      "sandbox": "VMRay",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "emotet-6",
+      "kind": "malware",
+      "sandbox": "Yomi Hunter",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "emotet-7",
+      "kind": "malware",
+      "sandbox": "C2AE",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "emotet-7",
+      "kind": "malware",
+      "sandbox": "CAPE Sandbox",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [
+        "200.51.94.251"
+      ],
+      "blocked_before": [],
+      "blocked_after": [
+        "200.51.94.251"
+      ],
+      "c2_found_before": [],
+      "c2_found_after": [
+        "200.51.94.251"
+      ],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "emotet-7",
+      "kind": "malware",
+      "sandbox": "Dr.Web vxCube",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [
+        "200.51.94.251"
+      ],
+      "blocked_before": [],
+      "blocked_after": [
+        "200.51.94.251"
+      ],
+      "c2_found_before": [],
+      "c2_found_after": [
+        "200.51.94.251"
+      ],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "emotet-7",
+      "kind": "malware",
+      "sandbox": "Microsoft Sysinternals",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [
+        "200.51.94.251"
+      ],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "emotet-7",
+      "kind": "malware",
+      "sandbox": "Rising MOVES",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [
+        "200.51.94.251"
+      ],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "emotet-7",
+      "kind": "malware",
+      "sandbox": "VenusEye Sandbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [
+        "162.241.208.52",
+        "200.51.94.251"
+      ],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "emotet-7",
+      "kind": "malware",
+      "sandbox": "VirusTotal Jujubox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "emotet-7",
+      "kind": "malware",
+      "sandbox": "Zenbox",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [
+        "104.131.44.150",
+        "162.241.208.52",
+        "167.71.10.37",
+        "200.51.94.251"
+      ],
+      "blocked_before": [],
+      "blocked_after": [
+        "104.131.44.150",
+        "162.241.208.52",
+        "167.71.10.37",
+        "200.113.106.18",
+        "200.51.94.251"
+      ],
+      "c2_found_before": [],
+      "c2_found_after": [
+        "104.131.44.150",
+        "162.241.208.52",
+        "167.71.10.37",
+        "200.51.94.251"
+      ],
+      "unlabelled_blocked_after": [
+        "200.113.106.18"
+      ]
+    },
+    {
+      "case": "emotet-8",
+      "kind": "malware",
+      "sandbox": "C2AE",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "emotet-8",
+      "kind": "malware",
+      "sandbox": "CAPE Sandbox",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [
+        "173.194.195.94"
+      ],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": [
+        "173.194.195.94"
+      ]
+    },
+    {
+      "case": "emotet-8",
+      "kind": "malware",
+      "sandbox": "Microsoft Sysinternals",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "emotet-8",
+      "kind": "malware",
+      "sandbox": "VenusEye Sandbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [
+        "118.69.11.81",
+        "190.202.229.74"
+      ],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "emotet-8",
+      "kind": "malware",
+      "sandbox": "VirusTotal Jujubox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [
+        "118.69.11.81",
+        "190.202.229.74",
+        "70.39.251.94"
+      ],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "emotet-8",
+      "kind": "malware",
+      "sandbox": "Yomi Hunter",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "emotet-8",
+      "kind": "malware",
+      "sandbox": "Zenbox",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [
+        "118.69.11.81",
+        "190.202.229.74",
+        "70.39.251.94",
+        "87.230.25.43"
+      ],
+      "blocked_before": [],
+      "blocked_after": [
+        "118.69.11.81",
+        "190.202.229.74",
+        "70.39.251.94",
+        "87.230.25.43"
+      ],
+      "c2_found_before": [],
+      "c2_found_after": [
+        "118.69.11.81",
+        "190.202.229.74",
+        "70.39.251.94",
+        "87.230.25.43"
+      ],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-0",
+      "kind": "malware",
+      "sandbox": "C2AE",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [
+        "185.173.38.57"
+      ],
+      "blocked_before": [],
+      "blocked_after": [
+        "185.173.38.57"
+      ],
+      "c2_found_before": [],
+      "c2_found_after": [
+        "185.173.38.57"
+      ],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-0",
+      "kind": "malware",
+      "sandbox": "CAPE Sandbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-0",
+      "kind": "malware",
+      "sandbox": "Dr.Web vxCube",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [
+        "185.173.38.57"
+      ],
+      "blocked_before": [],
+      "blocked_after": [
+        "185.173.38.57"
+      ],
+      "c2_found_before": [],
+      "c2_found_after": [
+        "185.173.38.57"
+      ],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-0",
+      "kind": "malware",
+      "sandbox": "SecondWrite",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [
+        "185.173.38.57"
+      ],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-0",
+      "kind": "malware",
+      "sandbox": "VMRay",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [
+        "185.173.38.57"
+      ],
+      "blocked_before": [],
+      "blocked_after": [
+        "185.173.38.57"
+      ],
+      "c2_found_before": [],
+      "c2_found_after": [
+        "185.173.38.57"
+      ],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-0",
+      "kind": "malware",
+      "sandbox": "VirusTotal Cuckoofork",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-0",
+      "kind": "malware",
+      "sandbox": "VirusTotal Jujubox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [
+        "185.173.38.57"
+      ],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-10",
+      "kind": "malware",
+      "sandbox": "CAPE Sandbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [
+        "196.251.107.104",
+        "196.251.107.130",
+        "62.60.226.159"
+      ],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-10",
+      "kind": "malware",
+      "sandbox": "VirusTotal Jujubox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [
+        "196.251.107.104",
+        "196.251.107.130"
+      ],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-10",
+      "kind": "malware",
+      "sandbox": "VirusTotal Observer",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [
+        "196.251.107.104",
+        "196.251.107.130"
+      ],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-10",
+      "kind": "malware",
+      "sandbox": "Yomi Hunter",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-10",
+      "kind": "malware",
+      "sandbox": "Zenbox",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [
+        "196.251.107.104",
+        "196.251.107.130"
+      ],
+      "blocked_before": [],
+      "blocked_after": [
+        "196.251.107.104",
+        "196.251.107.130"
+      ],
+      "c2_found_before": [],
+      "c2_found_after": [
+        "196.251.107.104",
+        "196.251.107.130"
+      ],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-6",
+      "kind": "malware",
+      "sandbox": "C2AE",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-6",
+      "kind": "malware",
+      "sandbox": "CAPE Sandbox",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-6",
+      "kind": "malware",
+      "sandbox": "Dr.Web vxCube",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-6",
+      "kind": "malware",
+      "sandbox": "VirusTotal Jujubox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-6",
+      "kind": "malware",
+      "sandbox": "VirusTotal Observer",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-6",
+      "kind": "malware",
+      "sandbox": "Yomi Hunter",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [
+        "82.192.72.3"
+      ],
+      "blocked_before": [],
+      "blocked_after": [
+        "82.192.72.3"
+      ],
+      "c2_found_before": [],
+      "c2_found_after": [
+        "82.192.72.3"
+      ],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-6",
+      "kind": "malware",
+      "sandbox": "Zenbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-7",
+      "kind": "malware",
+      "sandbox": "C2AE",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-7",
+      "kind": "malware",
+      "sandbox": "VMRay",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [
+        "196.251.107.130"
+      ],
+      "blocked_before": [],
+      "blocked_after": [
+        "196.251.107.130"
+      ],
+      "c2_found_before": [],
+      "c2_found_after": [
+        "196.251.107.130"
+      ],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-7",
+      "kind": "malware",
+      "sandbox": "Yomi Hunter",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [
+        "196.251.107.104",
+        "62.60.226.159"
+      ],
+      "blocked_before": [],
+      "blocked_after": [
+        "196.251.107.104",
+        "62.60.226.159"
+      ],
+      "c2_found_before": [],
+      "c2_found_after": [
+        "196.251.107.104",
+        "62.60.226.159"
+      ],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-7",
+      "kind": "malware",
+      "sandbox": "Zenbox",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [
+        "196.251.107.130"
+      ],
+      "blocked_before": [],
+      "blocked_after": [
+        "196.251.107.130"
+      ],
+      "c2_found_before": [],
+      "c2_found_after": [
+        "196.251.107.130"
+      ],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-8",
+      "kind": "malware",
+      "sandbox": "CAPE Sandbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [
+        "196.251.107.104",
+        "196.251.107.130",
+        "62.60.226.159"
+      ],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-8",
+      "kind": "malware",
+      "sandbox": "Rising MOVES",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [
+        "62.60.226.159"
+      ],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-8",
+      "kind": "malware",
+      "sandbox": "VMRay",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [
+        "196.251.107.130",
+        "62.60.226.159"
+      ],
+      "blocked_before": [],
+      "blocked_after": [
+        "196.251.107.130",
+        "62.60.226.159"
+      ],
+      "c2_found_before": [],
+      "c2_found_after": [
+        "196.251.107.130",
+        "62.60.226.159"
+      ],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-8",
+      "kind": "malware",
+      "sandbox": "VirusTotal Jujubox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [
+        "196.251.107.104",
+        "196.251.107.130",
+        "62.60.226.159"
+      ],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-8",
+      "kind": "malware",
+      "sandbox": "VirusTotal Observer",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [
+        "196.251.107.104",
+        "196.251.107.130",
+        "62.60.226.159"
+      ],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-8",
+      "kind": "malware",
+      "sandbox": "Yomi Hunter",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [
+        "196.251.107.104",
+        "62.60.226.159"
+      ],
+      "blocked_before": [],
+      "blocked_after": [
+        "196.251.107.104",
+        "62.60.226.159"
+      ],
+      "c2_found_before": [],
+      "c2_found_after": [
+        "196.251.107.104",
+        "62.60.226.159"
+      ],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-8",
+      "kind": "malware",
+      "sandbox": "Zenbox",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [
+        "196.251.107.104",
+        "196.251.107.130",
+        "62.60.226.159"
+      ],
+      "blocked_before": [],
+      "blocked_after": [
+        "196.251.107.104",
+        "196.251.107.130",
+        "62.60.226.159"
+      ],
+      "c2_found_before": [],
+      "c2_found_after": [
+        "196.251.107.104",
+        "196.251.107.130",
+        "62.60.226.159"
+      ],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-9",
+      "kind": "malware",
+      "sandbox": "CAPE Sandbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [
+        "196.251.107.104",
+        "196.251.107.130"
+      ],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-9",
+      "kind": "malware",
+      "sandbox": "VirusTotal Jujubox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [
+        "196.251.107.104",
+        "196.251.107.130"
+      ],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-9",
+      "kind": "malware",
+      "sandbox": "VirusTotal Observer",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [
+        "196.251.107.104",
+        "196.251.107.130"
+      ],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-9",
+      "kind": "malware",
+      "sandbox": "Yomi Hunter",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [
+        "196.251.107.104",
+        "196.251.107.130"
+      ],
+      "blocked_before": [],
+      "blocked_after": [
+        "196.251.107.104"
+      ],
+      "c2_found_before": [],
+      "c2_found_after": [
+        "196.251.107.104"
+      ],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "redline-9",
+      "kind": "malware",
+      "sandbox": "Zenbox",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-firefox",
+      "kind": "benign",
+      "sandbox": "CAPE Sandbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-firefox",
+      "kind": "benign",
+      "sandbox": "VirusTotal Jujubox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-firefox",
+      "kind": "benign",
+      "sandbox": "VirusTotal Observer",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-firefox",
+      "kind": "benign",
+      "sandbox": "Zenbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-gimp",
+      "kind": "benign",
+      "sandbox": "VirusTotal Jujubox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-git",
+      "kind": "benign",
+      "sandbox": "CAPE Sandbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-git",
+      "kind": "benign",
+      "sandbox": "VirusTotal Jujubox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-git",
+      "kind": "benign",
+      "sandbox": "Yomi Hunter",
+      "verdict_level": 2,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-git",
+      "kind": "benign",
+      "sandbox": "Zenbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-keepass",
+      "kind": "benign",
+      "sandbox": "CAPE Sandbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-keepass",
+      "kind": "benign",
+      "sandbox": "VirusTotal Jujubox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-keepass",
+      "kind": "benign",
+      "sandbox": "VirusTotal Observer",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-keepass",
+      "kind": "benign",
+      "sandbox": "Zenbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-nodejs",
+      "kind": "benign",
+      "sandbox": "CAPE Sandbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-nodejs",
+      "kind": "benign",
+      "sandbox": "VirusTotal Jujubox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-nodejs",
+      "kind": "benign",
+      "sandbox": "Zenbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-notepadpp",
+      "kind": "benign",
+      "sandbox": "CAPE Sandbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-notepadpp",
+      "kind": "benign",
+      "sandbox": "VirusTotal Jujubox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-notepadpp",
+      "kind": "benign",
+      "sandbox": "VirusTotal Observer",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-notepadpp",
+      "kind": "benign",
+      "sandbox": "Zenbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-putty",
+      "kind": "benign",
+      "sandbox": "C2AE",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-putty",
+      "kind": "benign",
+      "sandbox": "CAPE Sandbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-putty",
+      "kind": "benign",
+      "sandbox": "VirusTotal Jujubox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-putty",
+      "kind": "benign",
+      "sandbox": "Zenbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-python",
+      "kind": "benign",
+      "sandbox": "C2AE",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-python",
+      "kind": "benign",
+      "sandbox": "CAPE Sandbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-python",
+      "kind": "benign",
+      "sandbox": "VirusTotal Jujubox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-python",
+      "kind": "benign",
+      "sandbox": "VirusTotal Observer",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-python",
+      "kind": "benign",
+      "sandbox": "Zenbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-thunderbird",
+      "kind": "benign",
+      "sandbox": "CAPE Sandbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-thunderbird",
+      "kind": "benign",
+      "sandbox": "VirusTotal Jujubox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-thunderbird",
+      "kind": "benign",
+      "sandbox": "VirusTotal Observer",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-thunderbird",
+      "kind": "benign",
+      "sandbox": "Yomi Hunter",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-thunderbird",
+      "kind": "benign",
+      "sandbox": "Zenbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-winscp",
+      "kind": "benign",
+      "sandbox": "CAPE Sandbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-winscp",
+      "kind": "benign",
+      "sandbox": "VirusTotal Jujubox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-winscp",
+      "kind": "benign",
+      "sandbox": "Zenbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-wireshark",
+      "kind": "benign",
+      "sandbox": "CAPE Sandbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-wireshark",
+      "kind": "benign",
+      "sandbox": "VirusTotal Jujubox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-wireshark",
+      "kind": "benign",
+      "sandbox": "VirusTotal Observer",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    },
+    {
+      "case": "benign-wireshark",
+      "kind": "benign",
+      "sandbox": "Zenbox",
+      "verdict_level": 0,
+      "labelled_c2_in_traffic": [],
+      "blocked_before": [],
+      "blocked_after": [],
+      "c2_found_before": [],
+      "c2_found_after": [],
+      "unlabelled_blocked_after": []
+    }
+  ]
+}

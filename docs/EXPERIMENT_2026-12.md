@@ -614,6 +614,56 @@ Chỉ luật, 1 lượt, `NETWORK_INTEL_LOOKUPS=0`, không gọi mô hình (`dat
   kỹ thuật này: chúng chạy trước khi có quy tắc, và chưa chạy lại. Độ phủ ATT&CK trong đối chiếu nhiều sandbox
   (`multi_sandbox.md`, 34,2%) cũng chưa tính lại vì việc đó gọi lại API VirusTotal.
 
+### 5.18 C2 trong báo cáo không có chỉ báo của Any.Run (2026-12-15)
+
+Quy tắc "nghi C2" ở mục 5.13 cần tiến trình mà Any.Run gắn `knownThreat`. Các sandbox mà VirusTotal hiển thị (CAPE,
+VMRay, Zenbox, Yomi Hunter…) không ghi tiến trình cho từng kết nối, nên quy tắc đó không bao giờ áp dụng được: mọi C2 trong
+các báo cáo này đều bị xếp "chưa xác định".
+
+Để đo, `scripts/collect_malware_vt.py` lưu báo cáo hành vi VirusTotal của 9 ca có nhãn vào `datasets/eval-2026-12/vt_malware/`
+(wannacry-0 không có trên VirusTotal; chỉ gửi SHA256, không tải tệp lên). Trước khi đặt quy tắc, nhóm xem dữ liệu:
+
+- Trong 41 báo cáo sandbox của 11 mẫu lành tính (`benign/raw/`), **không có** kết nối nào tới IP công khai mà không phân giải
+  DNS trước.
+- Trong báo cáo của 9 ca mã độc, C2 có nhãn gần như luôn là kết nối thẳng tới IP. Ngoài nhãn có lưu lượng nền của Windows
+  (Microsoft, Akamai, Google), chủ yếu trong báo cáo mà sandbox không kết luận độc hại.
+
+Quy tắc mới (`build_network_profiles` trong `ir_workspace/integrations/network_intel.py`): khi báo cáo **không ghi tiến trình
+cho bất kỳ kết nối hay request nào** và **chính sandbox đó kết luận mẫu độc hại** (`threatLevel` 2), kết nối thẳng tới IP
+công khai không qua DNS được xếp `suspected_c2` (trường `c2_basis` = `sandbox_verdict`). Vẫn là giả thuyết, chỉ chặn sau xác
+minh. Báo cáo Any.Run luôn ghi tiến trình nên vẫn chỉ dùng quy tắc `knownThreat`.
+
+Ngoại lệ: IP nằm trên cổng mà báo cáo có request HTTP tới một tên miền không ghi kết quả DNS thì **không** bị xếp theo kết luận
+của sandbox, vì IP đó có thể chính là tên miền ấy. Ngoại lệ này được thêm khi kiểm thử có sẵn của báo cáo WannaCry mẫu hỏng:
+IP 104.17.220.11 của domain kill-switch (báo cáo không ghi DNS cho domain) bị xếp nghi C2 và kế hoạch đề xuất lệnh chặn nó,
+trong khi chặn kill-switch có thể làm mã độc tiếp tục mã hóa.
+
+Chỉ luật, không gọi mô hình (`scripts/cross_sandbox_c2.py`, `datasets/eval-2026-12/results/cross-sandbox-c2.md`). "Trước" là
+cùng pipeline với quy tắc mới bị tắt. C2 có nhãn chỉ được tính khi địa chỉ có trong lưu lượng của chính báo cáo đó: sandbox
+chạy mẫu vào ngày khác, Emotet đổi danh sách C2.
+
+| Chỉ số (54 báo cáo mã độc, 41 báo cáo lành tính) | Trước | Sau |
+|---|---|---|
+| C2 có nhãn được đề xuất chặn | 0/63 (0%) [0–5,7] | 28/63 (44,4%) [32,8–56,7] |
+| Trong đó, ở báo cáo sandbox kết luận độc hại | 0/29 | 28/29 |
+| Địa chỉ bị chặn trong báo cáo lành tính | 0 | 0 |
+
+- Hai địa chỉ ngoài nhãn bị chặn: 173.194.195.94:443 (IP của Google, emotet-8 · CAPE) là chặn nhầm; 200.113.106.18:465
+  (emotet-7 · Zenbox, cổng gửi thư SMTP qua TLS) không có trong nhãn.
+- C2 bị bỏ trong báo cáo có kết luận độc hại: 196.251.107.130:80 ở redline-9 · Yomi Hunter, do ngoại lệ trên (báo cáo có
+  request HTTP cổng 80 tới một tên miền DGA không ghi DNS).
+- 34 C2 còn lại nằm trong báo cáo sandbox không kết luận độc hại (Jujubox, Observer, VenusEye, Rising MOVES, SecondWrite, một số báo cáo CAPE). Chúng cố ý
+  không bị xếp nghi C2, vì báo cáo Microsoft Sysinternals của chính các ca này cũng có kết nối thẳng tới IP của Microsoft và
+  Akamai.
+- **C2 dùng tên miền: không có trường hợp nào để kiểm.** Trong 10 ca Any.Run, tiến trình `knownThreat` chỉ gọi tên miền đã
+  whitelist. Trong báo cáo VirusTotal, tên miền mã độc gọi tới là dịch vụ tra IP (`api.ip.sb`, `ipinfo.io`, RedLine dùng để
+  lấy vị trí máy) và tên miền dạng DGA ở redline-9/10 mà nhãn không ghi. Không thêm quy tắc cho tên miền, vì không có dữ liệu
+  để biết nó đúng hay sai.
+- Bộ chấm chính không đổi: 10 ca Any.Run và 10 mẫu lành tính cho kết quả giống hệt mục 5.17, chỉ khác thời gian chạy. Ca mẫu
+  trên web không đổi vai trò hay danh sách chặn; câu mô tả "nghi C2" được viết chung cho cả hai căn cứ.
+- Quy tắc đặt sau khi xem dữ liệu VirusTotal của chính các ca này; 41 báo cáo lành tính là phần kiểm chặn nhầm, nhưng chỉ có
+  11 mẫu.
+
 ## 6. Giới hạn
 
 - Nhãn do một mô hình AI gán nháp; hai thành viên nhóm (Nguyễn Thành An, Vũ Văn Thông) đã rà. Hai ca đầu được rà độc

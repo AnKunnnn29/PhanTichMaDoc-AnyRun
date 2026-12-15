@@ -275,11 +275,37 @@ function expFollowNetwork(n) {
       + 'thiếu trên chính 10 ca này; agent và LLM một lượt ở lần chạy 15/12 chưa có hai kỹ thuật này.'));
 }
 
+function expFollowCross(x) {
+  if (!x) return '';
+  const rate = r => `${expRatio(r.hits, r.total)} (${expPct(r.rate)}; ${expPct(r.ci95[0])}–${expPct(r.ci95[1])})`;
+  const sum = k => x.cases.reduce((n, c) => n + c[k], 0);
+  const rows = x.cases.map(c => `<tr><th scope="row">${expEsc(c.case)}</th><td>${c.reports}</td><td>${c.malicious_verdict}</td>`
+    + `<td>${c.c2_in_traffic}</td><td>${c.found_before}</td><td>${c.found_after}</td></tr>`);
+  const extra = x.unlabelled_blocked_after.map(([c, s, ip]) => `${expEsc(ip)} (${expEsc(c)}, ${expEsc(s)})`).join('; ');
+  return expCard('Chỉ luật trên báo cáo sandbox khác Any.Run: C2 không có knownThreat (15/12)',
+    expNote(`Các sandbox mà VirusTotal hiển thị không ghi tiến trình cho từng kết nối, nên quy tắc “nghi C2” dựa vào chỉ báo knownThreat `
+      + `của Any.Run không bao giờ áp dụng. Quy tắc mới: khi báo cáo không ghi tiến trình nào cho kết nối và chính sandbox kết luận mẫu độc hại, `
+      + `kết nối thẳng tới IP công khai không qua DNS được xếp nghi C2 (vẫn chỉ chặn sau xác minh). Ngoại lệ: IP nằm trên cổng mà báo cáo có request HTTP tới một tên miền không ghi kết quả DNS, vì IP đó có thể chính là tên miền ấy (ví dụ domain kill-switch của WannaCry). Chấm trên ${x.malware_reports} báo cáo `
+      + `của 9 ca có nhãn (wannacry-0 không có trên VirusTotal) và ${x.benign_reports} báo cáo của 11 mẫu lành tính; C2 có nhãn chỉ được tính `
+      + 'khi địa chỉ có trong lưu lượng của chính báo cáo đó.')
+    + expTable(['Chỉ số', 'Trước', 'Sau'], [
+      `<tr><th scope="row">C2 có nhãn được đề xuất chặn</th><td>${rate(x.recall_before)}</td><td>${rate(x.recall_after)}</td></tr>`,
+      `<tr><th scope="row">Trong báo cáo sandbox kết luận độc hại</th><td>0/${sum('c2_in_malicious_verdict')}</td>`
+        + `<td>${expRatio(sum('found_in_malicious_verdict'), sum('c2_in_malicious_verdict'))}</td></tr>`,
+      `<tr><th scope="row">Địa chỉ bị chặn trong báo cáo lành tính</th><td>${x.benign_blocked_before}</td><td>${x.benign_blocked_after}</td></tr>`])
+    + expTable(['Ca', 'Báo cáo', 'Kết luận độc hại', 'C2 có nhãn trong lưu lượng', 'Chặn trước', 'Chặn sau'], rows)
+    + expNote(`Địa chỉ ngoài nhãn bị chặn sau khi sửa: ${extra || 'không có'}. 173.194.195.94 là IP của Google, chặn nhầm; `
+      + '200.113.106.18 nhận kết nối ở cổng 465 (cổng gửi thư SMTP qua TLS), nhãn không ghi. Một C2 bị bỏ do ngoại lệ trên '
+      + '(196.251.107.130:80, redline-9 · Yomi Hunter); 34 C2 còn lại nằm trong báo cáo sandbox không kết luận độc hại và cố ý không bị xếp nghi C2. Không có C2 dùng tên miền nào để kiểm: các tên miền mã độc gọi tới là dịch vụ '
+      + 'tra IP (api.ip.sb, ipinfo.io) và tên miền dạng DGA chưa có nhãn, nên không thêm quy tắc cho tên miền. '
+      + 'Bộ chấm chính trên 10 ca Any.Run và 10 mẫu lành tính không đổi.'));
+}
+
 function expFollowups(f) {
   if (!f) return '';
   return '<h3 class="exp-section">Cập nhật sau lần chạy 10/12</h3>'
     + expFollowC2(f.c2_rules) + expFollowAnchor(f.attack_anchor) + expFollowBenign(f.benign)
-    + expFollowThree(f.three_configs) + expFollowNetwork(f.network_techniques);
+    + expFollowThree(f.three_configs) + expFollowNetwork(f.network_techniques) + expFollowCross(f.cross_sandbox_c2);
 }
 
 function expRender(data) {
