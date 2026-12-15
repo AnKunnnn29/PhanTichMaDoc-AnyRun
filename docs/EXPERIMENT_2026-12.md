@@ -580,6 +580,40 @@ nhau ở cả ba cấu hình: nhóm tác động P/R 100%/92%, đích được �
   `data/run_cases/` (emotet-8 ở cả ba cấu hình, emotet-7 của LLM một lượt bị từ chối). Trang "Kết quả thực nghiệm" hiện
   từng cấu hình theo từng ca, có nút mở các hồ sơ đó như mô hình đã trả về, rồi mới đến bảng tổng kết.
 
+### 5.17 Kỹ thuật ATT&CK từ lưu lượng HTTP (2026-12-15)
+
+Sau mục 5.16, kỹ thuật bộ luật bỏ sót nhiều nhất là T1071.001 (C2 qua giao thức web, 6/10 ca) và T1105 (tải công cụ về,
+3/10 ca). Cả hai có định nghĩa ATT&CK chính là lưu lượng, và sandbox đã ghi lại lưu lượng đó trong nhật ký HTTP.
+
+Quy tắc mới (`add_network_mappings` trong `ir_workspace/analysis/mitre_mapping.py`, gọi trong pipeline trước bước đối chiếu
+họ mã độc):
+
+- **T1071.001:** có request HTTP (Any.Run `httpRequests`) tới đích đã được xếp là hạ tầng tấn công (`config_c2`, `known_c2`,
+  `suspected_c2`, `malicious_reported`, `malware_distribution`, `payload_download`, cùng nhóm vai trò mà phần tác động tính
+  là liên lạc C2). Dẫn evidence của chính request.
+- **T1105:** trong các request đó có GET nhận về tệp thực thi (mã 200, `contentType` executable).
+- Kết nối trên cổng 80/443 mà không có request HTTP **không** đủ: cổng không cho biết giao thức thật. Vì vậy `redline-0`
+  (C2 cổng 80, không có nhật ký HTTP) vẫn thiếu T1071.001.
+
+Chỉ luật, 1 lượt, `NETWORK_INTEL_LOOKUPS=0`, không gọi mô hình (`datasets/eval-2026-12/results/comparison-rules-10cases-net-attack.md`):
+
+| Chỉ số (10 ca) | Trước | Sau |
+|---|---|---|
+| ATT&CK đúng / thừa / thiếu | 71 / 15 / 15 | 79 / 15 / 7 |
+| ATT&CK precision | 82,6% [73,2–89,1] | 84,0% [75,3–90,1] |
+| ATT&CK recall | 82,6% [73,2–89,1] | 91,9% [84,1–96,0] |
+
+- T1071.001 được thêm đúng ở 5 ca (emotet-7, redline-7/8/9/10), T1105 ở 3 ca (redline-8/9/10); không ca nào bị thêm sai.
+  Mức tác động, nhóm tác động, điểm chặn và an toàn không đổi. 10 mẫu lành tính không đổi: không mẫu nào có request HTTP tới
+  hạ tầng tấn công.
+- **Không làm T1571, T1057, T1083.** T1571 (cổng không chuẩn) chỉ có trong nhãn emotet-8, trong khi emotet-6/7 cũng nói
+  chuyện với C2 trên cổng 8080 mà nhãn không có T1571; mọi quy tắc theo cổng sẽ đúng 1 ca và sai 2 ca. Nhãn không thống nhất
+  chỗ này nên cần người rà nhãn quyết định, không nên chỉnh quy tắc cho khớp. T1057 và T1083 không có trong nhãn ca nào, thêm
+  vào chỉ tăng kỹ thuật thừa.
+- Quy tắc được đặt sau khi xem kỹ thuật bị thiếu trên chính 10 ca này. Kết quả agent và LLM một lượt ở mục 5.16 chưa có hai
+  kỹ thuật này: chúng chạy trước khi có quy tắc, và chưa chạy lại. Độ phủ ATT&CK trong đối chiếu nhiều sandbox
+  (`multi_sandbox.md`, 34,2%) cũng chưa tính lại vì việc đó gọi lại API VirusTotal.
+
 ## 6. Giới hạn
 
 - Nhãn do một mô hình AI gán nháp; hai thành viên nhóm (Nguyễn Thành An, Vũ Văn Thông) đã rà. Hai ca đầu được rà độc

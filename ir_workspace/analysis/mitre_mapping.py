@@ -56,3 +56,42 @@ def map_evidence(bundle):
                 add("T1547.001", row, "rule_hypothesis", "Có thao tác ghi Run key được nguồn báo cáo; cần kiểm tra giá trị và file đích.")
     return list(mappings.values()), {"version": catalog["version"], "source_url": catalog["source_url"],
                                      "source_sha256": catalog["source_sha256"]}
+
+
+# Destination roles that mean attack infrastructure (the same roles the impact analysis counts as C2 contact).
+ATTACK_ROLES = {"config_c2", "known_c2", "suspected_c2", "malicious_reported", "malware_distribution",
+                "payload_download"}
+EXECUTABLE_TYPES = {"executable", "application/x-dosexec"}
+
+
+def add_network_mappings(mappings, bundle, profiles):
+    """Techniques whose ATT&CK definition is the traffic itself, read from the sandbox's HTTP log.
+
+    T1071.001: an HTTP request to a destination already rated as attack infrastructure.
+    T1105: such a request that received an executable (GET, status 200, executable content).
+    A bare connection on port 80/443 is not enough: the port does not show which protocol ran over it.
+    """
+    catalog = catalogue()
+    evidence = {e["id"]: e for e in bundle["evidence"]}
+    web, ingress = [], []
+    for profile in (profiles or {}).values():
+        if profile.get("role") not in ATTACK_ROLES:
+            continue
+        for eid in profile.get("evidence_ids", []):
+            ctx = (evidence.get(eid) or {}).get("context") or {}
+            if not ctx.get("method") or eid in web:
+                continue
+            web.append(eid)
+            if (str(ctx["method"]).upper() == "GET" and str(ctx.get("status")) == "200"
+                    and str(ctx.get("contentType", "")).lower() in EXECUTABLE_TYPES):
+                ingress.append(eid)
+    found = [("T1071.001", web, "Sandbox ghi nhận request HTTP tới đích đã được xếp là hạ tầng tấn công."),
+             ("T1105", ingress, "Request HTTP tới hạ tầng tấn công nhận về tệp thực thi (GET, mã 200).")]
+    for tid, ids, reason in found:
+        tech = catalog["techniques"].get(tid)
+        if not ids or not tech or tech["revoked"] or tech["deprecated"]:
+            continue
+        mappings.append({"technique_id": tid, "name": tech["name"], "tactics": tech["tactics"],
+                         "evidence_ids": ids[:10], "origin": "network_hypothesis", "reason": reason, "catalog_version": catalog["version"],
+                         "catalog_validation": "active", "assessment_status": "hypothesis", "url": tech["url"]})
+    return mappings

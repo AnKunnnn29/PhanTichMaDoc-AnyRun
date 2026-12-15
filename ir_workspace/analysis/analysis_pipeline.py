@@ -13,7 +13,7 @@ from ir_workspace.ai.case_agent import CASE_PROMPT_VERSION, apply_case_plan, inv
 from ir_workspace.analysis.evidence import PIPELINE_VERSION, collect_evidence, digest, validate_bundle
 from ir_workspace.analysis.incident_response import IncidentResponseGenerator
 from ir_workspace.core.validation import validate_report
-from ir_workspace.analysis.mitre_mapping import map_evidence, catalogue
+from ir_workspace.analysis.mitre_mapping import add_network_mappings, map_evidence, catalogue
 from ir_workspace.ai.response_policy import exclusions
 from ir_workspace.analysis.operational_guidance import apply_guidance
 from ir_workspace.integrations.network_intel import build_network_profiles, enrich_network_profiles
@@ -100,6 +100,7 @@ def run_pipeline(report, iocs, source="manual"):
     impact = analyze_impact(report, bundle, network_profiles)
     behavior = build_behavior(bundle)
     mappings, catalog_meta = map_evidence(bundle)
+    add_network_mappings(mappings, bundle, network_profiles)
     deep = build_deep_analysis(report, bundle, mappings, {"threat_name": result.threat_info.threat_name})
     result.threat_info.mitre_techniques = [{"id": m["technique_id"], "name": m["name"],
         "tactic": ", ".join(t.replace("-", " ").title() for t in m["tactics"])}

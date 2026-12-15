@@ -256,11 +256,30 @@ function expFollowThree(t) {
     + ['rules', 'single_shot', 'agent'].map(id => expConfigCases(t, id)).join('') + expThreeSummary(t);
 }
 
+function expFollowNetwork(n) {
+  if (!n) return '';
+  const counts = r => r ? `${r.tp} / ${r.fp} / ${r.fn}` : '—';
+  const rows = [
+    ['ATT&CK đúng / thừa / thiếu', counts(n.before.techniques), counts(n.after.techniques)],
+    ['ATT&CK P / R', expPr(n.before.techniques), expPr(n.after.techniques)],
+    ['Mức tác động đúng', expSev(n.before.severity), expSev(n.after.severity)],
+    ['Đích được đề xuất chặn P / R', expPr(n.before.blocked), expPr(n.after.blocked)],
+    ['Vi phạm an toàn', n.before.violations, n.after.violations],
+  ].map(([k, a, b]) => `<tr><th scope="row">${expEsc(k)}</th><td>${a}</td><td>${b}</td></tr>`);
+  return expCard('Chỉ luật trên 10 ca: kỹ thuật ATT&CK từ lưu lượng HTTP (15/12)',
+    expNote('T1071.001 khi sandbox ghi nhận request HTTP tới đích đã xếp là hạ tầng tấn công; T1105 khi một request như vậy nhận về '
+      + 'tệp thực thi (GET, mã 200). Kết nối trên cổng 80/443 mà không có request HTTP thì không tính, vì cổng không cho biết giao thức.')
+    + expTable(['Chỉ số (gộp 10 ca)', 'Trước', 'Sau'], rows)
+    + expNote('Thêm đúng T1071.001 ở 5 ca và T1105 ở 3 ca, không thêm sai; 10 mẫu lành tính không đổi. Không làm T1571: nhãn chỉ có '
+      + 'nó ở emotet-8 dù emotet-6/7 cũng dùng cổng 8080, nên cần người rà nhãn quyết định. Quy tắc đặt sau khi xem kỹ thuật bị '
+      + 'thiếu trên chính 10 ca này; agent và LLM một lượt ở lần chạy 15/12 chưa có hai kỹ thuật này.'));
+}
+
 function expFollowups(f) {
   if (!f) return '';
   return '<h3 class="exp-section">Cập nhật sau lần chạy 10/12</h3>'
     + expFollowC2(f.c2_rules) + expFollowAnchor(f.attack_anchor) + expFollowBenign(f.benign)
-    + expFollowThree(f.three_configs);
+    + expFollowThree(f.three_configs) + expFollowNetwork(f.network_techniques);
 }
 
 function expRender(data) {

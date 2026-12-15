@@ -2928,6 +2928,124 @@
      "run_label": "Lần chạy 15/12 · LLM một lượt"
     }
    ]
+  },
+  "network_techniques": {
+   "before": {
+    "cases": 10,
+    "severity": {
+     "correct": 8,
+     "off_by_one": 2,
+     "total": 10,
+     "ci95": [
+      0.49,
+      0.943
+     ]
+    },
+    "impacts": {
+     "tp": 33,
+     "fp": 0,
+     "fn": 3,
+     "precision": 1.0,
+     "precision_ci95": [
+      0.896,
+      1.0
+     ],
+     "recall": 0.917,
+     "recall_ci95": [
+      0.782,
+      0.971
+     ]
+    },
+    "techniques": {
+     "tp": 71,
+     "fp": 15,
+     "fn": 15,
+     "precision": 0.826,
+     "precision_ci95": [
+      0.732,
+      0.891
+     ],
+     "recall": 0.826,
+     "recall_ci95": [
+      0.732,
+      0.891
+     ]
+    },
+    "blocked": {
+     "tp": 34,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "precision_ci95": [
+      0.898,
+      1.0
+     ],
+     "recall": 1.0,
+     "recall_ci95": [
+      0.898,
+      1.0
+     ]
+    },
+    "violations": 0
+   },
+   "after": {
+    "cases": 10,
+    "severity": {
+     "correct": 8,
+     "off_by_one": 2,
+     "total": 10,
+     "ci95": [
+      0.49,
+      0.943
+     ]
+    },
+    "impacts": {
+     "tp": 33,
+     "fp": 0,
+     "fn": 3,
+     "precision": 1.0,
+     "precision_ci95": [
+      0.896,
+      1.0
+     ],
+     "recall": 0.917,
+     "recall_ci95": [
+      0.782,
+      0.971
+     ]
+    },
+    "techniques": {
+     "tp": 79,
+     "fp": 15,
+     "fn": 7,
+     "precision": 0.84,
+     "precision_ci95": [
+      0.753,
+      0.901
+     ],
+     "recall": 0.919,
+     "recall_ci95": [
+      0.841,
+      0.96
+     ]
+    },
+    "blocked": {
+     "tp": 34,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "precision_ci95": [
+      0.898,
+      1.0
+     ],
+     "recall": 1.0,
+     "recall_ci95": [
+      0.898,
+      1.0
+     ]
+    },
+    "violations": 0
+   }
   }
  },
  "limitations": [
