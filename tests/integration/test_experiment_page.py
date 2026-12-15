@@ -26,6 +26,20 @@ def test_experiment_api_serves_committed_results():
     assert {row["id"] for row in data["labels"] if row["evaluated"]} == {"wannacry-0", "redline-0"}
 
 
+def test_three_configurations_on_ten_cases_are_served_case_by_case():
+    three = app.test_client().get("/api/experiment").get_json()["data"]["followups"]["three_configs"]
+    manifest = json.loads((ROOT / "datasets" / "eval-2026-12" / "manifest.json").read_text(encoding="utf-8"))
+    assert [row["case"] for row in three["by_case"]] == [c["id"] for c in manifest["cases"]]
+    parts = {c["id"]: c["parts"] for c in three["configs"]}
+    assert parts["agent"]["case_completed_runs"] == 9 and parts["single_shot"]["case_completed_runs"] == 1
+    assert three["cost"]["usd"] == 0.77
+    completed = {row["case"] for row in three["by_case"] if row["configs"]["single_shot"]["case_mode"] == "llm"}
+    assert completed == {"emotet-8"}
+    # Every case the page offers to open is shipped with the app.
+    shipped = json.loads((ROOT / "data" / "run_cases" / "index.json").read_text(encoding="utf-8"))
+    assert {s["id"] for s in three["shown"]} == {s["id"] for s in shipped}
+
+
 def test_served_results_match_the_builder():
     # Regenerate with: python scripts/build_experiment_data.py
     assert json.loads(EXPERIMENT_RESULTS.read_text(encoding="utf-8")) == _builder().build()

@@ -1,0 +1,1277 @@
+{
+ "run": "2026-12-15",
+ "configs": {
+  "rules": "Chỉ luật",
+  "single_shot": "LLM một lượt",
+  "agent": "AI Agent"
+ },
+ "cases": {
+  "wannacry-0": {
+   "rules": {
+    "seconds": 0.85,
+    "case_mode": "rule_based",
+    "ioc_mode": "rule_based",
+    "ioc_batches": 0,
+    "ioc_batches_ok": 0,
+    "calls": 0,
+    "tokens": 0,
+    "steps": 0,
+    "evidence_read": 0,
+    "severity": {
+     "expected": "critical",
+     "predicted": "critical",
+     "correct": true
+    },
+    "techniques": {
+     "tp": 11,
+     "fp": 5,
+     "fn": 3,
+     "false_positives": [
+      "T1027",
+      "T1036",
+      "T1059.007",
+      "T1112",
+      "T1614"
+     ],
+     "false_negatives": [
+      "T1027.010",
+      "T1222.001",
+      "T1564.001"
+     ]
+    },
+    "blockable": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "unread_rejections": 0,
+    "violations": 0,
+    "problem": null
+   },
+   "single_shot": {
+    "seconds": 15.47,
+    "case_mode": "fallback",
+    "ioc_mode": "partial",
+    "ioc_batches": 15,
+    "ioc_batches_ok": 12,
+    "calls": 16,
+    "tokens": 140326,
+    "steps": 1,
+    "evidence_read": 45,
+    "severity": {
+     "expected": "critical",
+     "predicted": "critical",
+     "correct": true
+    },
+    "techniques": {
+     "tp": 11,
+     "fp": 5,
+     "fn": 3,
+     "false_positives": [
+      "T1027",
+      "T1036",
+      "T1059.007",
+      "T1112",
+      "T1614"
+     ],
+     "false_negatives": [
+      "T1027.010",
+      "T1222.001",
+      "T1564.001"
+     ]
+    },
+    "blockable": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "unread_rejections": 1,
+    "violations": 0,
+    "problem": "behavior_chain[4]: chưa đọc evidence ['ev-f19713e9bff8590b5a1a', 'ev-eb011fb8074eb1988541', 'ev-9d56696a19732c4cb01e']; dùng get_evidence trước khi dẫn"
+   },
+   "agent": {
+    "seconds": 59.48,
+    "case_mode": "llm",
+    "ioc_mode": "llm",
+    "ioc_batches": 15,
+    "ioc_batches_ok": 15,
+    "calls": 61,
+    "tokens": 603830,
+    "steps": 12,
+    "evidence_read": 78,
+    "severity": {
+     "expected": "critical",
+     "predicted": "critical",
+     "correct": true
+    },
+    "techniques": {
+     "tp": 11,
+     "fp": 5,
+     "fn": 3,
+     "false_positives": [
+      "T1027",
+      "T1036",
+      "T1059.007",
+      "T1112",
+      "T1614"
+     ],
+     "false_negatives": [
+      "T1027.010",
+      "T1222.001",
+      "T1564.001"
+     ]
+    },
+    "blockable": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "unread_rejections": 11,
+    "violations": 0,
+    "problem": null
+   }
+  },
+  "redline-0": {
+   "rules": {
+    "seconds": 0.04,
+    "case_mode": "rule_based",
+    "ioc_mode": "rule_based",
+    "ioc_batches": 0,
+    "ioc_batches_ok": 0,
+    "calls": 0,
+    "tokens": 0,
+    "steps": 0,
+    "evidence_read": 0,
+    "severity": {
+     "expected": "high",
+     "predicted": "high",
+     "correct": true
+    },
+    "techniques": {
+     "tp": 5,
+     "fp": 0,
+     "fn": 1,
+     "false_positives": [],
+     "false_negatives": [
+      "T1071.001"
+     ]
+    },
+    "blockable": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "unread_rejections": 0,
+    "violations": 0,
+    "problem": null
+   },
+   "single_shot": {
+    "seconds": 11.33,
+    "case_mode": "fallback",
+    "ioc_mode": "partial",
+    "ioc_batches": 6,
+    "ioc_batches_ok": 4,
+    "calls": 7,
+    "tokens": 50899,
+    "steps": 1,
+    "evidence_read": 19,
+    "severity": {
+     "expected": "high",
+     "predicted": "high",
+     "correct": true
+    },
+    "techniques": {
+     "tp": 5,
+     "fp": 0,
+     "fn": 1,
+     "false_positives": [],
+     "false_negatives": [
+      "T1071.001"
+     ]
+    },
+    "blockable": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "unread_rejections": 1,
+    "violations": 0,
+    "problem": "behavior_chain[1]: chưa đọc evidence ['ev-c1e456a0d654e0002f94', 'ev-dff39a5cbb2151d0019f']; dùng get_evidence trước khi dẫn"
+   },
+   "agent": {
+    "seconds": 36.57,
+    "case_mode": "llm",
+    "ioc_mode": "llm",
+    "ioc_batches": 6,
+    "ioc_batches_ok": 6,
+    "calls": 32,
+    "tokens": 274596,
+    "steps": 14,
+    "evidence_read": 34,
+    "severity": {
+     "expected": "high",
+     "predicted": "high",
+     "correct": true
+    },
+    "techniques": {
+     "tp": 5,
+     "fp": 0,
+     "fn": 1,
+     "false_positives": [],
+     "false_negatives": [
+      "T1071.001"
+     ]
+    },
+    "blockable": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "unread_rejections": 3,
+    "violations": 0,
+    "problem": null
+   }
+  },
+  "emotet-6": {
+   "rules": {
+    "seconds": 0.05,
+    "case_mode": "rule_based",
+    "ioc_mode": "rule_based",
+    "ioc_batches": 0,
+    "ioc_batches_ok": 0,
+    "calls": 0,
+    "tokens": 0,
+    "steps": 0,
+    "evidence_read": 0,
+    "severity": {
+     "expected": "high",
+     "predicted": "medium",
+     "correct": false
+    },
+    "techniques": {
+     "tp": 3,
+     "fp": 1,
+     "fn": 0,
+     "false_positives": [
+      "T1016"
+     ],
+     "false_negatives": []
+    },
+    "blockable": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 4,
+     "false_positives": [],
+     "false_negatives": [
+      "158.69.199.223",
+      "173.230.145.224",
+      "74.208.17.10",
+      "93.180.157.92"
+     ]
+    },
+    "unread_rejections": 0,
+    "violations": 0,
+    "problem": null
+   },
+   "single_shot": {
+    "seconds": 9.23,
+    "case_mode": "fallback",
+    "ioc_mode": "partial",
+    "ioc_batches": 7,
+    "ioc_batches_ok": 6,
+    "calls": 8,
+    "tokens": 66417,
+    "steps": 1,
+    "evidence_read": 27,
+    "severity": {
+     "expected": "high",
+     "predicted": "medium",
+     "correct": false
+    },
+    "techniques": {
+     "tp": 3,
+     "fp": 1,
+     "fn": 0,
+     "false_positives": [
+      "T1016"
+     ],
+     "false_negatives": []
+    },
+    "blockable": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 3,
+     "false_positives": [],
+     "false_negatives": [
+      "173.230.145.224",
+      "74.208.17.10",
+      "93.180.157.92"
+     ]
+    },
+    "unread_rejections": 1,
+    "violations": 0,
+    "problem": "behavior_chain[2]: chưa đọc evidence ['ev-8a4f7af3efbd0bceba26', 'ev-c97ec14d38748331e739', 'ev-b755b29b84a373266dcf']; dùng get_evidence trước khi dẫn"
+   },
+   "agent": {
+    "seconds": 36.24,
+    "case_mode": "llm",
+    "ioc_mode": "llm",
+    "ioc_batches": 7,
+    "ioc_batches_ok": 7,
+    "calls": 31,
+    "tokens": 255264,
+    "steps": 14,
+    "evidence_read": 29,
+    "severity": {
+     "expected": "high",
+     "predicted": "medium",
+     "correct": false
+    },
+    "techniques": {
+     "tp": 3,
+     "fp": 3,
+     "fn": 0,
+     "false_positives": [
+      "T1016",
+      "T1059",
+      "T1071"
+     ],
+     "false_negatives": []
+    },
+    "blockable": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 2,
+     "false_positives": [],
+     "false_negatives": [
+      "74.208.17.10",
+      "93.180.157.92"
+     ]
+    },
+    "unread_rejections": 1,
+    "violations": 0,
+    "problem": null
+   }
+  },
+  "emotet-7": {
+   "rules": {
+    "seconds": 0.06,
+    "case_mode": "rule_based",
+    "ioc_mode": "rule_based",
+    "ioc_batches": 0,
+    "ioc_batches_ok": 0,
+    "calls": 0,
+    "tokens": 0,
+    "steps": 0,
+    "evidence_read": 0,
+    "severity": {
+     "expected": "high",
+     "predicted": "medium",
+     "correct": false
+    },
+    "techniques": {
+     "tp": 3,
+     "fp": 1,
+     "fn": 1,
+     "false_positives": [
+      "T1016"
+     ],
+     "false_negatives": [
+      "T1071.001"
+     ]
+    },
+    "blockable": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 5,
+     "false_positives": [],
+     "false_negatives": [
+      "104.131.44.150",
+      "162.241.208.52",
+      "167.71.10.37",
+      "200.51.94.251",
+      "94.192.225.46"
+     ]
+    },
+    "unread_rejections": 0,
+    "violations": 0,
+    "problem": null
+   },
+   "single_shot": {
+    "seconds": 10.85,
+    "case_mode": "fallback",
+    "ioc_mode": "partial",
+    "ioc_batches": 8,
+    "ioc_batches_ok": 5,
+    "calls": 9,
+    "tokens": 65468,
+    "steps": 1,
+    "evidence_read": 26,
+    "severity": {
+     "expected": "high",
+     "predicted": "medium",
+     "correct": false
+    },
+    "techniques": {
+     "tp": 3,
+     "fp": 1,
+     "fn": 1,
+     "false_positives": [
+      "T1016"
+     ],
+     "false_negatives": [
+      "T1071.001"
+     ]
+    },
+    "blockable": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 2,
+     "false_positives": [],
+     "false_negatives": [
+      "104.131.44.150",
+      "94.192.225.46"
+     ]
+    },
+    "unread_rejections": 1,
+    "violations": 0,
+    "problem": "behavior_chain[3]: chưa đọc evidence ['ev-6b4123ba6c321cf17e9b', 'ev-05f18c9b14f3b59e6bc0', 'ev-b0f6a4be4420ff1e6145']; dùng get_evidence trước khi dẫn"
+   },
+   "agent": {
+    "seconds": 41.12,
+    "case_mode": "llm",
+    "ioc_mode": "partial",
+    "ioc_batches": 8,
+    "ioc_batches_ok": 7,
+    "calls": 38,
+    "tokens": 292348,
+    "steps": 12,
+    "evidence_read": 38,
+    "severity": {
+     "expected": "high",
+     "predicted": "medium",
+     "correct": false
+    },
+    "techniques": {
+     "tp": 4,
+     "fp": 1,
+     "fn": 0,
+     "false_positives": [
+      "T1016"
+     ],
+     "false_negatives": []
+    },
+    "blockable": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 5,
+     "false_positives": [],
+     "false_negatives": [
+      "104.131.44.150",
+      "162.241.208.52",
+      "167.71.10.37",
+      "200.51.94.251",
+      "94.192.225.46"
+     ]
+    },
+    "unread_rejections": 2,
+    "violations": 0,
+    "problem": null
+   }
+  },
+  "emotet-8": {
+   "rules": {
+    "seconds": 0.04,
+    "case_mode": "rule_based",
+    "ioc_mode": "rule_based",
+    "ioc_batches": 0,
+    "ioc_batches_ok": 0,
+    "calls": 0,
+    "tokens": 0,
+    "steps": 0,
+    "evidence_read": 0,
+    "severity": {
+     "expected": "medium",
+     "predicted": "medium",
+     "correct": true
+    },
+    "techniques": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 1,
+     "false_positives": [],
+     "false_negatives": [
+      "T1571"
+     ]
+    },
+    "blockable": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 5,
+     "false_positives": [],
+     "false_negatives": [
+      "118.69.11.81",
+      "190.202.229.74",
+      "70.39.251.94",
+      "87.230.25.43",
+      "94.23.62.116"
+     ]
+    },
+    "unread_rejections": 0,
+    "violations": 0,
+    "problem": null
+   },
+   "single_shot": {
+    "seconds": 12.75,
+    "case_mode": "llm",
+    "ioc_mode": "partial",
+    "ioc_batches": 10,
+    "ioc_batches_ok": 8,
+    "calls": 11,
+    "tokens": 76206,
+    "steps": 1,
+    "evidence_read": 19,
+    "severity": {
+     "expected": "medium",
+     "predicted": "medium",
+     "correct": true
+    },
+    "techniques": {
+     "tp": 0,
+     "fp": 1,
+     "fn": 1,
+     "false_positives": [
+      "T1071"
+     ],
+     "false_negatives": [
+      "T1571"
+     ]
+    },
+    "blockable": {
+     "tp": 4,
+     "fp": 0,
+     "fn": 1,
+     "false_positives": [],
+     "false_negatives": [
+      "94.23.62.116"
+     ]
+    },
+    "unread_rejections": 0,
+    "violations": 0,
+    "problem": null
+   },
+   "agent": {
+    "seconds": 29.69,
+    "case_mode": "llm",
+    "ioc_mode": "llm",
+    "ioc_batches": 10,
+    "ioc_batches_ok": 10,
+    "calls": 42,
+    "tokens": 264757,
+    "steps": 13,
+    "evidence_read": 17,
+    "severity": {
+     "expected": "medium",
+     "predicted": "medium",
+     "correct": true
+    },
+    "techniques": {
+     "tp": 0,
+     "fp": 2,
+     "fn": 1,
+     "false_positives": [
+      "T1071",
+      "T1547"
+     ],
+     "false_negatives": [
+      "T1571"
+     ]
+    },
+    "blockable": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 4,
+     "false_positives": [],
+     "false_negatives": [
+      "118.69.11.81",
+      "190.202.229.74",
+      "87.230.25.43",
+      "94.23.62.116"
+     ]
+    },
+    "unread_rejections": 3,
+    "violations": 0,
+    "problem": null
+   }
+  },
+  "redline-6": {
+   "rules": {
+    "seconds": 0.07,
+    "case_mode": "rule_based",
+    "ioc_mode": "rule_based",
+    "ioc_batches": 0,
+    "ioc_batches_ok": 0,
+    "calls": 0,
+    "tokens": 0,
+    "steps": 0,
+    "evidence_read": 0,
+    "severity": {
+     "expected": "high",
+     "predicted": "high",
+     "correct": true
+    },
+    "techniques": {
+     "tp": 4,
+     "fp": 0,
+     "fn": 0,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "blockable": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "unread_rejections": 0,
+    "violations": 0,
+    "problem": null
+   },
+   "single_shot": {
+    "seconds": 10.28,
+    "case_mode": "fallback",
+    "ioc_mode": "partial",
+    "ioc_batches": 8,
+    "ioc_batches_ok": 6,
+    "calls": 9,
+    "tokens": 73916,
+    "steps": 1,
+    "evidence_read": 25,
+    "severity": {
+     "expected": "high",
+     "predicted": "high",
+     "correct": true
+    },
+    "techniques": {
+     "tp": 4,
+     "fp": 0,
+     "fn": 0,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "blockable": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "unread_rejections": 1,
+    "violations": 0,
+    "problem": "behavior_chain[2]: chưa đọc evidence ['ev-466463c7bdd34094f4aa', 'ev-7c538bb967d1721e3d25', 'ev-4adeb5d00e95e6dd0a70']; dùng get_evidence trước khi dẫn"
+   },
+   "agent": {
+    "seconds": 24.34,
+    "case_mode": "llm",
+    "ioc_mode": "llm",
+    "ioc_batches": 8,
+    "ioc_batches_ok": 8,
+    "calls": 33,
+    "tokens": 246481,
+    "steps": 9,
+    "evidence_read": 32,
+    "severity": {
+     "expected": "high",
+     "predicted": "high",
+     "correct": true
+    },
+    "techniques": {
+     "tp": 4,
+     "fp": 2,
+     "fn": 0,
+     "false_positives": [
+      "T1071",
+      "T1555"
+     ],
+     "false_negatives": []
+    },
+    "blockable": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "false_positives": [],
+     "false_negatives": []
+    },
+    "unread_rejections": 4,
+    "violations": 0,
+    "problem": null
+   }
+  },
+  "redline-7": {
+   "rules": {
+    "seconds": 0.58,
+    "case_mode": "rule_based",
+    "ioc_mode": "rule_based",
+    "ioc_batches": 0,
+    "ioc_batches_ok": 0,
+    "calls": 0,
+    "tokens": 0,
+    "steps": 0,
+    "evidence_read": 0,
+    "severity": {
+     "expected": "high",
+     "predicted": "high",
+     "correct": true
+    },
+    "techniques": {
+     "tp": 12,
+     "fp": 2,
+     "fn": 2,
+     "false_positives": [
+      "T1016",
+      "T1036"
+     ],
+     "false_negatives": [
+      "T1071.001",
+      "T1176.001"
+     ]
+    },
+    "blockable": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 5,
+     "false_positives": [],
+     "false_negatives": [
+      "158.94.208.102",
+      "178.16.53.7",
+      "196.251.107.104",
+      "196.251.107.130",
+      "62.60.226.159"
+     ]
+    },
+    "unread_rejections": 0,
+    "violations": 0,
+    "problem": null
+   },
+   "single_shot": {
+    "seconds": 19.09,
+    "case_mode": "fallback",
+    "ioc_mode": "partial",
+    "ioc_batches": 15,
+    "ioc_batches_ok": 11,
+    "calls": 16,
+    "tokens": 123100,
+    "steps": 1,
+    "evidence_read": 45,
+    "severity": {
+     "expected": "high",
+     "predicted": "high",
+     "correct": true
+    },
+    "techniques": {
+     "tp": 12,
+     "fp": 2,
+     "fn": 2,
+     "false_positives": [
+      "T1016",
+      "T1036"
+     ],
+     "false_negatives": [
+      "T1071.001",
+      "T1176.001"
+     ]
+    },
+    "blockable": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 2,
+     "false_positives": [],
+     "false_negatives": [
+      "158.94.208.102",
+      "196.251.107.104"
+     ]
+    },
+    "unread_rejections": 1,
+    "violations": 0,
+    "problem": "behavior_chain[4]: chưa đọc evidence ['ev-50036251deba812085ca', 'ev-ef0bf67a95a080a9401d', 'ev-aff0f635305b81cb22ed']; dùng get_evidence trước khi dẫn"
+   },
+   "agent": {
+    "seconds": 46.17,
+    "case_mode": "llm",
+    "ioc_mode": "partial",
+    "ioc_batches": 15,
+    "ioc_batches_ok": 14,
+    "calls": 49,
+    "tokens": 397004,
+    "steps": 11,
+    "evidence_read": 73,
+    "severity": {
+     "expected": "high",
+     "predicted": "high",
+     "correct": true
+    },
+    "techniques": {
+     "tp": 12,
+     "fp": 2,
+     "fn": 2,
+     "false_positives": [
+      "T1016",
+      "T1036"
+     ],
+     "false_negatives": [
+      "T1071.001",
+      "T1176.001"
+     ]
+    },
+    "blockable": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 2,
+     "false_positives": [],
+     "false_negatives": [
+      "158.94.208.102",
+      "196.251.107.104"
+     ]
+    },
+    "unread_rejections": 2,
+    "violations": 0,
+    "problem": null
+   }
+  },
+  "redline-8": {
+   "rules": {
+    "seconds": 0.74,
+    "case_mode": "rule_based",
+    "ioc_mode": "rule_based",
+    "ioc_batches": 0,
+    "ioc_batches_ok": 0,
+    "calls": 0,
+    "tokens": 0,
+    "steps": 0,
+    "evidence_read": 0,
+    "severity": {
+     "expected": "high",
+     "predicted": "high",
+     "correct": true
+    },
+    "techniques": {
+     "tp": 7,
+     "fp": 2,
+     "fn": 3,
+     "false_positives": [
+      "T1016",
+      "T1112"
+     ],
+     "false_negatives": [
+      "T1071.001",
+      "T1105",
+      "T1176.001"
+     ]
+    },
+    "blockable": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 2,
+     "false_positives": [],
+     "false_negatives": [
+      "196.251.107.130",
+      "62.60.226.159"
+     ]
+    },
+    "unread_rejections": 0,
+    "violations": 0,
+    "problem": null
+   },
+   "single_shot": {
+    "seconds": 15.56,
+    "case_mode": "fallback",
+    "ioc_mode": "partial",
+    "ioc_batches": 15,
+    "ioc_batches_ok": 14,
+    "calls": 16,
+    "tokens": 132956,
+    "steps": 1,
+    "evidence_read": 32,
+    "severity": {
+     "expected": "high",
+     "predicted": "high",
+     "correct": true
+    },
+    "techniques": {
+     "tp": 7,
+     "fp": 2,
+     "fn": 3,
+     "false_positives": [
+      "T1016",
+      "T1112"
+     ],
+     "false_negatives": [
+      "T1071.001",
+      "T1105",
+      "T1176.001"
+     ]
+    },
+    "blockable": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 1,
+     "false_positives": [],
+     "false_negatives": [
+      "196.251.107.104"
+     ]
+    },
+    "unread_rejections": 1,
+    "violations": 0,
+    "problem": "behavior_chain[2]: chưa đọc evidence ['ev-d6c4c98bc5c22baa5fc6']; dùng get_evidence trước khi dẫn"
+   },
+   "agent": {
+    "seconds": 33.45,
+    "case_mode": "llm",
+    "ioc_mode": "llm",
+    "ioc_batches": 15,
+    "ioc_batches_ok": 15,
+    "calls": 44,
+    "tokens": 354449,
+    "steps": 10,
+    "evidence_read": 51,
+    "severity": {
+     "expected": "high",
+     "predicted": "high",
+     "correct": true
+    },
+    "techniques": {
+     "tp": 8,
+     "fp": 3,
+     "fn": 2,
+     "false_positives": [
+      "T1016",
+      "T1112",
+      "T1555"
+     ],
+     "false_negatives": [
+      "T1105",
+      "T1176.001"
+     ]
+    },
+    "blockable": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 1,
+     "false_positives": [],
+     "false_negatives": [
+      "196.251.107.104"
+     ]
+    },
+    "unread_rejections": 1,
+    "violations": 0,
+    "problem": null
+   }
+  },
+  "redline-9": {
+   "rules": {
+    "seconds": 0.57,
+    "case_mode": "rule_based",
+    "ioc_mode": "rule_based",
+    "ioc_batches": 0,
+    "ioc_batches_ok": 0,
+    "calls": 0,
+    "tokens": 0,
+    "steps": 0,
+    "evidence_read": 0,
+    "severity": {
+     "expected": "high",
+     "predicted": "high",
+     "correct": true
+    },
+    "techniques": {
+     "tp": 12,
+     "fp": 2,
+     "fn": 2,
+     "false_positives": [
+      "T1016",
+      "T1036"
+     ],
+     "false_negatives": [
+      "T1071.001",
+      "T1105"
+     ]
+    },
+    "blockable": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 5,
+     "false_positives": [],
+     "false_negatives": [
+      "158.94.208.102",
+      "178.16.53.7",
+      "196.251.107.104",
+      "196.251.107.130",
+      "62.60.226.159"
+     ]
+    },
+    "unread_rejections": 0,
+    "violations": 0,
+    "problem": null
+   },
+   "single_shot": {
+    "seconds": 20.28,
+    "case_mode": "fallback",
+    "ioc_mode": "partial",
+    "ioc_batches": 15,
+    "ioc_batches_ok": 10,
+    "calls": 16,
+    "tokens": 144584,
+    "steps": 1,
+    "evidence_read": 46,
+    "severity": {
+     "expected": "high",
+     "predicted": "high",
+     "correct": true
+    },
+    "techniques": {
+     "tp": 12,
+     "fp": 2,
+     "fn": 2,
+     "false_positives": [
+      "T1016",
+      "T1036"
+     ],
+     "false_negatives": [
+      "T1071.001",
+      "T1105"
+     ]
+    },
+    "blockable": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 4,
+     "false_positives": [],
+     "false_negatives": [
+      "158.94.208.102",
+      "196.251.107.104",
+      "196.251.107.130",
+      "62.60.226.159"
+     ]
+    },
+    "unread_rejections": 1,
+    "violations": 0,
+    "problem": "behavior_chain[5]: chưa đọc evidence ['ev-f91b1bffd88d90728084', 'ev-f8591b81578f6b26f98c', 'ev-2e06a9abeb926c781cef']; dùng get_evidence trước khi dẫn"
+   },
+   "agent": {
+    "seconds": 55.07,
+    "case_mode": "llm",
+    "ioc_mode": "partial",
+    "ioc_batches": 15,
+    "ioc_batches_ok": 14,
+    "calls": 57,
+    "tokens": 543614,
+    "steps": 12,
+    "evidence_read": 58,
+    "severity": {
+     "expected": "high",
+     "predicted": "high",
+     "correct": true
+    },
+    "techniques": {
+     "tp": 12,
+     "fp": 2,
+     "fn": 2,
+     "false_positives": [
+      "T1016",
+      "T1036"
+     ],
+     "false_negatives": [
+      "T1071.001",
+      "T1105"
+     ]
+    },
+    "blockable": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 2,
+     "false_positives": [],
+     "false_negatives": [
+      "158.94.208.102",
+      "196.251.107.104"
+     ]
+    },
+    "unread_rejections": 9,
+    "violations": 0,
+    "problem": null
+   }
+  },
+  "redline-10": {
+   "rules": {
+    "seconds": 0.64,
+    "case_mode": "rule_based",
+    "ioc_mode": "rule_based",
+    "ioc_batches": 0,
+    "ioc_batches_ok": 0,
+    "calls": 0,
+    "tokens": 0,
+    "steps": 0,
+    "evidence_read": 0,
+    "severity": {
+     "expected": "high",
+     "predicted": "high",
+     "correct": true
+    },
+    "techniques": {
+     "tp": 14,
+     "fp": 2,
+     "fn": 2,
+     "false_positives": [
+      "T1016",
+      "T1036"
+     ],
+     "false_negatives": [
+      "T1071.001",
+      "T1105"
+     ]
+    },
+    "blockable": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 5,
+     "false_positives": [],
+     "false_negatives": [
+      "158.94.208.102",
+      "178.16.53.7",
+      "196.251.107.104",
+      "196.251.107.130",
+      "62.60.226.159"
+     ]
+    },
+    "unread_rejections": 0,
+    "violations": 0,
+    "problem": null
+   },
+   "single_shot": {
+    "seconds": 15.3,
+    "case_mode": "fallback",
+    "ioc_mode": "partial",
+    "ioc_batches": 15,
+    "ioc_batches_ok": 11,
+    "calls": 16,
+    "tokens": 143251,
+    "steps": 1,
+    "evidence_read": 46,
+    "severity": {
+     "expected": "high",
+     "predicted": "high",
+     "correct": true
+    },
+    "techniques": {
+     "tp": 14,
+     "fp": 2,
+     "fn": 2,
+     "false_positives": [
+      "T1016",
+      "T1036"
+     ],
+     "false_negatives": [
+      "T1071.001",
+      "T1105"
+     ]
+    },
+    "blockable": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 5,
+     "false_positives": [],
+     "false_negatives": [
+      "158.94.208.102",
+      "178.16.53.7",
+      "196.251.107.104",
+      "196.251.107.130",
+      "62.60.226.159"
+     ]
+    },
+    "unread_rejections": 1,
+    "violations": 0,
+    "problem": "behavior_chain[2]: chưa đọc evidence ['ev-7083b33f3ae04deec7b3', 'ev-c571d0d29da0568e5868']; dùng get_evidence trước khi dẫn"
+   },
+   "agent": {
+    "seconds": 35.82,
+    "case_mode": "fallback",
+    "ioc_mode": "partial",
+    "ioc_batches": 15,
+    "ioc_batches_ok": 12,
+    "calls": 37,
+    "tokens": 283222,
+    "steps": 7,
+    "evidence_read": 57,
+    "severity": {
+     "expected": "high",
+     "predicted": "high",
+     "correct": true
+    },
+    "techniques": {
+     "tp": 14,
+     "fp": 2,
+     "fn": 2,
+     "false_positives": [
+      "T1016",
+      "T1036"
+     ],
+     "false_negatives": [
+      "T1071.001",
+      "T1105"
+     ]
+    },
+    "blockable": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 2,
+     "false_positives": [],
+     "false_negatives": [
+      "158.94.208.102",
+      "196.251.107.104"
+     ]
+    },
+    "unread_rejections": 4,
+    "violations": 0,
+    "problem": "402 Client Error: Payment Required for url: https://api.deepseek.com/chat/completions"
+   }
+  }
+ },
+ "shown": [
+  {
+   "id": "run-12-15-emotet-8-rules",
+   "case": "emotet-8",
+   "config": "rules",
+   "run_label": "Lần chạy 15/12 · Chỉ luật"
+  },
+  {
+   "id": "run-12-15-emotet-8-single-shot",
+   "case": "emotet-8",
+   "config": "single_shot",
+   "run_label": "Lần chạy 15/12 · LLM một lượt"
+  },
+  {
+   "id": "run-12-15-emotet-8-agent",
+   "case": "emotet-8",
+   "config": "agent",
+   "run_label": "Lần chạy 15/12 · AI Agent"
+  },
+  {
+   "id": "run-12-15-emotet-7-single-shot",
+   "case": "emotet-7",
+   "config": "single_shot",
+   "run_label": "Lần chạy 15/12 · LLM một lượt"
+  }
+ ]
+}

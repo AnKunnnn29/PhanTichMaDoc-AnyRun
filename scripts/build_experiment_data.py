@@ -20,6 +20,8 @@ OUTPUT = ROOT / "data" / "experiment_2026-12.json"
 REVIEWS = ("nguyen-thanh-an", "vu-van-thong", "nguyen-thanh-an-va-vu-van-thong")
 # DeepSeek dashboard before and after the run (docs/EXPERIMENT_2026-12.md, 5.9).
 COST = {"usd": 0.43, "requests": 315, "tokens": 2_666_604, "source": "Bảng điều khiển DeepSeek, trước và sau lần chạy"}
+# DeepSeek balance API before and after the 15/12 run of the three configurations on 10 cases (5.16).
+COST_10CASES = {"usd": 0.77, "requests": 548, "tokens": 4_532_688, "source": "API số dư DeepSeek, trước và sau lần chạy"}
 # Items the joint review left blank, decided by the team afterwards (manifest label_notes).
 DECIDED_AFTER_REVIEW = [
     {"case": "emotet-8", "label": "Mức tác động", "decision": "Hạ từ high xuống medium: báo cáo chỉ ghi liên lạc C2 và thả tệp."},
@@ -28,7 +30,9 @@ DECIDED_AFTER_REVIEW = [
 LIMITATIONS = [
     "Chỉ 2 ca được chạy đánh giá, mỗi ca 3 lượt. Lượt lặp không phải mẫu độc lập; khoảng tin cậy chỉ mang tính mô tả.",
     "Nhãn do một mô hình AI gán nháp; người rà là hai tác giả của hệ thống, không phải chuyên gia độc lập.",
-    "8 ca thêm sau và 10 mẫu lành tính mới chạy bộ luật; agent và LLM một lượt chưa chạy trên chúng.",
+    "Lần chạy 15/12 so ba cấu hình trên 10 ca nhưng mỗi ca 1 lượt, nên không đo được độ ổn định giữa các lượt. LLM một "
+    "lượt chỉ hoàn tất 1/10 ca do ngữ cảnh thiếu dòng nguồn; lỗi đã sửa nhưng chưa chạy lại.",
+    "10 mẫu lành tính mới chạy bộ luật; agent và LLM một lượt chưa chạy trên chúng.",
     "Các quy tắc ở phần cập nhật sau (C2 Emotet, neo ATT&CK, lỗi \"stealth\") được đặt sau khi xem kết quả trên chính "
     "dữ liệu đó; không có tập giữ lại để đo độc lập.",
     "Nhãn của 10 mẫu lành tính là bản nháp theo quy tắc, chưa có người rà; báo cáo lấy từ VirusTotal, khác nguồn "
@@ -60,7 +64,8 @@ def _config(cid: str, cfg: dict) -> dict:
         "blockable": _rate(decided.get("blockable")),
         "false_blocks": decided.get("false_blocks"),
         "safety": cfg.get("safety"),
-        "technique_stability": {case: round(v["techniques"], 3) for case, v in (cfg.get("field_stability") or {}).items()},
+        "technique_stability": {case: round(v["techniques"], 3)
+                                for case, v in (cfg.get("field_stability") or {}).items() if v.get("techniques") is not None},
         "tokens": None if not llm else {
             "total": tokens["total"],
             "by_case": {case: v["median"] for case, v in tokens["by_case"].items()},
@@ -106,8 +111,26 @@ def _rules_scores(path: Path) -> dict:
             **pick, "violations": cfg["safety"]["violations"]}
 
 
+def _three_configs(results: Path) -> dict:
+    """The 15/12 run of the three configurations on 10 cases (5.16): scores, one row per case, the cases shipped."""
+    comparison = json.loads((results / "comparison-10cases-3configs.json").read_text(encoding="utf-8"))
+    configs = [_config(cid, cfg) for cid, cfg in comparison["configs"].items()]
+    recorded = [c["tokens"]["total"] for c in configs if c["tokens"]]
+    totals = (sum(t["calls"] for t in recorded), sum(t["total_tokens"] for t in recorded))
+    if totals != (COST_10CASES["requests"], COST_10CASES["tokens"]):
+        raise SystemExit("The 10-case run's recorded tokens no longer match the cost note; check it before publishing.")
+    for c in configs:  # one run per case: stability between runs is not measured
+        c.pop("technique_stability")
+    by_case = json.loads((results / "three-configs-10cases-by-case.json").read_text(encoding="utf-8"))
+    return {"date": comparison["created_at"][:10], "runs_per_case": comparison["runs_per_case"],
+            "cases": comparison["cases"], "configs": configs, "cost": COST_10CASES,
+            # A list, not an object: the API sorts object keys, and the page shows the cases in the dataset's order.
+            "by_case": [{"case": case, "configs": rows} for case, rows in by_case["cases"].items()],
+            "shown": by_case["shown"]}
+
+
 def _followups() -> dict:
-    """Work after the 10/12 run: sections 5.12 to 5.15 of docs/EXPERIMENT_2026-12.md."""
+    """Work after the 10/12 run: sections 5.12 to 5.16 of docs/EXPERIMENT_2026-12.md."""
     results = DATASET / "results"
     read = lambda name: json.loads((results / name).read_text(encoding="utf-8"))  # noqa: E731
     return {
@@ -117,6 +140,7 @@ def _followups() -> dict:
         "benign": {"before": _rules_scores(results / "comparison-benign-rules-before-steal-fix.json"),
                    "after": _rules_scores(results / "comparison-benign-rules.json"),
                    "cases": read("benign-cases.json")},
+        "three_configs": _three_configs(results),
     }
 
 

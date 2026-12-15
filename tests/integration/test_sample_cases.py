@@ -11,6 +11,9 @@ IDS = {"sample-wannacry-0", "sample-redline-0", "sample-emotet-6", "sample-emote
        "sample-redline-6", "sample-redline-7", "sample-redline-8", "sample-redline-9", "sample-redline-10",
        *(f"sample-benign-{name}" for name in ("putty", "notepadpp", "git", "winscp", "keepass", "nodejs", "firefox",
                                                "thunderbird", "wireshark", "python"))}
+# Saved analyses of the 15/12 run, as the model produced them (scripts/export_three_config_run.py).
+RUN_IDS = {"run-12-15-emotet-8-rules", "run-12-15-emotet-8-single-shot", "run-12-15-emotet-8-agent",
+           "run-12-15-emotet-7-single-shot"}
 
 
 @pytest.fixture
@@ -24,7 +27,8 @@ def web(monkeypatch, tmp_path):
 def test_web_history_lists_every_sample_case(web):
     items = web.get("/api/history/local").get_json()["items"]
     samples = {item["id"]: item for item in items if item.get("sample")}
-    assert set(samples) == IDS
+    assert set(samples) == IDS | RUN_IDS
+    assert {i["id"] for i in samples.values() if i.get("run_label")} == RUN_IDS
     wannacry = samples["sample-wannacry-0"]
     assert wannacry["malware_name"] == "WannaCry" and wannacry["summary"]["source"] == "sample:wannacry-0"
     assert "payload" not in wannacry
@@ -58,15 +62,25 @@ def test_local_app_does_not_list_samples(monkeypatch):
     assert sample_cases.list_samples() == [] and sample_cases.load_sample("sample-redline-0") is None
     monkeypatch.setenv("IR_SAMPLE_CASES", "1")
     listed = sample_cases.list_samples()
-    assert sum(1 for i in listed if i.get("sample")) == len(IDS) and sum(1 for i in listed if i.get("archived")) == _history_count()
+    assert sum(1 for i in listed if i.get("sample")) == len(IDS | RUN_IDS) and sum(1 for i in listed if i.get("archived")) == _history_count()
 
 
 def test_shipped_files_carry_no_local_path():
     from pathlib import Path
     root = Path(__file__).resolve().parents[2]
-    for path in [*sample_cases.SAMPLE_DIR.iterdir(), *sample_cases.HISTORY_DIR.iterdir()]:
+    folders = (sample_cases.SAMPLE_DIR, sample_cases.HISTORY_DIR, sample_cases.RUN_DIR)
+    for path in [p for folder in folders for p in folder.iterdir()]:
         text = gzip.decompress(path.read_bytes()).decode("utf-8") if path.suffix == ".gz" else path.read_text(encoding="utf-8")
         assert str(root) not in text and str(root).replace("\\", "\\\\") not in text and str(Path.home()).replace("\\", "\\\\") not in text, path.name
+
+
+def test_run_cases_open_as_the_model_left_them(web):
+    agent = web.get("/api/history/local/run-12-15-emotet-8-agent").get_json()["data"]
+    assert agent["case_id"] == "run-12-15-emotet-8-agent"
+    assert agent["case_agent"]["mode"] == "llm" and agent["case_agent"]["steps_used"] == 13
+    rejected = web.get("/api/history/local/run-12-15-emotet-7-single-shot").get_json()["data"]["case_agent"]
+    assert rejected["mode"] == "fallback" and rejected["tool_trace"][0]["status"] == "rejected"
+    assert web.get("/api/cases/run-12-15-emotet-8-agent").status_code == 200
 
 
 def _history_count():

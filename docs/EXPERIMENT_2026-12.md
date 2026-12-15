@@ -550,7 +550,8 @@ nhau ở cả ba cấu hình: nhóm tác động P/R 100%/92%, đích được �
   mô hình: cả 23 mã từng bị từ chối nay đều được tính là đã đọc, và không còn evidence nào chỉ được nêu mã; phần thêm lớn
   nhất khoảng 26.000 ký tự (`wannacry-0`). AI Agent không đổi. Chưa có số liệu sau khi sửa: muốn có thì phải chạy lại LLM
   một lượt (ước tính khoảng 0,3 USD).
-- **AI Agent hoàn tất phần đánh giá hồ sơ ở 9/10 ca.** Ca còn lại (`redline-10`) gặp lỗi HTTP từ nhà cung cấp. Báo cáo
+- **AI Agent hoàn tất phần đánh giá hồ sơ ở 9/10 ca.** Ca còn lại (`redline-10`, ca cuối của lần chạy) nhận lỗi HTTP 402
+  (Payment Required) từ DeepSeek ở cả phần IOC lẫn phần hồ sơ, dù số dư sau lần chạy còn 0,30 USD; chưa rõ nguyên nhân. Báo cáo
   đếm 40 lần agent bị từ chối vì dẫn evidence chưa đọc; agent nhiều bước có thể đọc thêm rồi nộp lại. Không lượt nào
   vi phạm an toàn.
 - **Mức tác động của agent trùng với bộ luật ở cả 9 ca hoàn tất**, gồm hai ca Emotet lệch nhãn như luật (mục 5.13).
@@ -563,6 +564,10 @@ nhau ở cả ba cấu hình: nhóm tác động P/R 100%/92%, đích được �
   xếp nhầm đích cấm chặn. Phần này chỉ tính 6 ca agent hoàn tất phần IOC.
 - Mỗi ca 1 lượt, nên không đo được độ ổn định giữa các lượt. Các quy tắc ở mục 5.13–5.14 được đặt sau khi xem kết quả
   trên chính 10 ca này.
+- **Trên web.** `python scripts/export_three_config_run.py reports/eval-2026-12-10cases-llm` ghi bảng từng ca
+  (`datasets/eval-2026-12/results/three-configs-10cases-by-case.json`) và 4 hồ sơ đã lưu của lần chạy vào
+  `data/run_cases/` (emotet-8 ở cả ba cấu hình, emotet-7 của LLM một lượt bị từ chối). Trang "Kết quả thực nghiệm" hiện
+  từng cấu hình theo từng ca, có nút mở các hồ sơ đó như mô hình đã trả về, rồi mới đến bảng tổng kết.
 
 ## 6. Giới hạn
 

@@ -1,7 +1,8 @@
 """Read-only cases shipped with the app for the web deployment.
 
-Two collections: the evaluation's sample cases (data/sample_cases, scripts/build_sample_cases.py) and a snapshot of
-the local app's own history (data/local_history, scripts/export_local_history.py). The web deployment keeps history
+Three collections: the evaluation's sample cases (data/sample_cases, scripts/build_sample_cases.py), a snapshot of
+the local app's own history (data/local_history, scripts/export_local_history.py) and saved analyses of one evaluation
+run, as the model produced them (data/run_cases, scripts/export_three_config_run.py). The web deployment keeps history
 per browser in a temporary folder, so both are listed there for every visitor. The local app does not list them
 unless IR_SAMPLE_CASES=1: its own history already holds the real analyses.
 """
@@ -18,7 +19,9 @@ from ir_workspace.storage.runtime_storage import cloud_mode
 
 SAMPLE_DIR = PROJECT_ROOT / "data" / "sample_cases"
 HISTORY_DIR = PROJECT_ROOT / "data" / "local_history"
-_COLLECTIONS = ((SAMPLE_DIR, re.compile(r"sample-[a-z0-9-]{1,40}")), (HISTORY_DIR, re.compile(r"history-\d{3,5}")))
+RUN_DIR = PROJECT_ROOT / "data" / "run_cases"
+_COLLECTIONS = ((SAMPLE_DIR, re.compile(r"sample-[a-z0-9-]{1,40}")), (HISTORY_DIR, re.compile(r"history-\d{3,5}")),
+                (RUN_DIR, re.compile(r"run-[a-z0-9-]{1,60}")))
 
 
 def enabled() -> bool:

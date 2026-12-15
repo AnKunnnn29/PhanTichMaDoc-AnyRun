@@ -156,10 +156,105 @@ function expFollowBenign(b) {
     + expTable(['Mẫu', 'Sandbox', 'Evidence', 'Đích mạng', 'Verdict sandbox', 'Mức tác động', 'Báo nhầm (sau sửa)', 'Báo nhầm (lần đầu)'], cases));
 }
 
+// ── The 15/12 run of the three configurations on 10 cases (5.16): each configuration case by case, then the summary.
+const EXP_CONFIG_NOTES = {
+  rules: 'Bộ luật tất định, không gọi mô hình. Kế hoạch ứng phó và danh sách chặn của cả ba cấu hình đều do bộ luật dựng.',
+  single_shot: 'Cùng mô hình và bộ kiểm chứng, nhưng mỗi nhóm IOC và phần đánh giá hồ sơ chỉ được gọi mô hình một lần với '
+    + 'ngữ cảnh soạn sẵn. Nhận định dẫn evidence chưa đọc bị từ chối và không được nộp lại, nên hồ sơ dùng kết quả của bộ luật.',
+  agent: 'Agent IOC đọc từng nhóm 8 IOC (tối đa 6 bước); agent điều tra gọi công cụ tối đa 16 bước, đọc evidence rồi nộp '
+    + 'nhận định; bị từ chối thì đọc thêm và nộp lại.',
+};
+
+function expSec(value) { return Number(value).toFixed(1).replace('.', ','); }
+
+function expTechCell(t) {
+  return t ? `${t.tp} / ${t.fp} / ${t.fn}` : '—';
+}
+
+function expProblem(text) {
+  if (!text) return '';
+  const unread = text.match(/^(behavior_chain\[\d+\]|[a-z_]+(?:\[\d+\])?): chưa đọc evidence \[([^\]]*)\]/);
+  if (unread) return `Từ chối: ${unread[1]} dẫn ${unread[2].split(',').length} evidence chưa đọc`;
+  if (/\b402\b/.test(text)) return 'Lỗi HTTP 402 (Payment Required) từ nhà cung cấp';
+  return text;
+}
+
+function expRunButtons(shown, config) {
+  const own = shown.filter(s => s.config === config);
+  if (!own.length) return '';
+  return `<div class="exp-actions">${own.map(s => `<button class="btn btn-outline" type="button" `
+    + `onclick="analyzeLocalHistory('${encodeURIComponent(s.id)}')">Mở hồ sơ ${expEsc(s.case)}</button>`).join('')}</div>`;
+}
+
+function expConfigCases(t, config) {
+  const llm = config !== 'rules';
+  const rows = t.by_case.map(({case: id, configs}) => {
+    const r = configs[config];
+    const sev = `${expEsc(r.severity.predicted)} / ${expEsc(r.severity.expected)}${r.severity.correct ? '' : ' <span class="exp-tag">lệch</span>'}`;
+    const mode = r.case_mode === 'llm' ? '<span class="exp-tag exp-tag-on">Mô hình</span>' : '<span class="exp-tag">Dùng luật</span>';
+    const block = r.blockable ? `${r.blockable.tp}/${r.blockable.tp + r.blockable.fn}` : '—';
+    const cells = [`<th scope="row">${expEsc(id)}</th>`];
+    if (llm) cells.push(`<td>${mode}</td>`);
+    cells.push(`<td>${expSec(r.seconds)}</td>`);
+    if (llm) {
+      cells.push(`<td>${r.ioc_batches_ok}/${r.ioc_batches}</td>`, `<td>${expNum(r.calls)} / ${expNum(r.tokens)}</td>`,
+        `<td>${r.steps} / ${r.evidence_read}</td>`);
+    }
+    cells.push(`<td>${sev}</td>`, `<td>${expTechCell(r.techniques)}</td>`, `<td>${block}</td>`);
+    if (llm) cells.push(`<td class="exp-wrap">${expEsc(expProblem(r.problem))}</td>`);
+    return `<tr>${cells.join('')}</tr>`;
+  });
+  const head = llm
+    ? ['Ca', 'Đánh giá hồ sơ', 'Thời gian (s)', 'Nhóm IOC chấp nhận', 'Lượt gọi / token', 'Bước / evidence đã đọc',
+      'Mức tác động (ra / nhãn)', 'ATT&CK đúng / thừa / thiếu', 'Đích cần chặn xếp high+', 'Lý do dùng luật']
+    : ['Ca', 'Thời gian (s)', 'Mức tác động (ra / nhãn)', 'ATT&CK đúng / thừa / thiếu', 'Đích cần chặn xếp high+'];
+  return expCard(`${t.configs.find(c => c.id === config).title}: từng ca`,
+    expNote(EXP_CONFIG_NOTES[config]) + expTable(head, rows) + expRunButtons(t.shown, config));
+}
+
+function expThreeSummary(t) {
+  const enough = c => !c.llm || ((c.parts || {}).case_completed_runs || 0) > 1;
+  const decisions = t.configs.map(c => {
+    const done = c.llm ? ` <small class="exp-ci">(${(c.parts || {}).case_completed_runs || 0} ca hoàn tất)</small>` : '';
+    const sev = c.severity ? `${expRatio(c.severity.correct, c.severity.total)}` : '—';
+    const tech = enough(c) ? `${expRate(c.techniques, 'precision')}${expRate(c.techniques, 'recall')}` : '<td colspan="2">Không đủ dữ liệu</td>';
+    const blocks = c.false_blocks ? c.false_blocks.count : '—';
+    return `<tr><th scope="row">${expEsc(c.title)}${done}</th><td>${sev}</td>${tech}`
+      + `${expRate(c.blockable, 'precision')}${expRate(c.blockable, 'recall')}<td>${blocks}</td><td>${(c.safety || {}).violations ?? '—'}</td></tr>`;
+  });
+  const tokens = t.configs.filter(c => c.tokens).map(c => `${c.title}: ${expNum(c.tokens.total.calls)} lượt gọi, ${expNum(c.tokens.total.total_tokens)} token`);
+  return expCard('Tổng kết ba cấu hình trên 10 ca',
+    expTable(['Cấu hình', 'Thời gian trung vị / lớn nhất (s)', 'Phải dùng kết quả luật', 'Phần IOC hoàn tất', 'Nhóm IOC được chấp nhận', 'Đánh giá hồ sơ hoàn tất'],
+      t.configs.map(c => {
+        const p = c.parts || {};
+        return `<tr><th scope="row">${expEsc(c.title)}</th><td>${expSec(c.seconds.median)} / ${expSec(c.seconds.max)}</td>`
+          + `<td>${expRatio(c.fallback.runs, c.runs)}</td><td>${c.llm ? expRatio(p.ioc_completed_runs, c.runs) : '—'}</td>`
+          + `<td>${c.llm ? `${expRatio(p.ioc_batches_ok, p.ioc_batches)} (${expPct(p.ioc_batches_ok / p.ioc_batches)})` : '—'}</td>`
+          + `<td>${c.llm ? expRatio(p.case_completed_runs, c.runs) : '—'}</td></tr>`;
+      }))
+    + expTable(['Cấu hình', 'Mức tác động đúng', 'ATT&CK precision', 'ATT&CK recall', 'Đích cần chặn precision', 'Đích cần chặn recall', 'Chặn nhầm', 'Vi phạm an toàn'], decisions)
+    + expNote(`Chi phí ${String(t.cost.usd).replace('.', ',')} USD (${expEsc(t.cost.source)}); ${tokens.join('; ')}. `
+      + 'Danh sách chặn và nhóm tác động trong kế hoạch ứng phó do bộ luật dựng nên giống nhau ở cả ba cấu hình. '
+      + 'Cột đích cần chặn chấm theo mức mà phần nhận định IOC gán (high hoặc critical), chỉ tính các ca hoàn tất phần IOC.')
+    + expNote('LLM một lượt bị từ chối ở 9/10 ca vì ngữ cảnh nêu mã evidence mà không kèm dòng nguồn, nên không được tính là đã đọc. '
+      + 'Lỗi đã sửa sau khi xem kết quả (ngữ cảnh nay kèm dòng nguồn của mọi evidence được nêu mã) nhưng chưa chạy lại, '
+      + 'nên bảng này không cho phép kết luận về chất lượng của LLM một lượt. Mỗi ca 1 lượt: không đo được độ ổn định.'));
+}
+
+function expFollowThree(t) {
+  if (!t) return '';
+  return `<h3 class="exp-section">Ba cấu hình trên ${t.cases} ca (${expEsc(t.date.split('-').reverse().slice(0, 2).join('/'))})</h3>`
+    + expNote(`Cả ba cấu hình chạy trên ${t.cases} ca có nhãn, mỗi ca ${t.runs_per_case} lượt, deepseek-flash, tắt tra cứu mạng. `
+      + 'Từng cấu hình được trình bày theo từng ca trước; nút “Mở hồ sơ” mở đúng kết quả đã lưu của lần chạy, không gọi lại mô hình. '
+      + 'emotet-8 là ca duy nhất cả ba cấu hình đều hoàn tất phần đánh giá hồ sơ.')
+    + ['rules', 'single_shot', 'agent'].map(id => expConfigCases(t, id)).join('') + expThreeSummary(t);
+}
+
 function expFollowups(f) {
   if (!f) return '';
   return '<h3 class="exp-section">Cập nhật sau lần chạy 10/12</h3>'
-    + expFollowC2(f.c2_rules) + expFollowAnchor(f.attack_anchor) + expFollowBenign(f.benign);
+    + expFollowC2(f.c2_rules) + expFollowAnchor(f.attack_anchor) + expFollowBenign(f.benign)
+    + expFollowThree(f.three_configs);
 }
 
 function expRender(data) {
