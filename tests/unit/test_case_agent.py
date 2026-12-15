@@ -95,6 +95,40 @@ def test_single_shot_cannot_execute_model_requested_tools(monkeypatch, wannacry)
     assert len(calls) == 1 and case['mode'] == 'fallback' and not case['external_lookups']
 
 
+def test_single_shot_context_carries_the_source_row_of_every_evidence_it_names(monkeypatch):
+    # The one-call configuration cannot read more later, so any evidence it was shown must count as read.
+    # Process-story artifacts and ATT&CK candidates name evidence without its source row (12/2026 run, 5.16).
+    import re
+    from ir_workspace.ai.case_agent import _single_shot_context
+    result, playbook = run_pipeline(copy.deepcopy(DEMO_WANNACRY_REPORT), copy.deepcopy(DEMO_WANNACRY_IOC))
+    research = result.research
+    actions = [{k: v for k, v in asdict(a).items() if k in {"id", "title", "phase", "category", "priority",
+                                                             "response_profile", "objective", "evidence_ids"}}
+               for a in playbook.actions]
+    tools = CaseTools(research["evidence_bundle"], research["behavior_chain"], research["mitre_mappings"], actions,
+                      {"verdict": result.threat_info.verdict}, research["network_profiles"],
+                      research["impact_analysis"],
+                      {k: research.get(k) for k in ("process_story", "family_expectations", "static_profile")})
+    context = _single_shot_context(tools)
+    named = set(re.findall(r"ev-[0-9a-f]{20}", " ".join(context.values()))) & tools.evidence.keys()
+    assert named and named <= tools.seen
+
+
+def test_single_shot_still_rejects_evidence_it_was_never_shown(monkeypatch, wannacry):
+    import json
+    import re
+    bundle, behavior, mappings, actions, threat, _ = wannacry
+    monkeypatch.setenv('AGENT_STRATEGY', 'single_shot')
+    def answer(messages):
+        shown = set(re.findall(r"ev-[0-9a-f]{20}", messages[1]['content']))
+        hidden = [e['id'] for e in bundle['evidence'] if e['id'] not in shown][:1]
+        assert hidden
+        return {'tool': 'submit_assessment', 'assessment': valid_assessment(bundle, actions, hidden)}
+    scripted(monkeypatch, [answer])
+    case = investigate_case(bundle, behavior, mappings, actions, threat)
+    assert case['mode'] == 'fallback' and 'chưa đọc evidence' in case['tool_trace'][0]['reason']
+
+
 def test_pipeline_attaches_agent_decision_to_every_action(wannacry):
     *_, playbook = wannacry
     assert all(a.agent_decision in {"recommend", "defer"} and a.agent_rationale for a in playbook.actions)

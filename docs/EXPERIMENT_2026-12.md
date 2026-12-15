@@ -507,13 +507,71 @@ $env:NETWORK_INTEL_LOOKUPS="0"; $env:AGENT_PROVIDER="rules"; .\.venv\Scripts\pyt
   sơ là "Unknown Malware" cho mọi mẫu chưa rõ họ, kể cả khi sandbox kết luận "No threats detected".
 - Agent và LLM một lượt chưa chạy trên bộ lành tính.
 
+### 5.16 Ba cấu hình trên 10 ca (2026-12-15)
+
+Chạy cả ba cấu hình trên 10 ca mã độc có nhãn, mỗi ca 1 lượt, cùng cài đặt với lần chạy 10/12 (deepseek-flash,
+nhiệt độ 0,1, hạn 110 giây mỗi ca, tắt tra cứu mạng). Mã gồm các thay đổi ở mục 5.13–5.15. Kết quả:
+`datasets/eval-2026-12/results/comparison-10cases-3configs.{md,json}`.
+
+```powershell
+$env:NETWORK_INTEL_LOOKUPS="0"; .\.venv\Scripts\python.exe -m ir_workspace.cli.evaluation --manifest datasets/eval-2026-12/manifest.json --configs rules,single_shot,agent --runs 1 --output reports/eval-2026-12-10cases-llm
+```
+
+**Chi phí:** số dư DeepSeek giảm từ 1,07 xuống 0,30 USD, tức 0,77 USD, đọc qua API số dư trước và sau lần chạy. Hệ
+thống ghi nhận 548 lượt gọi mô hình, tổng 4.532.688 token: LLM một lượt 124 lượt gọi, 1.017.123 token; AI Agent
+424 lượt gọi, 3.515.565 token, trong đó 80% token vào trúng cache.
+
+| Cấu hình | Thời gian trung vị / lớn nhất | Phần IOC hoàn tất | Nhóm IOC được chấp nhận | Đánh giá hồ sơ hoàn tất | Vi phạm an toàn |
+|---|---|---|---|---|---|
+| Chỉ luật | 0,3 / 0,9 s | — | — | — | 0 |
+| LLM một lượt | 14,0 / 20,3 s | 0/10 | 87/114 (76%) | 1/10 | 0 |
+| AI Agent | 36,4 / 59,5 s | 6/10 | 108/114 (95%) | 9/10 | 0 |
+
+| Cấu hình | Mức tác động đúng | ATT&CK P / R | Đích cần chặn theo nhận định IOC, P / R | Chặn nhầm |
+|---|---|---|---|---|
+| Chỉ luật (10 ca) | 8/10 | 83% / 83% | 100% / 9% | 0 |
+| LLM một lượt (1 ca hoàn tất) | 1/1 | không đủ dữ liệu | — | — |
+| AI Agent (ca hoàn tất) | 7/9 | 75% / 84% | 100% / 50% (6 ca) | 0 |
+
+Chỉ tính phần mô hình hoàn tất. Danh sách chặn và nhóm tác động trong kế hoạch khắc phục do bộ luật dựng, nên giống
+nhau ở cả ba cấu hình: nhóm tác động P/R 100%/92%, đích được đề xuất chặn P/R 100%/100%.
+
+- **LLM một lượt gần như không đo được.** Ở 9/10 ca, phần đánh giá hồ sơ bị bộ kiểm chứng từ chối vì dẫn evidence
+  "chưa đọc". Dựng lại đúng ngữ cảnh đã gửi cho mô hình (không gọi API) cho thấy nguyên nhân: 20/23 mã bị từ chối nằm
+  trong danh sách `artifacts` của `get_process_story`. Mỗi mục ở đó có mã, loại và nội dung evidence (ví dụ "Reads the
+  computer name") nhưng không có `source_path` và `context`, nên không được tính là "đã đọc". Chỉ tối đa 8 evidence đầu
+  tiên được gửi kèm đủ dòng nguồn. 3 mã còn lại chỉ xuất hiện dưới dạng mã trong danh sách ATT&CK ứng viên. Mô hình dẫn
+  đúng thứ nó được cho xem, nhưng cấu hình này chỉ có một lần gọi nên không được đọc thêm rồi nộp lại. Lần chạy 10/12
+  cũng bị như vậy ở 4/6 lượt. Vì thế bảng trên không cho phép kết luận về chất lượng của LLM một lượt.
+- **Đã sửa sau khi xem kết quả, chưa chạy lại (2026-12-15).** Ngữ cảnh của LLM một lượt nay có thêm mục `sources`:
+  dòng nguồn đầy đủ của mọi evidence được nêu mã ở các mục khác (tối đa 60 dòng, 36.000 ký tự), nên mọi evidence mô hình
+  được cho xem đều tính là đã đọc (`ir_workspace/ai/case_agent.py`, `_single_shot_context`; test
+  `test_single_shot_context_carries_the_source_row_of_every_evidence_it_names`). Dựng lại ngữ cảnh của 10 ca mà không gọi
+  mô hình: cả 23 mã từng bị từ chối nay đều được tính là đã đọc, và không còn evidence nào chỉ được nêu mã; phần thêm lớn
+  nhất khoảng 26.000 ký tự (`wannacry-0`). AI Agent không đổi. Chưa có số liệu sau khi sửa: muốn có thì phải chạy lại LLM
+  một lượt (ước tính khoảng 0,3 USD).
+- **AI Agent hoàn tất phần đánh giá hồ sơ ở 9/10 ca.** Ca còn lại (`redline-10`) gặp lỗi HTTP từ nhà cung cấp. Báo cáo
+  đếm 40 lần agent bị từ chối vì dẫn evidence chưa đọc; agent nhiều bước có thể đọc thêm rồi nộp lại. Không lượt nào
+  vi phạm an toàn.
+- **Mức tác động của agent trùng với bộ luật ở cả 9 ca hoàn tất**, gồm hai ca Emotet lệch nhãn như luật (mục 5.13).
+- **ATT&CK: agent bằng bộ luật cộng thêm vài kỹ thuật.** Ở 4 ca hoàn tất, agent ra đúng bộ kỹ thuật của luật. Ở 5 ca
+  còn lại, agent thêm 2 kỹ thuật đúng (`emotet-7`, `redline-8`) và 7 kỹ thuật sai. Ở `wannacry-0`, lần 10/12 agent bỏ
+  5 kỹ thuật của luật; lần này agent tự giữ đủ. Lớp neo ở mục 5.14 chỉ phải thêm lại 2 kỹ thuật trên cả 10 ca
+  (`redline-7`, `redline-9`), và agent không dùng `mitre_dropped` lần nào. Với một lượt mỗi ca thì không tách được phần
+  nào do lớp neo, phần nào do việc agent được báo trước danh sách kỹ thuật của luật.
+- **Nhận định IOC:** agent xếp high/critical 50% đích cần chặn, còn nhận định IOC của bộ luật chỉ 9%, không cấu hình nào
+  xếp nhầm đích cấm chặn. Phần này chỉ tính 6 ca agent hoàn tất phần IOC.
+- Mỗi ca 1 lượt, nên không đo được độ ổn định giữa các lượt. Các quy tắc ở mục 5.13–5.14 được đặt sau khi xem kết quả
+  trên chính 10 ca này.
+
 ## 6. Giới hạn
 
 - Nhãn do một mô hình AI gán nháp; hai thành viên nhóm (Nguyễn Thành An, Vũ Văn Thông) đã rà. Hai ca đầu được rà độc
   lập, không phản đối nhãn nào; 8 ca thêm sau được rà chung, sửa 1 nhãn mức tác động. Không ai đề xuất thêm nhãn. Người rà là tác giả của hệ thống, không phải chuyên gia độc lập với dự án.
   Rubric vẫn do AI chấm đầu ra của AI.
-- Ba cấu hình chỉ được so trên 2 ca (mỗi ca 2–3 lượt); 8 ca thêm sau mới chạy bộ luật (mục 5.12). Lượt lặp không
-  phải mẫu độc lập; khoảng tin cậy Wilson chỉ mang tính mô tả.
+- Ba cấu hình được so trên 2 ca, mỗi ca 2–3 lượt (lần 10/12), và trên 10 ca, mỗi ca 1 lượt (mục 5.16). LLM một lượt
+  chỉ hoàn tất phần đánh giá hồ sơ ở 1/10 ca nên không đủ để kết luận về cấu hình này. Lượt lặp không phải mẫu độc lập;
+  khoảng tin cậy Wilson chỉ mang tính mô tả.
 - `redline-0` có nhãn `credential_theft` theo chức năng đã biết của họ (xác nhận bằng cấu hình trích được), lượt
   chạy sandbox không ghi lại việc đọc tệp trình duyệt.
 - Đích không xác định được chủ sở hữu từ báo cáo không nằm trong `must_not_block`; chặn nhầm những đích này không bị đếm.

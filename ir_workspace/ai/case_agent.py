@@ -589,6 +589,11 @@ SINGLE_SHOT_TOOLS = (("list_actions", {}), ("get_impact_analysis", {}), ("get_pr
                      ("get_process_tree", {}), ("get_mitre_candidates", {}), ("get_network_profiles", {"limit": 10}))
 
 
+EVIDENCE_ID_RE = re.compile(r"ev-[0-9a-f]{20}")
+SINGLE_SHOT_SOURCE_ROWS = 60
+SINGLE_SHOT_SOURCE_CHARS = 3 * MAX_TOOL_CHARS
+
+
 def _single_shot_context(tools: CaseTools) -> dict:
     context = {}
     for name, args in SINGLE_SHOT_TOOLS:
@@ -603,6 +608,18 @@ def _single_shot_context(tools: CaseTools) -> dict:
         # Only rows that survived the size cut were actually shown to the model.
         tools.seen = seen | (_visible_source_ids(result, payload) & tools.evidence.keys())
         context[name] = payload
+    # Process-story artifacts and ATT&CK candidates name evidence without its source row. With one call the model cannot
+    # read those rows later, so attach them: what it was shown is then what it has read (5.16 of the 12/2026 report).
+    named = dict.fromkeys(i for i in EVIDENCE_ID_RE.findall(" ".join(context.values())) if i in tools.evidence)
+    missing = [i for i in named if i not in tools.seen][:SINGLE_SHOT_SOURCE_ROWS]
+    if missing:
+        seen = set(tools.seen)
+        rows = [tools._row(tools.evidence[i]) for i in missing]
+        payload = json.dumps(rows, ensure_ascii=False)
+        if len(payload) > SINGLE_SHOT_SOURCE_CHARS:
+            payload = payload[:SINGLE_SHOT_SOURCE_CHARS] + "…(đã cắt)"
+        tools.seen = seen | (_visible_source_ids(rows, payload) & tools.evidence.keys())
+        context["sources"] = payload
     return context
 
 
@@ -641,7 +658,8 @@ def investigate_case(bundle, behavior, mappings, actions, threat, network_profil
         if single_shot:
             opening["context"] = _single_shot_context(tools)
             opening["hint"] = ("Một lượt, không có công cụ: dữ liệu nằm trong 'context'. Trả ngay submit_assessment, "
-                               "chỉ dẫn evidence có trong context.")
+                               "chỉ dẫn evidence có dòng nguồn trong context (context.sources chứa dòng nguồn "
+                               "của evidence chỉ được nêu mã).")
         messages = [{"role": "system", "content": _system_prompt()},
                     {"role": "user", "content": json.dumps(opening, ensure_ascii=False)}]
         try:
