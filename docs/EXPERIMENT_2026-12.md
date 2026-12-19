@@ -443,8 +443,7 @@ thuật nào của luật: recall cao nhất, precision thấp nhất mà cơ ch
 
 ### 5.15 Mẫu đối chứng lành tính (2026-12-11)
 
-Mục đích: đo xem hệ thống báo động nhầm bao nhiêu khi đầu vào là phần mềm sạch. Đây là bước 3 còn thiếu của
-`docs/MULTI_SANDBOX_PLAN.md`.
+Mục đích: đo xem hệ thống báo động nhầm bao nhiêu khi đầu vào là phần mềm sạch. Đây là bước đối chứng lành tính của kế hoạch đối chiếu đa sandbox.
 
 **Nguồn.** Nhóm chọn VirusTotal thay cho Any.Run vì lấy tự động được. Đổi lại, báo cáo khác nguồn với 10 ca mã độc nên
 quy tắc dựa trên chỉ báo riêng của Any.Run (`knownThreat`, uy tín `whitelisted`, mục 5.13) không được thử ở đây.

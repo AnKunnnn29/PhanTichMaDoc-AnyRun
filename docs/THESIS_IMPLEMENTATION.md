@@ -100,7 +100,7 @@ Mỗi cấu hình/lượt có payload, `summary.json`, `results.md`, `manual_rev
 
 Điểm IOC, tác động, ATT&CK và danh sách chặn đo phần luật dùng chung; dùng rubric để chấm riêng phần diễn giải và quyết định của LLM. Các lần lặp cùng mẫu không phải mẫu độc lập; khoảng tin cậy gộp chỉ mang tính mô tả. Muốn so sánh chất lượng, cần báo cáo số mẫu độc lập và nhãn do người chấm xác nhận.
 
-Đợt kiểm tra ngày 17/11/2026 trên hai báo cáo công khai đã lưu có 18 lượt (3 cấu hình × 3 lần × 2 mẫu). Cả 12 lượt LLM gặp DeepSeek HTTP 402 và dùng quy tắc dự phòng; chưa có kết quả so sánh chất lượng LLM. Giữ DeepSeek và chạy lại sau theo quyết định của người dùng. Xem [biên bản tiến độ](PROGRESS_2026-11-17.md).
+Đợt kiểm tra ngày 17/11/2026 trên hai báo cáo công khai đã lưu có 18 lượt (3 cấu hình × 3 lần × 2 mẫu). Cả 12 lượt LLM gặp DeepSeek HTTP 402 và dùng quy tắc dự phòng; chưa có kết quả so sánh chất lượng LLM. Giữ DeepSeek và chạy lại sau theo quyết định của người dùng.
 
 `evaluation.py --demo` ghi `reports/evaluation/summary.json`, một JSON mỗi ca và `manual_review.csv`.
 Demo không có nhãn độc lập nên `extraction` là null; không tự tạo ground truth từ parser đang được chấm.
