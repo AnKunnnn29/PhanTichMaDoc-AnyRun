@@ -31,15 +31,16 @@
   const nm = name => { const t = String(name || 'tiến trình'); return t.length > 26 ? `${t.slice(0, 8)}…${t.slice(-8)}` : t; };
   const short = (text, n = 120) => (String(text || '').length > n ? String(text).slice(0, n - 1) + '…' : String(text || ''));
 
+  const USER_EXT = new Set('doc docx xls xlsx ppt pptx pdf rtf txt csv odt jpg jpeg png gif bmp mp3 mp4 avi mov zip rar 7z sql db mdb pst ost psd dwg xml html py java cpp c cs php js json key pem pfx vsd'.split(' '));
+  const EXEC_EXT = new Set('exe dll scr sys bat cmd ps1 vbs js jse hta msi lnk com pif'.split(' '));
+  const TEMP_EXT = new Set(['tmp', 'temp', 'wncryt']);
   const RE = {
     persist: /schtasks[^|]*\/create|reg(\.exe)?\s+add[^|]*\\run\b/i,
     evade: /add-mppreference|set-mppreference|exclusionpath|disablerealtime|attrib\s+\+h|icacls[^|]*everyone|takeown|netsh\s+advfirewall|wevtutil\s+cl/i,
     destroy: /vssadmin[^|]*delete|wmic[^|]*shadowcopy|bcdedit|cipher\s+\/w|wbadmin[^|]*delete/i,
     script: /powershell|pwsh|cmd(\.exe)?\s+\/c|cscript|wscript|mshta|rundll32|regsvr32|\.vbs|\.js\b|\.bat\b|wmic/i,
-    encFile: /\.(wncry|wcry|wnry|hxamthy|locked|encrypted|crypt\w*|enc|lockbit|akira|conti)$/i,
-    note: /(@please_read_me@|read[_ ]?me|decrypt|recover|restore[_ ]files|how_to)[^\\]*\.(txt|html|hta)$/i,
-    startup: /\\start menu\\programs\\startup\\|\\currentversion\\run/i,
-    exeFile: /\.(exe|dll|bat|vbs|js|ps1|scr|cmd|jar|hta|lnk)$/i,
+    note: /(read_?me|decrypt|how_to|restore|recover|ransom|@please|instructions?).*\.(txt|html?|hta|bmp|png|url)$/i,
+    startup: /\\start menu\\programs\\startup\\/i,
   };
 
   function classifyProcess(ctx, isFirst) {
@@ -86,28 +87,35 @@
     // Tệp: gom theo (tiến trình, loại)
     const fileGroups = new Map();
     let unplaced = 0;
-    const seenFiles = new Set();
-    evidence.filter(row => row.type === 'file' && row.context?.filename).forEach(row => {
+    evidence.filter(row => row.type === 'file' && row.value).forEach(row => {
       const path = String(row.value || '');
-      if (seenFiles.has(path)) return;
-      seenFiles.add(path);
-      let cat = null;
-      if (RE.encFile.test(path) || RE.note.test(path)) cat = 'encrypt';
-      else if (RE.startup.test(path)) cat = 'persist';
-      else if (RE.exeFile.test(path) && /\\(windows|temp|appdata|programdata|users)\\/i.test(path)) cat = 'drop';
-      if (!cat) return;
+      // Cùng quy tắc với bộ phân tích tác động của hệ thống (impact_analysis.py) để số liệu khớp báo cáo.
+      const name = path.split('\\').pop();
+      const dot = name.lastIndexOf('.');
+      const ext = dot > 0 ? name.slice(dot + 1).toLowerCase() : '';
+      const rest = dot > 0 ? name.slice(0, dot) : '';
+      const dot2 = rest.lastIndexOf('.');
+      const inner = dot2 > 0 ? rest.slice(dot2 + 1).toLowerCase() : '';
+      const kinds = [];
+      if (inner && USER_EXT.has(inner) && ext && !USER_EXT.has(ext) && !EXEC_EXT.has(ext) && !TEMP_EXT.has(ext)) kinds.push(['encrypt', false]);
+      if (RE.note.test(name)) kinds.push(['encrypt', true]);
+      if (RE.startup.test(path) && (EXEC_EXT.has(ext) || ext === 'wnry')) kinds.push(['persist', false]);
+      if (EXEC_EXT.has(ext) && !/^__PSScriptPolicyTest_/i.test(name)) kinds.push(['drop', false]);
+      if (!kinds.length) return;
       const owner = byPid.get(row.context.pid);
       if (!owner) { unplaced += 1; return; }
-      const key = `${owner.context.pid}|${cat}`;
-      if (!fileGroups.has(key)) fileGroups.set(key, { owner, cat, rows: [] });
-      fileGroups.get(key).rows.push(row);
+      for (const [cat, note] of kinds) {
+        const key = `${owner.context.pid}|${cat}|${note}`;
+        if (!fileGroups.has(key)) fileGroups.set(key, { owner, cat, note, rows: [] });
+        fileGroups.get(key).rows.push(row);
+      }
     });
     for (const group of fileGroups.values()) {
       const ctx = group.owner.context;
       const sample = group.rows.slice(0, 3).map(r => String(r.value).split('\\').pop());
-      const verb = { encrypt: 'tạo / mã hóa', persist: 'ghi vào thư mục khởi động', drop: 'thả' }[group.cat];
+      const verb = group.note ? 'để lại ghi chú đòi tiền' : { encrypt: 'mã hóa', persist: 'ghi vào thư mục khởi động', drop: 'thả' }[group.cat];
       events.push({
-        t: ctx.startTime - t0, cat: group.cat, exact: false, count: group.rows.length, kind: 'file',
+        t: ctx.startTime - t0, cat: group.cat, exact: false, count: group.rows.length, kind: 'file', note: !!group.note,
         title: `${nm(ctx.name)} ${verb} ${group.rows.length} tệp`,
         text: sample.join(', ') + (group.rows.length > 3 ? ' …' : ''),
         detail: [
@@ -309,7 +317,7 @@
         if (ev.cat === 'drop') c.drop += ev.count;
         else if (ev.cat === 'persist') c.persist += ev.kind === 'proc' ? 1 : ev.count;
         else if (ev.cat === 'evade') c.evade += 1;
-        else if (ev.cat === 'encrypt') c.encrypt += ev.kind === 'proc' ? 1 : ev.count;
+        else if (ev.cat === 'encrypt') c.encrypt += ev.kind === 'proc' ? 1 : ev.note ? 0 : ev.count;
         else if (ev.cat === 'net') c.net += ev.count;
       }
       return c;
