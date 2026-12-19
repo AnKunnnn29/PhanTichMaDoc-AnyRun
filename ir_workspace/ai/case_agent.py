@@ -1,3 +1,6 @@
+# [ĐỌC CODE] Agent điều tra hồ sơ: tự gọi các công cụ chỉ-đọc (đọc evidence, chuỗi tiến trình, hồ sơ mạng)
+# tối đa 10 bước rồi nộp bản đánh giá. validate_assessment() kiểm trích dẫn; nếu mô hình lỗi hoặc hết hạn
+# thì baseline_assessment() dùng luật làm phương án dự phòng.
 """Case-level investigation agent: plans its own read-only tool calls over one case.
 
 The model chooses which tools to call and when it has enough evidence. It cannot
@@ -12,12 +15,10 @@ from ir_workspace.paths import PROJECT_ROOT
 
 import json
 import ntpath
-import os
 import re
 import time
 from datetime import datetime, timezone
 from functools import lru_cache
-from pathlib import Path
 
 import requests
 

@@ -5,7 +5,7 @@ from ir_workspace.paths import PROJECT_ROOT
 
 import json
 from functools import lru_cache
-from pathlib import Path, PureWindowsPath
+from pathlib import PureWindowsPath
 
 
 @lru_cache(maxsize=1)

@@ -1,3 +1,5 @@
+# [ĐỌC CODE] Playbook mẫu theo vòng đời NIST (xác định, ngăn chặn, loại bỏ, phục hồi, rút kinh nghiệm).
+# IncidentAction = một hành động; IncidentResponseGenerator.generate() sinh danh sách mẫu.
 """
 incident_response.py
 ~~~~~~~~~~~~~~~~~~~~

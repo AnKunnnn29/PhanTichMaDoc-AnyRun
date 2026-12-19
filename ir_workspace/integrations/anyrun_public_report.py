@@ -14,7 +14,6 @@ import re
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-import requests
 from ir_workspace.integrations.anyrun_public_client import fetch_public_page, resolve_public_task, PublicTaskLookupError
 from ir_workspace.reporting.report_context import NOTABLE_MODULES, graph_context, static_context
 

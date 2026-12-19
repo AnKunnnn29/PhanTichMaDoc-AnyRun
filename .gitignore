@@ -55,3 +55,10 @@ static/dashboard-preview/
 Samples Malware/
 samples/
 *.exe.bin
+
+# Local report drafts, delivery bundle and scratch outputs
+_luu_tru_bao_cao_cu/
+BCTD-*
+NOP_DIA_CD/
+DEMO_HUONG_DAN_TUNG_BUOC.*
+ghidra_tmp/

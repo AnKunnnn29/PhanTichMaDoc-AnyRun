@@ -1,3 +1,4 @@
+# [ĐỌC CODE] Lưu hồ sơ phân tích và quyết định duyệt của chuyên viên vào SQLite (chỉ ghi thêm, không sửa lịch sử).
 """Local, transactional analysis snapshots and append-only analyst decisions.
 
 Reviewer names are self-declared in this single-user prototype, not authenticated identities.

@@ -1,3 +1,4 @@
+# [ĐỌC CODE] Xương sống của hệ thống. Bắt đầu đọc từ hàm run_pipeline() ở dưới.
 """Shared evidence -> bounded Agent -> reviewed playbook pipeline for CLI and web."""
 from __future__ import annotations
 
@@ -77,8 +78,18 @@ def build_behavior(bundle):
 
 
 def run_pipeline(report, iocs, source="manual"):
+    # Đây là "xương sống" của cả hệ thống: nhận báo cáo Any.Run, trả về (kết quả phân tích, playbook).
+    # Đọc theo thứ tự các bước dưới đây, mỗi bước ứng với một mục trong báo cáo Chương 3:
+    #   1. Kiểm tra đầu vào + chuẩn hóa thành evidence/observable      (mục 3.3)
+    #   2. Dựng hồ sơ mạng, tra cứu uy tín đích                         (mục 3.4)
+    #   3. Phân tích bằng luật: tác động, chuỗi hành vi, ATT&CK         (mục 3.4)
+    #   4. Sinh playbook từ mẫu + hành động riêng của ca này            (mục 3.6)
+    #   5. Hai AI Agent diễn giải và bị kiểm chứng trích dẫn            (mục 3.5)
+    #   6. Gói mọi thứ vào result.research để lưu và hiển thị
+    # Agent IOC chạy song song với các bước 3-4 vì nó không ảnh hưởng playbook.
     started = time.perf_counter()
     deadline = pipeline_deadline()  # shared by both agents, counted from the start of the analysis
+    # --- Bước 1: kiểm tra đầu vào, chuẩn hóa thành bằng chứng ---
     validate_report(report, iocs)
     report, iocs = copy.deepcopy(report), copy.deepcopy(iocs)
     result = MalwareAnalyzer().parse_report(report, iocs)
@@ -92,12 +103,14 @@ def run_pipeline(report, iocs, source="manual"):
     result.iocs.urls = [o["value"] for o in valid if o["type"] == "url"]
     result.iocs.file_hashes = [{o["type"]: o["value"]} for o in valid if o["type"] in {"md5", "sha1", "sha256"}]
     result.iocs.filenames = [o["value"] for o in valid if o["type"] == "file"]
+    # --- Bước 2: hồ sơ mạng cho từng đích (C2, hạ tầng hợp lệ, nội bộ...) ---
     network_profiles = build_network_profiles(bundle)
     # Simulated demo indicators are not worth (or safe to imply as) real intel lookups.
     threat_intel = enrich_network_profiles(network_profiles, enabled=not str(source).startswith("demo"))
     # The per-IOC agent does not feed the playbook or the case agent, so it runs alongside them.
     ioc_pool = ThreadPoolExecutor(max_workers=1)
     ioc_future = ioc_pool.submit(investigate, bundle, network_profiles, deadline)
+    # --- Bước 3: phân tích bằng luật, không dùng AI ---
     impact = analyze_impact(report, bundle, network_profiles)
     behavior = build_behavior(bundle)
     mappings, catalog_meta = map_evidence(bundle)
@@ -106,6 +119,7 @@ def run_pipeline(report, iocs, source="manual"):
     result.threat_info.mitre_techniques = [{"id": m["technique_id"], "name": m["name"],
         "tactic": ", ".join(t.replace("-", " ").title() for t in m["tactics"])}
         for m in {m["technique_id"]: m for m in mappings if m["catalog_validation"] == "active"}.values()]
+    # --- Bước 4: playbook mẫu theo NIST, rồi lọc những đích không được chặn ---
     playbook = IncidentResponseGenerator().generate(result)
     excluded = exclusions(bundle)
     listed = {row["value"] for row in excluded}
@@ -157,6 +171,7 @@ def run_pipeline(report, iocs, source="manual"):
         action.nist_function = "DE" if "identification" in action.phase.lower() else "RC" if "recovery" in action.phase.lower() else "ID.IM" if "lessons" in action.phase.lower() else "RS"
     playbook.actions = merge_actions(playbook.actions, case_actions)
     coverage = data_completeness(report)
+    # --- Bước 5: agent điều tra hồ sơ (tối đa 10 bước, trích dẫn phải đã đọc) ---
     case_agent = investigate_case(bundle, behavior, mappings, [
         {"id": a.id, "title": a.title, "phase": a.phase, "category": a.category, "priority": a.priority,
          "response_profile": a.response_profile, "objective": a.objective, "evidence_ids": a.evidence_ids, "origin": a.origin}
@@ -166,6 +181,7 @@ def run_pipeline(report, iocs, source="manual"):
         agent = ioc_future.result()
     finally:
         ioc_pool.shutdown(wait=True)
+    # --- Bước 6: gói toàn bộ kết quả; chuyên viên vẫn phải duyệt từng hành động ---
     result.research = {
         "case_id": "case-" + uuid.uuid4().hex, "analysis_fingerprint": analysis_key(report, iocs),
         "pipeline_version": PIPELINE_VERSION, "source": source,

@@ -21,7 +21,6 @@ import sys
 from pathlib import Path
 
 import io
-import sys
 
 # Fix encoding UTF-8 trên Windows
 if sys.platform == "win32":
@@ -36,13 +35,10 @@ except ImportError:
     pass
 
 from rich.console import Console
-from rich.prompt import Prompt, Confirm
+from rich.prompt import Prompt
 from rich.panel import Panel
-from rich import print as rprint
 
 from ir_workspace.integrations.anyrun_client import AnyRunClient, AnyRunAPIError, AnyRunAuthError
-from ir_workspace.analysis.analyzer import MalwareAnalyzer
-from ir_workspace.analysis.incident_response import IncidentResponseGenerator
 from ir_workspace.reporting.reporter import TerminalReporter, ReportExporter
 from ir_workspace.integrations.markdown_importer import markdown_to_anyrun_report
 from ir_workspace.analysis.analysis_pipeline import run_pipeline

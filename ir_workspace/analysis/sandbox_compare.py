@@ -1,3 +1,4 @@
+# [ĐỌC CODE] So sánh hai báo cáo sandbox của cùng một mẫu theo từng chiều (tiến trình, mạng, tệp, ATT&CK...).
 """Cross-check two sandbox analyses of the same sample, dimension by dimension.
 
 Two sandboxes agreeing does not make a finding true, and disagreeing does not make it

@@ -1,3 +1,4 @@
+# [ĐỌC CODE] Xuất IOC thành quy tắc cho SIEM (Splunk, Elastic, Sentinel, Sigma, Suricata, STIX, CSV) để chuyên viên dùng làm truy vấn hunt.
 from __future__ import annotations
 
 import csv

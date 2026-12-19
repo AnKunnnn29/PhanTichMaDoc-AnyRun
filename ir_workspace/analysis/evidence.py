@@ -1,3 +1,6 @@
+# [ĐỌC CODE] Bước đầu tiên của pipeline: biến báo cáo thô thành các "evidence" (mỗi dòng dữ kiện có mã
+# ev-xxxx, nhớ vị trí gốc trong báo cáo) và "observable" (đối tượng đã gộp trùng như một IP, một mã băm).
+# Mọi bước sau (luật, agent, playbook) chỉ được trích dẫn các mã evidence này.
 """Source-bound observables. References are observations, never proof of maliciousness."""
 from __future__ import annotations
 

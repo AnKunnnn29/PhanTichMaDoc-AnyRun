@@ -1,3 +1,5 @@
+# [ĐỌC CODE] Xuất báo cáo: Markdown, HTML, PDF, JSON và in ra terminal (thư viện rich).
+# File lớn vì chứa cả khuôn HTML; các hàm build_* dựng nội dung, export_payload_pdf dựng PDF.
 """
 reporter.py
 ~~~~~~~~~~~
@@ -5,13 +7,12 @@ In kết quả ra terminal (rich) và xuất file báo cáo (Markdown + PDF).
 """
 
 from __future__ import annotations
-import os
 import json
 import datetime
 import html
 import textwrap
 from pathlib import Path
-from typing import Optional, Any
+from typing import Any
 from dataclasses import asdict
 
 from rich.console import Console
@@ -19,12 +20,11 @@ from rich.table import Table
 from rich.panel import Panel
 from rich.text import Text
 from rich import box
-from rich.columns import Columns
 from rich.rule import Rule
 from rich.markup import escape
 
 from ir_workspace.analysis.analyzer import MalwareAnalysisResult
-from ir_workspace.analysis.incident_response import IncidentResponsePlaybook, IncidentAction
+from ir_workspace.analysis.incident_response import IncidentResponsePlaybook
 
 console = Console()
 

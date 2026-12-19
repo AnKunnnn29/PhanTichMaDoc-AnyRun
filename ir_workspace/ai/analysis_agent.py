@@ -1,3 +1,6 @@
+# [ĐỌC CODE] Agent IOC: giải thích từng chỉ báo (vai trò, mức nguy hiểm, vì sao) theo lô 8 IOC.
+# Điểm quan trọng: validate_findings() từ chối nhận định nào trích evidence mà agent chưa đọc.
+# pipeline_deadline() đặt hạn chót chung (45 giây trên web, 110 giây trên máy).
 """Bounded single-agent investigation with read-only evidence tools.
 
 Reference checks constrain output structure, not the semantic truth of LLM prose.

@@ -175,7 +175,7 @@ thêm bảng "Quyết định của agent" và "Kiểm tra an toàn".
 - Các câu lệnh/query là mẫu để xem xét và chỉnh theo môi trường; chưa kiểm chứng với SIEM/EDR thật. Ứng dụng không thực thi khắc phục.
 - NIST Rev.3 được tham chiếu bằng chức năng CSF 2.0; các pha playbook hiện có là cách tổ chức nội bộ, không phải chứng nhận tuân thủ.
 - SQLite lưu lịch sử ở local, chưa chống người có quyền sửa DB, chưa xác thực reviewer, chưa phù hợp triển khai đa người dùng công khai.
-- ML Random Forest cũ là phần phụ. Model khác phiên bản scikit-learn bị vô hiệu hóa để tránh dùng dự đoán không tương thích; cần dữ liệu/huấn luyện/đánh giá riêng trước khi nêu hiệu quả ML.
+- Mô hình học máy (Random Forest) và Ghidra đã được gỡ khỏi mã nguồn vì ngoài phạm vi đề tài.
 - Thực nghiệm 12/2026 chỉ có 2 ca thật (gói Any.Run miễn phí khóa xuất báo cáo đầy đủ); nhãn và rubric do Claude
   (một mô hình AI) gán/chấm, không phải chuyên gia người. Kết quả là nghiên cứu tình huống, không phải độ chính xác tổng quát.
 - Python tests bao phủ cả mock API/LLM; test pass không đồng nghĩa đã gọi Any.Run có quyền truy cập hoặc model LLM thật thành công.

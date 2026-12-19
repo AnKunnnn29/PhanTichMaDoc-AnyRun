@@ -1,3 +1,4 @@
+# [ĐỌC CODE] Nhập báo cáo Results.md của Any.Run: tách theo mục, không bịa sự kiện không có trong nguồn.
 """Conservative, section-aware text import. Preserve source; never invent events from mentions."""
 from __future__ import annotations
 

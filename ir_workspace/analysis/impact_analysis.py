@@ -1,3 +1,5 @@
+# [ĐỌC CODE] Định lượng tác động bằng luật: mã hóa tệp, tự khởi động, né phòng thủ, chạy script, thả tệp...
+# Mỗi nhóm (_category) ghi sự việc, số lượng và evidence_ids. Không gọi AI.
 """Concrete impact facts from sandbox evidence: what was encrypted, stolen, persisted or disabled.
 
 Each category lists observed facts with the evidence that shows them. Absence in the sandbox

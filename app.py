@@ -1,4 +1,8 @@
 # -*- coding: utf-8 -*-
+# [ĐỌC CODE] Cửa vào của web: Flask, khoảng 26 đường API (/api/...).
+# Nhóm chính: nhập & phân tích (/api/analyze*), gửi mẫu (/api/submit*), lịch sử (/api/history*),
+# duyệt của chuyên viên (/api/cases/<id>/review), chat AI (/api/ai/*), xuất báo cáo (/api/export).
+# Logic nghiệp vụ KHÔNG nằm ở đây mà ở ir_workspace/; app.py chỉ nhận request, gọi hàm, trả JSON.
 """
 app.py  –  Flask web server cho AnyRun IR Tool GUI
 Chạy: python app.py  →  truy cập http://localhost:5000
@@ -35,16 +39,13 @@ from ir_workspace.analysis.incident_response import IncidentResponseGenerator
 from ir_workspace.demo.demo_data import DEMO_REPORT, DEMO_IOC
 from ir_workspace.demo.demo_data_wannacry import DEMO_WANNACRY_REPORT, DEMO_WANNACRY_IOC
 from ir_workspace.demo.demo_data_redline import DEMO_REDLINE_REPORT, DEMO_REDLINE_IOC
-from ir_workspace.ai.ml_engine import MLThreatPredictor
 from ir_workspace.integrations.markdown_importer import markdown_to_anyrun_report
 from ir_workspace.ai.ai_assistant import answer_remediation, answer_remediation_stream, get_ai_status
 from ir_workspace.reporting.reporter import build_html_report, build_ir_evaluation, build_malware_analysis, export_payload_pdf
 from ir_workspace.reporting.siem_exporter import SIEM_EXTENSIONS, SIEM_FORMATS, build_siem_export
 from ir_workspace.storage.history_store import (
-    extract_hashes_from_report,
     load_history as load_local_history,
     record_analysis,
-    task_uuid_from_report,
 )
 from ir_workspace.core.validation import (
     MAX_REPORT_UPLOAD_BYTES,
@@ -67,7 +68,6 @@ app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
 
 analyzer = MalwareAnalyzer()
 ir_gen = IncidentResponseGenerator()
-ml_predictor = MLThreatPredictor()
 _rate_buckets = defaultdict(deque)
 
 
@@ -179,8 +179,6 @@ def _build_payload(report_json, ioc_json, use_cache=True, source="manual"):
 
     actions_list = [asdict(a) for a in playbook.actions]
 
-    ml_result = ml_predictor.predict(result)
-
     payload = {
         **result.research,
         "task_uuid": result.task_uuid,
@@ -205,7 +203,6 @@ def _build_payload(report_json, ioc_json, use_cache=True, source="manual"):
             "threat_name": result.threat_info.threat_name,
             "tags": result.threat_info.tags,
             "mitre": result.threat_info.mitre_techniques,
-            "ml": ml_result,
         },
         "network": {
             "ips": result.network.ip_addresses,

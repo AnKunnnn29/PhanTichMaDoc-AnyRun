@@ -22,7 +22,6 @@ from ir_workspace.demo.demo_data import DEMO_IOC, DEMO_REPORT  # noqa: E402
 from ir_workspace.demo.demo_data_redline import DEMO_REDLINE_IOC, DEMO_REDLINE_REPORT  # noqa: E402
 from ir_workspace.demo.demo_data_wannacry import DEMO_WANNACRY_IOC, DEMO_WANNACRY_REPORT  # noqa: E402
 from ir_workspace.analysis.incident_response import IncidentAction, IncidentResponsePlaybook  # noqa: E402
-import ir_workspace.ai.ml_engine as _ml_engine  # noqa: E402,F401
 
 
 @pytest.fixture(autouse=True)
@@ -89,8 +88,7 @@ def mock_anyrun_client():
 @pytest.fixture
 def flask_test_client(monkeypatch, tmp_path: Path):
     # app.py wraps stdout/stderr on win32 for normal console use. During pytest
-    # capture that breaks the temporary capture streams. ml_engine/numpy are
-    # already imported above under the real platform, so this only skips app.py's
+    # capture that breaks the temporary capture streams, so this only skips app.py's
     # console stream wrapping.
     monkeypatch.setattr(sys, "platform", "linux")
     import app as app_module

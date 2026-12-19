@@ -1,3 +1,4 @@
+# [ĐỌC CODE] Đối chiếu nhiều sandbox (VirusTotal): chạy từng báo cáo qua pipeline rồi so với nhau.
 """Run every VirusTotal sandbox report of a sample through the pipeline and score a case against them.
 
 Used by the web route and by the dataset script, so both count the same way.

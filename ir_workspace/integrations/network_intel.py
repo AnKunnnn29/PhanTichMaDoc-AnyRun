@@ -1,3 +1,5 @@
+# [ĐỌC CODE] Hồ sơ mạng cho từng đích: C2 theo cấu hình, hạ tầng hợp lệ, nội bộ sandbox, chưa rõ.
+# Từ đó quyết định chặn / giám sát / bỏ qua. Tra cứu uy tín ngoài (abuse.ch) là tùy chọn, chỉ đọc.
 """Per-destination network profiles built from sandbox evidence, plus read-only abuse.ch lookups.
 
 A profile answers "what is this IP/domain/URL in this case": who talked to it, on which

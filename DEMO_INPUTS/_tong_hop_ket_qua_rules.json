@@ -1,0 +1,171 @@
+[
+ {
+  "case": "sample-wannacry-0",
+  "family": "WannaCry",
+  "verdict": "Malicious activity",
+  "evidence": 1335,
+  "observables": 780,
+  "roles": {
+   "benign_infrastructure": 70,
+   "local_network": 1
+  },
+  "block": [],
+  "impact": [
+   [
+    "data_encryption",
+    "critical"
+   ],
+   [
+    "persistence",
+    "high"
+   ],
+   [
+    "defense_impairment",
+    "high"
+   ],
+   [
+    "execution",
+    "medium"
+   ],
+   [
+    "payload_drop",
+    "medium"
+   ]
+  ],
+  "mitre": 19,
+  "actions": 9,
+  "mode": "rule_based",
+  "ms": 457
+ },
+ {
+  "case": "sample-redline-0",
+  "family": "RedLine Stealer",
+  "verdict": "Malicious activity",
+  "evidence": 98,
+  "observables": 47,
+  "roles": {
+   "local_network": 1,
+   "unverified_destination": 1,
+   "benign_infrastructure": 39,
+   "config_c2": 1
+  },
+  "block": [
+   "185.173.38.57"
+  ],
+  "impact": [
+   [
+    "credential_theft",
+    "high"
+   ],
+   [
+    "c2_communication",
+    "high"
+   ],
+   [
+    "screen_capture",
+    "medium"
+   ]
+  ],
+  "mitre": 5,
+  "actions": 6,
+  "mode": "rule_based",
+  "ms": 25
+ },
+ {
+  "case": "sample-emotet-6",
+  "family": "Emotet",
+  "verdict": "Malicious activity",
+  "evidence": 126,
+  "observables": 55,
+  "roles": {
+   "local_network": 1,
+   "benign_infrastructure": 39,
+   "suspected_c2": 4
+  },
+  "block": [
+   "173.230.145.224",
+   "158.69.199.223",
+   "74.208.17.10",
+   "93.180.157.92"
+  ],
+  "impact": [
+   [
+    "c2_communication",
+    "medium"
+   ],
+   [
+    "payload_drop",
+    "medium"
+   ]
+  ],
+  "mitre": 4,
+  "actions": 6,
+  "mode": "rule_based",
+  "ms": 32
+ },
+ {
+  "case": "sample-benign-firefox",
+  "family": "",
+  "verdict": "Unknown",
+  "evidence": 149,
+  "observables": 124,
+  "roles": {},
+  "block": [],
+  "impact": [],
+  "mitre": 9,
+  "actions": 5,
+  "mode": "rule_based",
+  "ms": 14
+ },
+ {
+  "case": "sample-benign-putty",
+  "family": "",
+  "verdict": "No threats detected",
+  "evidence": 50,
+  "observables": 28,
+  "roles": {},
+  "block": [],
+  "impact": [],
+  "mitre": 0,
+  "actions": 1,
+  "mode": "rule_based",
+  "ms": 5
+ },
+ {
+  "case": "sample-redline-6",
+  "family": "RedLine Stealer",
+  "verdict": "Malicious activity",
+  "evidence": 183,
+  "observables": 61,
+  "roles": {
+   "local_network": 1,
+   "benign_infrastructure": 41,
+   "config_c2": 1
+  },
+  "block": [
+   "82.192.72.3"
+  ],
+  "impact": [
+   [
+    "credential_theft",
+    "high"
+   ],
+   [
+    "persistence",
+    "high"
+   ],
+   [
+    "c2_communication",
+    "high"
+   ],
+   [
+    "payload_drop",
+    "medium"
+   ]
+  ],
+  "mitre": 4,
+  "actions": 7,
+  "mode": "rule_based",
+  "ms": 39
+ }
+]

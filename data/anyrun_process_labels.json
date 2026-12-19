@@ -1,0 +1,39 @@
+{
+  "scope": "Các liên kết PID và chữ ký hành vi được ghi kề nhau trong các trang PDF đã chọn. Nhãn không xác nhận lệnh đã thực thi thành công, tác động trên máy thật hay độ bao phủ toàn báo cáo.",
+  "review": "Gán nhãn thủ công từ PDF, một lượt đối chiếu. Chưa có người chấm độc lập thứ hai.",
+  "reports": [
+    {
+      "task_id": "ac9b5071-a5b4-466a-905a-7998b605784f",
+      "file": "Report_WannaCry.pdf",
+      "page": 5,
+      "labels": {
+        "WANNACRY has been detected": [2940, 1816, 3972, 3896],
+        "Deletes shadow copies": [2952, 3240, 188],
+        "Changes the autorun value in the registry": [2716],
+        "Using BCDEDIT.EXE to modify recovery options": [3556]
+      }
+    },
+    {
+      "task_id": "ecce2bc7-caf9-49eb-ba67-323fb3255111",
+      "file": "Report_NanoCoreRAT.pdf",
+      "page": 2,
+      "labels": {
+        "Changes the autorun value in the registry": [7976, 1684],
+        "Creates scheduled task from XML file": [1684],
+        "NANOCORE has been detected (SURICATA)": [1684],
+        "Contacting a server suspected of hosting an CnC": [1684]
+      }
+    },
+    {
+      "task_id": "f957f8d6-2db8-46e9-b8d6-403357fc48c0",
+      "file": "Report_RemusStealer.pdf",
+      "page": 2,
+      "labels": {
+        "Stealers network behavior": [4672],
+        "REMUS has been detected (SURICATA)": [4672],
+        "Steals credentials from Web Browsers": [4672],
+        "Possible stealing from crypto wallets": [4672]
+      }
+    }
+  ]
+}

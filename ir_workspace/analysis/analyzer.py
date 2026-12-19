@@ -8,7 +8,6 @@ các thông tin quan trọng phục vụ quy trình phản ứng sự cố.
 from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import List, Optional, Dict, Any
-import json
 import re
 
 

@@ -111,20 +111,6 @@ def _entry_from_payload(payload: dict[str, Any], source: str) -> dict[str, Any]:
     }
 
 
-def _cached_payload(entry: dict[str, Any], reason: str) -> dict[str, Any] | None:
-    payload = copy.deepcopy(entry.get("payload"))
-    if not isinstance(payload, dict):
-        return None
-    payload["cache"] = {
-        "hit": True,
-        "reason": reason,
-        "matched_at": entry.get("created_at", ""),
-        "matched_malware": entry.get("malware_name", ""),
-        "matched_task_uuid": entry.get("task_uuid", ""),
-    }
-    return payload
-
-
 def _iter_ioc_items(ioc_json: dict[str, Any] | list[Any] | None) -> list[dict[str, Any]]:
     if isinstance(ioc_json, list):
         items = ioc_json

@@ -11,7 +11,6 @@ import re
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from functools import lru_cache
-from pathlib import Path
 
 from ir_workspace.analysis.impact_analysis import encryption_markers
 from ir_workspace.analysis.mitre_mapping import catalogue

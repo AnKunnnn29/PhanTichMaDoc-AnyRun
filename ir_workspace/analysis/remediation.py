@@ -1,3 +1,5 @@
+# [ĐỌC CODE] Tạo hành động khắc phục riêng cho từng ca (gỡ task, xóa tệp Startup, chặn C2...) từ dữ kiện thật,
+# thay cho playbook mẫu chung chung. merge_actions() trộn hai loại này.
 """Case-specific response actions built from the network profiles and impact facts of one case.
 
 Every action names its exact targets (hash, IP:port, task name, registry value, exclusion path,

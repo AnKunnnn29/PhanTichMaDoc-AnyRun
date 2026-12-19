@@ -1,3 +1,6 @@
+# [ĐỌC CODE] Chat hỏi đáp về hồ sơ đang mở (nút "Trợ lý điều tra"). Chọn nhà cung cấp AI
+# (DeepSeek hoặc dịch vụ tương thích OpenAI, hoặc Ollama chạy trên máy); không có AI thì trả lời theo quy tắc.
+# Chỉ trả lời trong phạm vi ứng cứu sự cố và không tự chạy lệnh khắc phục.
 from __future__ import annotations
 
 from ir_workspace.paths import PROJECT_ROOT
@@ -8,7 +11,6 @@ import re
 import time
 import unicodedata
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any, Iterator
 
 import requests
@@ -386,58 +388,6 @@ def _llm_config() -> LLMConfig:
     )
 
 
-def _answer_remediation_legacy(question: str, analysis_payload: dict[str, Any]) -> dict[str, Any]:
-    started = time.perf_counter()
-    question = (question or "").strip()
-    if not question:
-        question = "Hãy chủ động đánh giá sự cố này và đề xuất bước xử lý tiếp theo."
-
-    if not _is_ir_question(question):
-        return {
-            "mode": "guardrail",
-            "answer": _out_of_scope_answer(question),
-        }
-
-    config = _llm_config()
-    context = _clip_text(_build_context(analysis_payload), config.context_limit)
-    provider = config.provider
-    api_key = config.openai_api_key
-
-    if config.provider == "local":
-        return _llm_result("local", _answer_locally(question, analysis_payload), "rule-based", started)
-
-    if provider in ("ollama", "local_llm") or (provider == "auto" and not api_key and _ollama_configured()):
-        try:
-            return {
-                "mode": "ollama",
-                "answer": _answer_with_ollama(question, context),
-            }
-        except Exception as exc:
-            return {
-                "mode": "ollama_fallback",
-                "answer": _answer_locally(question, analysis_payload),
-                "warning": f"Ollama không phản hồi kịp, đã dùng Local assistant. Chi tiết: {exc}",
-            }
-
-    if provider in ("openai", "auto") and api_key:
-        try:
-            return {
-                "mode": "openai",
-                "answer": _answer_with_openai(api_key, question, context),
-            }
-        except Exception as exc:
-            return {
-                "mode": "local_fallback",
-                "answer": _answer_locally(question, analysis_payload),
-                "warning": f"OpenAI không phản hồi được, đã dùng Local assistant. Chi tiết: {exc}",
-            }
-
-    return {
-        "mode": "local_fallback",
-        "answer": _answer_locally(question, analysis_payload),
-    }
-
-
 def _system_prompt() -> str:
     return (
         "Bạn là trợ lý Incident Response cho malware. " + RESPONSE_INSTRUCTIONS + " "
@@ -451,70 +401,6 @@ def _system_prompt() -> str:
         "Ưu tiên thao tác an toàn, không bịa IOC ngoài dữ liệu được cung cấp. "
         "Chỉ đưa câu trả lời cuối cùng bằng tiếng Việt, không viết độc thoại suy nghĩ. Không đọc lại mã ID nội bộ ioc-/ev- cho người dùng. "
         "Trả lời cô đọng theo câu hỏi, tối đa 4 mục ngắn, tránh nhắc lại lời giới thiệu hoặc giải thích hệ thống."
-    )
-
-
-def _answer_with_openai_legacy(api_key: str, question: str, context: str) -> str:
-    model = os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
-    base_url = os.getenv("OPENAI_API_BASE", "https://api.openai.com/v1").rstrip("/")
-    response = requests.post(
-        f"{base_url}/chat/completions",
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-        },
-        json={
-            "model": model,
-            "messages": [
-                {
-                    "role": "system",
-                    "content": _system_prompt(),
-                },
-                {
-                    "role": "user",
-                    "content": f"Ngữ cảnh phân tích:\n{context}\n\nCâu hỏi: {question}",
-                },
-            ],
-            "temperature": 0.25,
-            "max_tokens": 1100,
-        },
-        timeout=30,
-    )
-    response.raise_for_status()
-    data = response.json()
-    return data["choices"][0]["message"]["content"].strip()
-
-
-def _answer_with_ollama_legacy(question: str, context: str) -> str:
-    model = os.getenv("OLLAMA_MODEL", "llama3.1:8b").strip() or "llama3.1:8b"
-    base_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
-    response = requests.post(
-        f"{base_url}/api/chat",
-        json={
-            "model": model,
-            "stream": False,
-            "messages": [
-                {"role": "system", "content": _system_prompt()},
-                {
-                    "role": "user",
-                    "content": f"Ngữ cảnh phân tích:\n{context}\n\nCâu hỏi: {question}",
-                },
-            ],
-            "options": {
-                "temperature": 0.2,
-                "num_predict": int(os.getenv("OLLAMA_NUM_PREDICT", "500")),
-            },
-        },
-        timeout=int(os.getenv("OLLAMA_TIMEOUT", "120")),
-    )
-    response.raise_for_status()
-    data = response.json()
-    return (data.get("message", {}) or {}).get("content", "").strip() or "Ollama không trả về nội dung."
-
-
-def _ollama_configured_legacy() -> bool:
-    return bool(
-        os.getenv("OLLAMA_MODEL", "").strip() or os.getenv("OLLAMA_ENABLED", "").strip() in {"1", "true", "yes"}
     )
 
 
@@ -1137,7 +1023,6 @@ def _origin_spread_response(payload: dict[str, Any]) -> str:
 def _similar_malware_response(payload: dict[str, Any], question: str = "") -> str:
     family, intel = _family_intel_for(payload)
     _category_key, category_intel = _category_intel_for(payload, question)
-    malware_name = _payload_malware_name(payload)
     category_label = category_intel.get("label", "Unknown/uncategorized malware")
     combined: list[dict[str, str]] = []
     seen: set[str] = set()

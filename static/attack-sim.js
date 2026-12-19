@@ -130,10 +130,20 @@
 
     // Mạng: gom theo tiến trình
     const netGroups = new Map();
+    const lastT = procTimes[procTimes.length - 1];
+    const seenDest = new Set();
     evidence.filter(row => row.type === 'ip' && row.context?.port).forEach(row => {
-      const owner = byPid.get(row.context.pid);
-      if (!owner) { unplaced += 1; return; }
-      const key = owner.context.pid;
+      const dest = row.context.ip || row.value;
+      if (seenDest.has(dest)) return; // mỗi đích IP chỉ tính một lần
+      seenDest.add(dest);
+      const ctx = row.context;
+      let owner = byPid.get(ctx.pid);
+      let key = ctx.pid;
+      if (!owner) {
+        // Tiến trình không có trong cây của báo cáo (ví dụ svchost, SIHClient): không biết giờ, đặt ở cuối.
+        key = `x|${ctx.process || ''}|${ctx.pid || ''}`;
+        owner = { context: { name: ctx.process || 'tiến trình ngoài cây', pid: ctx.pid || '?', startTime: t0 + lastT, outside: true } };
+      }
       if (!netGroups.has(key)) netGroups.set(key, { owner, rows: [] });
       netGroups.get(key).rows.push(row);
     });
@@ -154,7 +164,7 @@
           ['Số đích / kết nối', `${dests.size} / ${group.rows.length}`],
           ['Ví dụ', [...dests].slice(0, 5).join(', ')],
           ['Đánh giá nguồn', clean ? 'whitelisted (Microsoft, CDN…)' : `${bad} độc hại, ${warn} đáng ngờ`],
-          ['Thời điểm', 'gần đúng: đặt tại lúc tiến trình bắt đầu'],
+          ['Thời điểm', ctx.outside ? 'không xác định: tiến trình này không có trong cây tiến trình của báo cáo nên được đặt ở cuối phiên' : 'gần đúng: đặt tại lúc tiến trình bắt đầu'],
         ],
         ids: group.rows.slice(0, 12).map(r => r.id),
       });
@@ -202,7 +212,7 @@
     el(host, 'div', 'Máy bị nhiễm', 'asim-host-title');
     const meters = {};
     [['proc', 'Tiến trình đã chạy', 'info'], ['drop', 'Tệp thực thi được thả', 'warn'], ['persist', 'Tác vụ lập lịch + tệp Startup', 'warn'],
-      ['evade', 'Thao tác né tránh', 'bad'], ['encrypt', 'Tệp bị mã hóa / hủy', 'bad'], ['net', 'Đích mạng', 'info']].forEach(([id, label, tone]) => {
+      ['evade', 'Thao tác né tránh', 'bad'], ['encrypt', 'Tệp bị mã hóa / hủy', 'bad'], ['net', 'Đích IP có kết nối', 'info']].forEach(([id, label, tone]) => {
       const tile = el(host, 'div', null, 'asim-meter');
       tile.dataset.tone = tone;
       const value = el(tile, 'b', '0');
@@ -296,7 +306,7 @@
     }
     function showCategory(id) {
       const info = INFO[id] || ['', ''];
-      const label = { proc: 'Tiến trình đã chạy', drop: 'Tệp thực thi được thả', persist: 'Điểm tự khởi động', evade: 'Thao tác né tránh', encrypt: 'Tệp bị mã hóa / hủy', net: 'Đích mạng' }[id];
+      const label = { proc: 'Tiến trình đã chạy', drop: 'Tệp thực thi được thả', persist: 'Điểm tự khởi động', evade: 'Thao tác né tránh', encrypt: 'Tệp bị mã hóa / hủy', net: 'Đích IP có kết nối' }[id];
       const list = id === 'proc' ? events.filter(e => e.kind === 'proc') : events.filter(e => e.cat === id);
       const cat = id === 'proc' ? 'exec' : id;
       detail.replaceChildren();
@@ -362,7 +372,7 @@
       CATS.forEach(cat => stageNodes[cat.id].classList.toggle('is-on', reached.has(cat.id)));
       now.replaceChildren();
       if (t >= span) {
-        const parts = [`${c.proc} tiến trình`, `${c.drop} tệp thực thi được thả`, `${c.persist} điểm tự khởi động`, `${c.evade} thao tác né tránh`, `${c.encrypt} tệp bị mã hóa/hủy`, `${c.net} đích mạng`];
+        const parts = [`${c.proc} tiến trình`, `${c.drop} tệp thực thi được thả`, `${c.persist} điểm tự khởi động`, `${c.evade} thao tác né tránh`, `${c.encrypt} tệp bị mã hóa/hủy`, `${c.net} đích IP có kết nối`];
         el(now, 'b', 'Tóm tắt toàn bộ phiên: ');
         now.append(`trong ${(span / 1000).toFixed(1)} giây mẫu tạo ra ${parts.join(', ')}.`);
         now.dataset.tone = 'bad';

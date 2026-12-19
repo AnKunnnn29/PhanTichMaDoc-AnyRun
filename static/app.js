@@ -493,17 +493,6 @@ function renderDashboard(d) {
   // Threat card
   document.getElementById('card-threat').classList.add('card-glow');
   const bar_w = Math.round((lvl / 4) * 100);
-  let ml_html = '';
-  if (false && t.ml && t.ml.status === 'success') {
-      const mlColor = t.ml.prediction === 'Malicious' ? 'var(--red)' : t.ml.prediction === 'Suspicious' ? 'var(--orange)' : 'var(--green)';
-      ml_html = `<div style="margin-top:14px;padding:10px;border-radius:6px;background:var(--bg3);border:1px solid var(--border)">
-        <div style="font-size:11px;color:var(--text2);margin-bottom:4px;font-weight:600">Đánh giá học máy</div>
-        <div class="ml-row">
-           <span style="font-size:14px;font-weight:600;color:${mlColor}">${t.ml.prediction}</span>
-           <span style="font-size:13px;color:var(--text2)">Độ tin cậy: <b style="color:var(--text)">${t.ml.confidence}%</b></span>
-        </div>
-      </div>`;
-  }
   const cache_html = d.cache?.hit ? `<div style="margin-top:12px;padding:10px;border-radius:6px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);font-size:12px;color:var(--green)">
     Dùng lại kết quả đã phân tích: ${esc(d.cache.reason || '')}
   </div>` : '';
@@ -521,7 +510,6 @@ function renderDashboard(d) {
       <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:4px"><span>Mức độ nguy hiểm</span><span>${lvl}/4</span></div>
       <div class="threat-bar"><div class="threat-bar-fill" style="width:${bar_w}%;background:${severityColor(lvl)}"></div></div>
     </div>
-    ${ml_html}
     ${cache_html}
     <div style="margin-top:14px;font-size:13px;color:var(--text2)">
       ${esc(d.os_env)} &nbsp;|&nbsp; ${esc(d.duration)}s &nbsp;|&nbsp;

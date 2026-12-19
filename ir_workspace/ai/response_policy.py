@@ -1,3 +1,4 @@
+# [ĐỌC CODE] Chính sách an toàn: đích hạ tầng hợp lệ hoặc nội bộ không bao giờ được đề xuất chặn.
 """Explicit response exclusions; observed infrastructure is not a block verdict."""
 from urllib.parse import urlsplit
 
