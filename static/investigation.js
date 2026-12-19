@@ -52,13 +52,10 @@ function renderInvestigation(data, riskScore) {
   };
   figure(Number.isFinite(riskScore) ? `${riskScore}` : '–', 'Điểm rủi ro /100');
   if (pending != null) figure(pending, 'Chờ xem xét');
-  if (Number.isFinite(riskScore)) {
-    const bar = add(verdict, 'div', null, 'verdict-bar');
-    bar.setAttribute('aria-hidden', 'true');
-    bar.style.setProperty('--score', `${Math.max(0, Math.min(100, riskScore))}%`);
-  }
+  if (Number.isFinite(riskScore) && window.riskGauge) window.riskGauge(verdict, riskScore);
 
   renderAgentWorkbench(root, data);
+  window.renderProcessTree?.(root, data);
   const layout = add(root, 'div', null, 'investigation-layout');
   const flow = add(layout, 'section', null, 'investigation-flow');
   add(flow, 'h3', 'Sơ đồ hành vi');

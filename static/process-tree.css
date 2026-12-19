@@ -1,0 +1,60 @@
+/* Cây tiến trình phát lại */
+.ptree { padding: var(--case-space, 20px); border-bottom: 1px solid var(--border); background: var(--bg); }
+.ptree-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px; margin-bottom: 14px; }
+.ptree-head h3 { font-size: clamp(20px, 2.1vw, 26px); }
+.ptree-sub { color: var(--text2); font-size: .8rem; line-height: 1.5; margin-top: 4px; overflow-wrap: anywhere; }
+.ptree-live { display: flex; gap: 26px; }
+.ptree-live div { font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text2); }
+.ptree-live b { display: block; font-size: 2rem; line-height: 1.05; font-weight: 650; letter-spacing: -.02em; color: var(--text); font-variant-numeric: tabular-nums; }
+.ptree-live .is-bad b { color: var(--red); }
+.ptree-body { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.ptree-list { list-style: none; max-height: 440px; overflow-y: auto; padding: 6px 0; border: 1px solid var(--border); border-radius: 8px; background: var(--bg2); font-family: 'JetBrains Mono', Consolas, monospace; font-size: .8rem; }
+.ptree-row { display: none; align-items: center; gap: 9px; padding: 6px 12px 6px calc(12px + var(--depth) * 20px); cursor: pointer; position: relative; border-left: 3px solid transparent; }
+.ptree-row.is-on { display: flex; }
+.ptree-row:hover, .ptree-row:focus-visible { background: var(--muted-surface); outline: 0; }
+.ptree-row.is-selected { background: var(--bg3); border-left-color: var(--accent); }
+.ptree-row::before { content: ""; position: absolute; left: calc(12px + var(--depth) * 20px - 11px); top: 50%; width: 8px; border-top: 1px solid var(--border); }
+.ptree-row[style*="--depth: 0"]::before { display: none; }
+.ptree-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; }
+.ptree-row.lv1 .ptree-dot { background: var(--orange); }
+.ptree-row.lv2 .ptree-dot { background: var(--red); box-shadow: 0 0 0 0 var(--red); animation: ptree-pulse 1.8s ease-out infinite; }
+.ptree-row.lv2 .ptree-name { color: var(--red); font-weight: 600; }
+.ptree-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ptree-pid, .ptree-time { color: var(--text2); font-size: .72rem; white-space: nowrap; }
+.ptree-time { margin-left: auto; font-variant-numeric: tabular-nums; }
+.ptree-flag { padding: 0 7px; border-radius: 999px; font-size: .66rem; font-family: inherit; border: 1px solid currentColor; color: var(--orange); white-space: nowrap; }
+.ptree-row.lv2 .ptree-flag { color: var(--red); }
+.ptree-row.is-new { animation: ptree-in .6s ease-out; }
+.ptree-detail { padding: 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg2); min-width: 0; position: sticky; top: 12px; }
+.ptree-detail h4 { font-size: 1rem; }
+.ptree-empty { color: var(--text2); font-size: .85rem; }
+.ptree-cmd { display: block; margin: 10px 0; padding: 9px 10px; border-radius: 6px; background: var(--muted-surface); border-left: 2px solid var(--accent); font-size: .75rem; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-wrap; }
+.ptree-facts { display: grid; gap: 8px; margin-top: 8px; }
+.ptree-facts dt { font-size: .66rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text2); }
+.ptree-facts dd { font-size: .8rem; overflow-wrap: anywhere; }
+.ptree-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.ptree-tags span { padding: 2px 9px; border-radius: 999px; font-size: .72rem; color: var(--orange); border: 1px solid currentColor; }
+.ptree-controls { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.ptree-controls input[type=range] { flex: 1; accent-color: var(--accent); }
+.ptree-play { min-width: 44px; padding-inline: 12px; }
+.ptree-clock { min-width: 56px; text-align: right; font-family: 'JetBrains Mono', Consolas, monospace; font-size: .8rem; color: var(--text2); font-variant-numeric: tabular-nums; }
+.ptree-marks { position: relative; height: 8px; margin: 4px 68px 0 56px; }
+.ptree-marks i { position: absolute; top: 0; width: 2px; height: 8px; background: var(--red); opacity: .7; }
+@keyframes ptree-in { from { opacity: 0; transform: translateX(-10px); background: color-mix(in srgb, var(--accent) 22%, transparent); } to { opacity: 1; transform: none; } }
+@keyframes ptree-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--red) 60%, transparent); } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
+@media (max-width: 950px) { .ptree-body { grid-template-columns: minmax(0, 1fr); } .ptree-detail { position: static; } }
+@media (prefers-reduced-motion: reduce) { .ptree-row.is-new, .ptree-row.lv2 .ptree-dot { animation: none; } .gauge-fill, .gauge-needle { transition: none !important; } }
+
+/* Đồng hồ rủi ro */
+.risk-gauge { width: 190px; height: auto; overflow: visible; }
+.gauge-track, .gauge-fill { fill: none; stroke-width: 9; stroke-linecap: round; }
+.gauge-track { stroke: var(--border); }
+.gauge-fill { stroke: var(--orange); transition: stroke-dashoffset 1.4s cubic-bezier(.2,.7,.2,1); }
+.risk-gauge[data-tone="bad"] .gauge-fill { stroke: var(--red); }
+.risk-gauge[data-tone="ok"] .gauge-fill { stroke: var(--green); }
+.gauge-needle { stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; transition: transform 1.4s cubic-bezier(.2,.7,.2,1); }
+.gauge-hub { fill: var(--text); }
+.gauge-track { stroke: var(--faint); opacity: .35; }
+.risk-gauge { width: 170px; margin-top: 2px; }
+.ptree-list { height: 400px; max-height: none; }
+.ptree-detail h4, .ptree-detail { overflow-wrap: anywhere; word-break: break-word; } .agent-workbench-stats dd { font-size: 1.6rem; overflow-wrap: anywhere; }
