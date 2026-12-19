@@ -18,7 +18,6 @@ from ir_workspace.ai.response_policy import exclusions
 from ir_workspace.analysis.operational_guidance import apply_guidance
 from ir_workspace.integrations.network_intel import build_network_profiles, enrich_network_profiles
 from ir_workspace.analysis.impact_analysis import analyze_impact
-from ir_workspace.analysis.code_evidence import code_evidence_markdown
 from ir_workspace.analysis.completeness import data_completeness
 from ir_workspace.analysis.sandbox_compare import comparison_lines, multi_source_lines
 from ir_workspace.analysis.remediation import build_case_actions, merge_actions
@@ -214,7 +213,6 @@ def research_markdown(payload: dict) -> str:
             lines += ["", "Ảnh hưởng: " + safe(c["impact"]), "Hướng xử lý: " + safe(c["response_hint"]),
                       "Evidence: " + safe(", ".join(c["evidence_ids"][:10])), ""]
         lines += ["- " + safe(x) for x in impact["limitations"]]
-    lines += code_evidence_markdown(payload).splitlines()
     for compared in (comparison_lines(payload), multi_source_lines(payload)):
         if compared:
             lines += ["", "### " + safe(compared[0]), ""] + ["- " + safe(x.strip()) for x in compared[1:]]

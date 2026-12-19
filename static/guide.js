@@ -48,8 +48,6 @@ window.addEventListener('load', async () => {
     if (result.data?.cloud_mode) {
       document.body.classList.add('cloud-mode');
       document.getElementById('cloud-notice').hidden = false;
-      document.getElementById('tab-ghidra').disabled = true;
-      document.getElementById('tab-ghidra').title = 'Ghidra cần chạy bản trên máy tính';
       document.querySelectorAll('[onclick="submitAnalyzeURL()"], [onclick="submitAnalyzeFile()"]').forEach(button => {
         button.disabled = true;
         button.title = 'Bản web: chọn gửi lấy Task ID, rồi lấy kết quả sau khi sandbox hoàn tất';

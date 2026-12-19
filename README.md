@@ -58,8 +58,8 @@ Xuất PDF / HTML / Markdown / JSON và quy tắc SIEM (Splunk, Elastic, Sentine
 python start.py
 ```
 
-Cần Python 3.10+, lần đầu cần Internet. `start.py` tự chuẩn bị môi trường Python, Ghidra và JDK trong thư mục dự án,
-rồi mở `http://127.0.0.1:5000`. Xem [cấu trúc runtime và cách chép offline](tools/README.md).
+Cần Python 3.10+, lần đầu cần Internet. `start.py` tự chuẩn bị môi trường Python trong thư mục dự án,
+rồi mở `http://127.0.0.1:5000`.
 
 Hoặc cài thủ công:
 
@@ -89,7 +89,6 @@ CLI: `python -X utf8 main.py --demo` hoặc `python -X utf8 main.py --report-jso
 | `MALWAREBAZAAR_AUTH_KEY` (hoặc `ABUSECH_AUTH_KEY`) | Key abuse.ch: tra MalwareBazaar trong chat, ThreatFox/URLhaus cho đích mạng |
 | `NETWORK_INTEL_LOOKUPS` | `0` để tắt tra cứu ThreatFox/URLhaus |
 | `ANYRUN_API_KEY` | Tùy chọn; chỉ ở máy chủ, không gửi xuống trình duyệt. Để trống ô nhập thì backend dùng key này |
-| `GHIDRA_HOME`, `GHIDRA_HEADLESS` | Chỉ cần khi dùng Ghidra cài ngoài dự án |
 
 Không đưa `.env` lên Git. Trên Vercel, đặt các biến này trong **Settings → Environment Variables → Production** rồi Redeploy.
 
@@ -126,7 +125,7 @@ Trường `mode` trong kết quả cho biết `llm`, `partial`, `fallback` hay `
 | Module | Vai trò |
 |---|---|
 | `app.py` | Flask web và REST API |
-| `main.py`, `start.py` | CLI; khởi động kèm runtime Ghidra/JDK |
+| `main.py`, `start.py` | CLI; khởi động ứng dụng |
 | `ir_workspace/integrations/anyrun_client.py`, `ir_workspace/integrations/anyrun_public_client.py`, `ir_workspace/integrations/anyrun_public_report.py` | Lấy báo cáo Any.Run (API, task công khai) và chuẩn hóa |
 | `ir_workspace/integrations/markdown_importer.py`, `ir_workspace/core/validation.py`, `ir_workspace/analysis/analyzer.py` | Nhập Results.md/JSON, kiểm tra cấu trúc, mô hình dữ liệu |
 | `ir_workspace/analysis/evidence.py` | Evidence bundle truy ngược nguồn; `PIPELINE_VERSION` |
@@ -140,7 +139,6 @@ Trường `mode` trong kết quả cho biết `llm`, `partial`, `fallback` hay `
 | `ir_workspace/ai/ai_assistant.py`, `ir_workspace/integrations/hash_lookup.py` | Chat hỗ trợ; tra MalwareBazaar |
 | `ir_workspace/storage/case_store.py`, `ir_workspace/storage/history_store.py`, `ir_workspace/storage/runtime_storage.py` | Quyết định duyệt (SQLite), lịch sử, lưu trữ theo trình duyệt trên Vercel |
 | `ir_workspace/reporting/reporter.py`, `ir_workspace/reporting/siem_exporter.py` | Xuất báo cáo và quy tắc SIEM |
-| `ir_workspace/integrations/ghidra_analyzer.py` | Phân tích tĩnh bằng Ghidra headless + static triage |
 | `evaluation.py` | Đo trích xuất IOC (P/R/F1) theo manifest nhãn |
 
 ## REST API chính
@@ -155,7 +153,6 @@ Trường `mode` trong kết quả cho biết `llm`, `partial`, `fallback` hay `
 | `POST /api/ai/remediation(/stream)` | Chat hỗ trợ (kèm tra mã băm) |
 | `GET /api/ai/status`, `GET /api/config` | Trạng thái AI; cấu hình công khai (không chứa key) |
 | `POST /api/submit/url`, `POST /api/submit/file` | Gửi mẫu tới Any.Run (cần API key) |
-| `GET /api/ghidra/status`, `POST /api/ghidra/analyze` | Phân tích tĩnh (chỉ bản chạy trên máy) |
 | `GET /api/history/local`, `POST /api/history` | Lịch sử hồ sơ; lịch sử task Any.Run |
 
 ## Kiểm thử
@@ -172,7 +169,7 @@ Test không gọi mạng thật (tra cứu threat intel bị tắt, model đư�
 ## Triển khai Vercel
 
 Mỗi lần push lên `main`, Vercel tự deploy. `.vercelignore` loại `pyproject.toml` (chỉ chứa cấu hình lint) để Vercel cài thư viện từ
-`requirements.txt`. Bản web lưu hồ sơ tạm theo trình duyệt, không có Ghidra hay Ollama, và giới hạn mỗi request 60 giây.
+`requirements.txt`. Bản web lưu hồ sơ tạm theo trình duyệt, không có Ollama, và giới hạn mỗi request 60 giây.
 Chi tiết: [docs/VERCEL_DEPLOYMENT.md](docs/VERCEL_DEPLOYMENT.md).
 
 ## Giới hạn
@@ -189,7 +186,6 @@ Chi tiết: [docs/VERCEL_DEPLOYMENT.md](docs/VERCEL_DEPLOYMENT.md).
 - [docs/VERCEL_DEPLOYMENT.md](docs/VERCEL_DEPLOYMENT.md): bản web và phạm vi
 - [docs/LOCAL_CHAT.md](docs/LOCAL_CHAT.md): chat AI chạy trên máy với Ollama
 - [docs/HASH_LOOKUP.md](docs/HASH_LOOKUP.md): tra cứu mã băm trong chat
-- [tools/README.md](tools/README.md): runtime Ghidra/JDK trong dự án
 
 Phân tích sâu A–F, nguồn dữ liệu, mức bằng chứng và giới hạn: [docs/DEEP_ANALYSIS.md](docs/DEEP_ANALYSIS.md).
 
@@ -197,19 +193,9 @@ Phân tích sâu A–F, nguồn dữ liệu, mức bằng chứng và giới h�
 
 Giữ `app.py` là Flask entry point trực tiếp cho local và Vercel. Các module nghiệp vụ nằm trong `ir_workspace/`: `analysis`, `ai`, `integrations`, `storage`, `reporting`, `core`, `demo`, `cli`. `ir_workspace/paths.py` xác định thư mục tài nguyên chung; `ir_workspace/web/pages.py` đăng ký URL màn hình. Các lệnh `python start.py`, `python app.py`, `python main.py`, `python evaluation.py` và `python train_ml.py` giữ nguyên.
 
-Điều hướng được tách sang `static/navigation.js`. Các màn hình có URL `/overview`, `/home`, `/analyze`, `/dashboard`, `/playbook`, `/evidence`, `/iocs`, `/history`. Các tab phân tích dùng `/analyze/import`, `/analyze/uuid`, `/analyze/url`, `/analyze/file`, `/analyze/ghidra`, `/analyze/demo`. Có thể mở trực tiếp, reload và dùng Back/Forward; hồ sơ hiện tại vẫn được khôi phục như trước. URL không chứa hồ sơ để chia sẻ sang trình duyệt khác.
+Điều hướng được tách sang `static/navigation.js`. Các màn hình có URL `/overview`, `/home`, `/analyze`, `/dashboard`, `/playbook`, `/evidence`, `/iocs`, `/history`. Các tab phân tích dùng `/analyze/import`, `/analyze/uuid`, `/analyze/url`, `/analyze/file`, `/analyze/demo`. Có thể mở trực tiếp, reload và dùng Back/Forward; hồ sơ hiện tại vẫn được khôi phục như trước. URL không chứa hồ sơ để chia sẻ sang trình duyệt khác.
 
 Kiểm tra frontend: `node tests/frontend/test_navigation.cjs` và `node tests/frontend/test_rendering.cjs`. Test deployment chạy bản sao sạch chỉ gồm mã nguồn và tài nguyên, không dựa vào `.env`, `.venv`, `models` hay cache của máy phát triển.
-
-## Kiểm tra mẫu local
-
-Cài phần phụ bằng `python -m pip install -r requirements-samples.txt`, rồi chạy:
-
-```powershell
-python -m ir_workspace.cli.check_samples --samples-dir "../Samples Malware"
-```
-
-Công cụ đọc mật khẩu từ `password.txt` trong thư mục mẫu, giải mã ZIP AES trong bộ nhớ, tính hash và trích chuỗi tĩnh. Không giải nén payload ra đĩa, không chạy mẫu, không gọi Ghidra headless và không upload. Kết quả ở `reports/sample-check.json`; chỉ hash trên trang đầu PDF được đối chiếu. PDF không được chuyển thành evidence sandbox có cấu trúc. Muốn thử luồng phân tích hành vi trên web, dùng Task ID hoặc báo cáo JSON/Results.md. Số chuỗi trích xuất không phải độ chính xác phát hiện mã độc.
 
 ## Giao diện điều tra
 

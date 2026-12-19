@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="/static/console.css?v=1"/>
 <link rel="stylesheet" href="/static/investigation.css"/>
 <link rel="stylesheet" href="/static/agent-workbench.css?v=20261219"/>
+<link rel="stylesheet" href="/static/attack-sim.css?v=3"/>
 <link rel="stylesheet" href="/static/process-tree.css?v=4"/>
 <link rel="stylesheet" href="/static/mitre-matrix.css?v=2"/>
 <link rel="stylesheet" href="/static/evidence-ui.css?v=2"/>
@@ -88,7 +89,7 @@
 <div class="table-wrap"><table><thead><tr><th scope="col">Hồ sơ</th><th scope="col">Phân loại</th><th scope="col">Ưu tiên</th><th scope="col">Trạng thái</th><th scope="col">Cập nhật</th></tr></thead><tbody id="recent-cases"><tr><td colspan="5">Đang tải hồ sơ…</td></tr></tbody></table></div>
 <div class="table-footer"><span id="case-page-info">Đang tải…</span><div><button aria-label="Trang hồ sơ trước" class="btn btn-outline" id="cases-prev" type="button">Trước</button> <button aria-label="Trang hồ sơ tiếp" class="btn btn-outline" id="cases-next" type="button">Sau</button></div></div>
 </section>
-      <p class="help-note" id="cloud-notice" hidden>Hồ sơ trên web chỉ lưu tạm. Tải báo cáo để giữ kết quả; Ghidra cần chạy trên máy.</p>
+      <p class="help-note" id="cloud-notice" hidden>Hồ sơ trên web chỉ lưu tạm. Tải báo cáo để giữ kết quả.</p>
     </div>
     <!-- HOME PAGE -->
     <div id="page-home" style="display:none">
@@ -105,7 +106,6 @@
 <dt>Chỉ báo &amp; SIEM</dt><dd>Tra cứu IP, tên miền, URL và mã băm; xuất danh sách IOC hoặc mẫu truy vấn cho Splunk, Elastic, Sentinel, Sigma, Suricata và STIX.</dd>
 <dt>Xem xét &amp; xuất</dt><dd>Xem nguồn dẫn chứng, trao đổi với trợ lý điều tra, duyệt hoặc yêu cầu bổ sung khuyến nghị; tải báo cáo PDF, HTML, Markdown và JSON.</dd>
 <dt>Lịch sử</dt><dd>Mở lại hồ sơ đã phân tích để tiếp tục xem xét. Lịch sử Any.Run cần API key; hồ sơ tạm trên bản web có thể mất khi máy chủ khởi động lại.</dd>
-<dt>Ghidra trên máy</dt><dd>Phân tích tĩnh tệp bằng Ghidra khi chạy ứng dụng trên máy tính. Tệp không được thực thi trong quá trình phân tích tĩnh.</dd>
 </dl></details>
       <span id="home-current-case" hidden></span>
     </div>
@@ -179,7 +179,6 @@
           <button type="button" class="tab active" id="tab-import" role="tab" aria-selected="true" aria-controls="pane-import" onclick="switchTab('tab-import')">Nhập báo cáo</button>
           <button type="button" class="tab" id="tab-url" hidden role="tab" aria-selected="false" aria-controls="pane-url" onclick="switchTab('tab-url')">Gửi URL tới sandbox</button>
           <button type="button" class="tab" id="tab-file" hidden role="tab" aria-selected="false" aria-controls="pane-file" onclick="switchTab('tab-file')">Gửi tệp tới sandbox</button>
-          <button type="button" class="tab" id="tab-ghidra" role="tab" aria-selected="false" aria-controls="pane-ghidra" onclick="switchTab('tab-ghidra');loadGhidraStatus()">Ghidra trên máy</button>
           <button type="button" class="tab" id="tab-demo" role="tab" aria-selected="false" aria-controls="pane-demo" onclick="switchTab('tab-demo')">Dữ liệu mẫu</button>
         </div>
 
@@ -261,67 +260,6 @@ sha256 C:\note.txt 8e9f..." rows="3"></textarea>
             Gửi tệp tới sandbox và chờ kết quả.
           </p>
           <div id="file-result" aria-live="polite" style="margin-top:14px"></div>
-        </div>
-
-        <!-- Ghidra pane -->
-        <div class="tab-pane" id="pane-ghidra" role="tabpanel" aria-labelledby="tab-ghidra" hidden>
-          <div class="ghidra-console">
-            <div class="ghidra-intro">
-              <div>
-                <div class="card-title">Phân tích tĩnh bằng Ghidra</div>
-                <h3>Khám phá cấu trúc và dấu vết trong tệp</h3>
-                <p>Phân tích tĩnh trên máy: hash, chuỗi, IOC và cấu trúc tệp. Không chạy mẫu.</p>
-              </div>
-              <div id="ghidra-status" class="ghidra-status" aria-live="polite">Đang kiểm tra Ghidra...</div>
-            </div>
-
-            <div class="ghidra-control-grid">
-              <div class="ghidra-upload upload-zone" id="ghidra-drop-zone" role="button" tabindex="0" aria-describedby="ghidra-file-name" onclick="document.getElementById('ghidra-file-input').click()" onkeydown="handleGhidraZoneKey(event)" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleGhidraDrop(event)">
-                <input type="file" id="ghidra-file-input" accept=".exe,.dll,.bin,.scr,.msi,.elf,.zip,.doc,.docm,.xls,.xlsm,.pdf" onchange="handleGhidraSelect(this)"/>
-                <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10m0 0 4-4m-4 4-4-4"/><path d="M4 15v2a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-2"/></svg>
-                <p id="ghidra-file-name">Kéo thả mẫu local hoặc nhấn để chọn</p>
-                <span>PE, DLL, ELF, Office/PDF container, script hoặc binary blob</span>
-              </div>
-
-              <div class="ghidra-options">
-                <div class="form-group">
-                  <label for="ghidra-timeout">Timeout Ghidra headless (giây)</label>
-                  <input type="number" id="ghidra-timeout" min="30" max="600" value="180"/>
-                </div>
-                <div class="timeout-presets" aria-label="Preset timeout Ghidra">
-                  <button type="button" class="chip-btn" onclick="setGhidraTimeout(90)">Nhanh 90s</button>
-                  <button type="button" class="chip-btn active" onclick="setGhidraTimeout(180)">Chuẩn 180s</button>
-                  <button type="button" class="chip-btn" onclick="setGhidraTimeout(300)">Sâu 300s</button>
-                </div>
-                <div class="ghidra-profile">
-                  <div><span>Pipeline</span><b>Hash • IOC • Strings • APIs • Imports</b></div>
-                  <div><span>Output</span><b>IR enrichment + RE leads</b></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="ghidra-actions">
-              <button class="btn btn-primary" onclick="analyzeGhidraFile()">
-                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 3 14 9-14 9V3Z"/></svg>
-                Chạy phân tích tĩnh
-              </button>
-              <button class="btn btn-outline" onclick="loadGhidraStatus()">Kiểm tra Ghidra</button>
-            </div>
-
-            <details class="ghidra-vm-import">
-              <summary>Nhập kết quả từ máy ảo (mẫu nguy hiểm)</summary>
-              <ol class="vm-steps">
-                <li>Trong VM (snapshot, tắt mạng): <code>python start.py</code> rồi <code>python -m ir_workspace.cli.analyze_sample "mau.exe" -o result.json</code></li>
-                <li>Chép <code>result.json</code> ra máy này và chọn bên dưới. Hồ sơ sandbox tương ứng phải đang mở.</li>
-              </ol>
-              <div class="ghidra-vm-controls">
-                <input type="file" id="ghidra-json-input" accept=".json" onchange="handleGhidraJsonSelect(this)"/>
-                <span id="ghidra-json-name" class="inline-note">Chưa chọn file JSON</span>
-                <button class="btn btn-outline" onclick="importGhidraResult()">Gắn vào hồ sơ đang mở</button>
-              </div>
-            </details>
-          </div>
-          <div id="ghidra-result" aria-live="polite" class="ghidra-result"></div>
         </div>
 
         <!-- Demo pane -->
@@ -437,18 +375,19 @@ sha256 C:\note.txt 8e9f..." rows="3"></textarea>
   <p class="chat-foot">Đối chiếu bằng chứng trước khi xử lý. Chat không thực thi lệnh.</p>
 </dialog>
 <script src="/static/theme.js?v=1"></script>
-<script src="/static/navigation.js?v=2"></script>
+<script src="/static/navigation.js?v=21"></script>
 <script src="/static/experiment.js?v=13"></script>
+<script src="/static/attack-sim.js?v=4"></script>
 <script src="/static/process-tree.js?v=3"></script>
 <script src="/static/mitre-matrix.js?v=2"></script>
-<script src="/static/investigation.js?v=20261223"></script>
+<script src="/static/investigation.js?v=20261224"></script>
 <script src="/static/agent-workbench.js?v=20261219"></script>
-<script src="/static/app.js?v=202612191"></script>
+<script src="/static/app.js?v=20261220"></script>
 <script src="/static/deep-analysis.js?v=1"></script>
 <script src="/static/evidence-ui.js?v=2"></script>
 <script src="/static/flow-ui.js?v=1"></script>
 <script src="/static/workspace.js?v=5"></script>
-<script src="/static/guide.js?v=2"></script>
+<script src="/static/guide.js?v=21"></script>
 <script src="/static/response.js?v=20261219"></script>
 <script src="/static/playbook-ui.js?v=2"></script>
 <script src="/static/chatbox.js"></script>

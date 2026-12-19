@@ -1,0 +1,78 @@
+/* Mô phỏng hoạt động của mã độc */
+.asim { margin: 18px 0; padding: 22px 24px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg2); overflow: hidden; }
+.asim [data-tone="bad"] { --tone: var(--red); }
+.asim [data-tone="warn"] { --tone: var(--orange); }
+.asim [data-tone="info"] { --tone: var(--accent); }
+.asim-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.asim-head h3 { margin: 0 0 4px; font-size: 1.15rem; }
+.asim-sub { margin: 0; color: var(--text2); font-size: .88rem; }
+.asim-controls { display: flex; gap: 8px; }
+.asim-btn { border: 1px solid var(--border); background: var(--bg3); color: var(--text); border-radius: 8px; padding: 7px 14px; font: inherit; font-size: .85rem; cursor: pointer; transition: border-color .15s, background .15s; white-space: nowrap; }
+.asim-btn:hover { border-color: var(--accent); }
+.asim-play { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 650; }
+
+.asim-stages { list-style: none; display: flex; gap: 0; margin: 20px 0 12px; padding: 0; overflow: hidden; }
+.asim-stage { flex: 1 1 auto; position: relative; padding: 9px 12px 9px 20px; font-size: .74rem; font-weight: 600; color: var(--faint); background: var(--bg3); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%, 12px 50%); margin-right: -6px; text-align: center; transition: background .4s, color .4s; white-space: nowrap; }
+.asim-stage:first-child { clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%); padding-left: 16px; }
+.asim-stage { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.asim-stage.is-on { color: var(--bg); background: var(--tone, var(--accent)); box-shadow: 0 0 18px -4px var(--tone, var(--accent)); }
+
+.asim-body { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.asim-host { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
+.asim-host-title { grid-column: 1 / -1; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text2); font-weight: 650; margin-bottom: 4px; }
+.asim-meter { padding: 10px 10px 9px; border-radius: 9px; background: var(--bg2); border: 1px solid var(--border); border-left: 3px solid var(--tone, var(--accent)); transition: box-shadow .3s; }
+.asim-meter b { display: block; font-size: 1.55rem; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--text); }
+.asim-meter span { display: block; margin-top: 3px; font-size: .68rem; color: var(--text2); line-height: 1.25; }
+.asim-flash { animation: asim-flash .9s ease-out; }
+@keyframes asim-flash { 0% { box-shadow: 0 0 0 2px var(--tone, var(--accent)), 0 0 22px var(--tone, var(--accent)); } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+.asim-log-wrap { display: flex; flex-direction: column; min-width: 0; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
+.asim-log { list-style: none; margin: 0; padding: 0; height: 290px; overflow-y: auto; overflow-x: hidden; font-family: 'JetBrains Mono', Consolas, monospace; font-size: .74rem; scroll-behavior: smooth; }
+.asim-line { display: grid; grid-template-columns: 50px 104px minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 5px 6px; border-radius: 6px; border-left: 2px solid var(--tone, var(--accent)); margin-bottom: 3px; cursor: pointer; }
+.asim-line:hover, .asim-line.is-selected { background: var(--bg3); }
+.asim-line time { color: var(--faint); font-variant-numeric: tabular-nums; }
+.asim-line em { font-style: normal; color: var(--tone, var(--accent)); font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.asim-line strong { display: block; color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+.asim-line small { display: block; color: var(--text2); overflow-wrap: anywhere; }
+.asim-in { animation: asim-in .35s ease-out; }
+@keyframes asim-in { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+
+.asim-detail { grid-column: 1 / -1; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); min-width: 0; }
+.asim-empty { color: var(--text2); font-size: .84rem; margin: 0; }
+.asim-detail-head span { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .68rem; font-weight: 650; color: var(--bg); background: var(--tone, var(--accent)); }
+.asim-detail-head b { display: block; margin: 8px 0 10px; font-size: .95rem; overflow-wrap: anywhere; }
+.asim-detail dt { font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text2); margin-top: 11px; }
+.asim-detail dl { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 0 16px; }
+.asim-detail dd { margin: 9px 0 0; font-size: .8rem; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; font-family: 'JetBrains Mono', Consolas, monospace; }
+
+.asim-lanes { margin-top: 18px; }
+.asim-lane-body { position: relative; padding-left: 128px; }
+.asim-lane { display: flex; align-items: center; position: relative; height: 30px; }
+.asim-lane-label { position: absolute; left: -128px; width: 120px; font-size: .72rem; color: var(--text2); text-align: right; }
+.asim-lane-track { position: relative; flex: 1; height: 100%; border-bottom: 1px dashed var(--border); }
+.asim-dot { position: absolute; top: 50%; transform: translate(-50%, -50%); padding: 0; border-radius: 50%; border: 2px solid var(--tone, var(--accent)); background: var(--tone, var(--accent)); opacity: .22; cursor: pointer; transition: opacity .3s, transform .2s; }
+.asim-dot[data-exact="0"] { background: transparent; }
+.asim-dot.is-past { opacity: 1; }
+.asim-dot:hover, .asim-dot.is-selected { transform: translate(-50%, -50%) scale(1.5); opacity: 1; box-shadow: 0 0 10px var(--tone, var(--accent)); }
+.asim-pop { animation: asim-pop .6s ease-out; }
+@keyframes asim-pop { 0% { box-shadow: 0 0 0 0 var(--tone, var(--accent)); } 100% { box-shadow: 0 0 0 16px transparent; } }
+.asim-area { position: absolute; left: 128px; right: 0; top: 0; bottom: 0; pointer-events: none; }
+.asim-playhead { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-left: 2px solid var(--text); opacity: .6; pointer-events: none; }
+.asim-playhead::before { content: ""; position: absolute; top: -4px; left: -6px; border: 5px solid transparent; border-top-color: var(--text); }
+.asim-lane-body { --span-w: 100%; }
+.asim-axis { display: flex; justify-content: space-between; margin: 4px 0 0 128px; font-size: .68rem; color: var(--faint); }
+.asim-scrub { width: 100%; margin: 12px 0 0; accent-color: var(--accent); }
+.asim-clock { margin: 6px 0 0; font-size: .8rem; color: var(--text2); font-variant-numeric: tabular-nums; }
+.asim-note { margin: 12px 0 0; font-size: .74rem; line-height: 1.6; color: var(--text2); border-top: 1px solid var(--border); padding-top: 10px; }
+
+@media (max-width: 1000px) { .asim-body { grid-template-columns: 1fr; } .asim-log { height: 220px; } }
+@media (prefers-reduced-motion: reduce) { .asim *, .asim { animation: none !important; transition: none !important; } }
+
+.asim-now { margin: 0 0 14px; padding: 11px 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); border-left: 3px solid var(--tone, var(--accent)); font-size: .86rem; line-height: 1.55; color: var(--text); min-height: 22px; }
+.asim-now b { color: var(--tone, var(--accent)); }
+.asim-now small { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--text2); font-size: .7rem; font-family: 'JetBrains Mono', Consolas, monospace; }
+.asim-legend { margin: 8px 0 0; font-size: .72rem; color: var(--text2); }
+.asim-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--orange); vertical-align: -1px; margin: 0 4px 0 8px; }
+.asim-legend i.solid { background: var(--orange); }
+.asim-detail { margin-top: 14px; grid-column: auto; }
+.asim-meter:hover { border-color: var(--tone, var(--accent)); }

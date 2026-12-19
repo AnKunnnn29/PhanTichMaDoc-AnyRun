@@ -22,7 +22,6 @@ window.onload = async () => {
     await restoreLatestFromServer();
     await loadHistory();
   }
-  await loadGhidraStatus();
   animateCards(document);
 };
 
@@ -57,7 +56,7 @@ function showDashboard() {
 }
 
 function animateCards(scope = document) {
-  const items = scope.querySelectorAll('.card, .ghidra-panel, .stat-box, .topic-stage, .home-card, .home-metric, .flow-step, .action-card, .mitre-chip');
+  const items = scope.querySelectorAll('.card, .stat-box, .topic-stage, .home-card, .home-metric, .flow-step, .action-card, .mitre-chip');
   items.forEach((item, idx) => {
     item.classList.remove('stagger-item');
     item.style.setProperty('--delay', `${Math.min(idx * 45, 360)}ms`);
@@ -264,7 +263,6 @@ async function openReports() {
 let selectedFile = null;
 let selectedReportJson = null;
 let selectedIocJson = null;
-let selectedGhidraFile = null;
 
 function handleJsonSelect(inp, kind) {
   const file = inp.files[0] || null;
@@ -310,325 +308,6 @@ function handleDrop(e) {
   selectedFile = e.dataTransfer.files[0];
   if (selectedFile) document.getElementById('file-name').textContent = '' + selectedFile.name;
 }
-
-function handleGhidraSelect(inp) {
-  selectedGhidraFile = inp.files[0] || null;
-  updateGhidraFilePreview();
-}
-
-function handleGhidraZoneKey(e) {
-  if (e.key !== 'Enter' && e.key !== ' ') return;
-  e.preventDefault();
-  document.getElementById('ghidra-file-input').click();
-}
-
-function handleGhidraDrop(e) {
-  e.preventDefault();
-  document.getElementById('ghidra-drop-zone').classList.remove('dragover');
-  selectedGhidraFile = e.dataTransfer.files[0] || null;
-  const input = document.getElementById('ghidra-file-input');
-  try {
-    if (input && e.dataTransfer.files.length) input.files = e.dataTransfer.files;
-  } catch (_err) {
-    // Some browsers keep input.files read-only; selectedGhidraFile is enough for submit.
-  }
-  updateGhidraFilePreview();
-}
-
-function updateGhidraFilePreview() {
-  const nameEl = document.getElementById('ghidra-file-name');
-  const result = document.getElementById('ghidra-result');
-  const zone = document.getElementById('ghidra-drop-zone');
-  if (!selectedGhidraFile) {
-    if (nameEl) nameEl.textContent = 'Kéo thả mẫu local hoặc nhấn để chọn';
-    zone?.classList.remove('has-file');
-    return;
-  }
-  if (nameEl) nameEl.textContent = selectedGhidraFile.name;
-  zone?.classList.add('has-file');
-  if (result) {
-    result.innerHTML = `
-      <div class="ghidra-selection inline-note">
-        <b>${esc(selectedGhidraFile.name)}</b>
-        <span>${formatFileSize(selectedGhidraFile.size)} • sẵn sàng phân tích local</span>
-      </div>`;
-  }
-}
-
-function setGhidraTimeout(seconds) {
-  const input = document.getElementById('ghidra-timeout');
-  if (input) input.value = seconds;
-  document.querySelectorAll('.timeout-presets .chip-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.textContent.includes(String(seconds)));
-  });
-}
-
-async function loadGhidraStatus() {
-  const statusEl = document.getElementById('ghidra-status');
-  if (!statusEl) return;
-  statusEl.className = 'ghidra-status checking';
-  statusEl.innerHTML = '<span class="status-dot"></span><b>Đang kiểm tra công cụ phân tích</b>';
-  try {
-    const r = await fetch('/api/ghidra/status');
-    const j = await r.json();
-    if (!j.ok) throw new Error(j.error || 'Không kiểm tra được Ghidra');
-    const s = j.data;
-    statusEl.className = 'ghidra-status ' + (s.available ? 'ok' : 'warn');
-    statusEl.innerHTML = s.available
-      ? `<span class="status-dot"></span><b>Ghidra đã sẵn sàng</b><small>${s.configured_by === 'project' ? 'Đang dùng bộ công cụ trong dự án' : 'Đã kết nối công cụ phân tích'}</small>`
-      : `<span class="status-dot"></span><b>${s.installed ? 'Cần chuẩn bị Java' : 'Chưa có bộ công cụ'}</b><small>${esc(s.setup_hint)}</small>`;
-  } catch (e) {
-    statusEl.className = 'ghidra-status warn';
-    statusEl.innerHTML = `<span class="status-dot"></span><b>Lỗi kiểm tra</b><small>${esc(e.message)}</small>`;
-  }
-}
-
-async function analyzeGhidraFile() {
-  if (!selectedGhidraFile) return toast('Chọn file mẫu để phân tích Ghidra trước', 'err');
-  const fd = new FormData();
-  fd.append('sample_file', selectedGhidraFile);
-  fd.append('timeout', document.getElementById('ghidra-timeout')?.value || '180');
-  if (G.data?.case_id) fd.append('case_id', G.data.case_id);
-  document.getElementById('ghidra-result').innerHTML = `
-    <div class="ghidra-loading loading-wrap compact">
-      <div class="spinner"></div>
-      <p>Đang phân tích tĩnh local...</p>
-      <div class="ghidra-loading-steps">
-        <span>Hash</span><span>Entropy</span><span>Strings</span><span>Ghidra headless</span>
-      </div>
-    </div>`;
-  try {
-    const r = await fetch('/api/ghidra/analyze', { method: 'POST', body: fd });
-    const j = await r.json();
-    if (!j.ok) throw new Error(j.error);
-    renderGhidraResult(j.data);
-    if (j.data.static_analysis && G.data) {
-      G.data.static_analysis = j.data.static_analysis;
-      renderEvidencePanel(G.data);
-    }
-    if (j.data.ghidra?.status !== 'ok') {
-      toast('Đã có kết quả kiểm tra tệp. Ghidra chưa xuất được báo cáo.', 'err');
-    } else {
-      toast(j.data.static_analysis ? 'Đã gắn đoạn mã vào hồ sơ đang mở' : 'Phân tích tĩnh hoàn tất!');
-    }
-  } catch (e) {
-    document.getElementById('ghidra-result').innerHTML = `<div class="inline-note danger">${esc(e.message)}</div>`;
-    toast(e.message, 'err');
-  }
-}
-
-let selectedGhidraJson = null;
-
-function handleGhidraJsonSelect(inp) {
-  selectedGhidraJson = inp.files[0] || null;
-  const nameEl = document.getElementById('ghidra-json-name');
-  if (nameEl) nameEl.textContent = selectedGhidraJson ? selectedGhidraJson.name : 'Chưa chọn file JSON';
-}
-
-async function importGhidraResult() {
-  if (!selectedGhidraJson) return toast('Chọn file result.json từ máy ảo trước', 'err');
-  if (!G.data?.case_id) return toast('Mở một hồ sơ sandbox trước khi gắn kết quả', 'err');
-  const fd = new FormData();
-  fd.append('result_file', selectedGhidraJson);
-  fd.append('case_id', G.data.case_id);
-  document.getElementById('ghidra-result').innerHTML = `
-    <div class="ghidra-loading loading-wrap compact"><div class="spinner"></div><p>Đang nhập kết quả từ máy ảo...</p></div>`;
-  try {
-    const r = await fetch('/api/ghidra/import', { method: 'POST', body: fd });
-    const j = await r.json();
-    if (!j.ok) throw new Error(j.error);
-    const rec = j.data.static_analysis;
-    G.data.static_analysis = rec;
-    renderGhidraResult({
-      triage: { filename: rec.filename, sha256: rec.sha256, md5: rec.md5, size: rec.size },
-      ghidra: { status: 'ok', summary: { language: rec.language, executable_format: rec.executable_format } },
-      ir_enrichment: {}, code_evidence: rec.code_evidence, static_analysis: rec,
-    });
-    renderEvidencePanel(G.data);
-    toast(rec.hash_match ? 'Đã gắn kết quả; hash khớp hồ sơ' : 'Đã gắn kết quả (hash không khớp hồ sơ)');
-  } catch (e) {
-    document.getElementById('ghidra-result').innerHTML = `<div class="inline-note danger">${esc(e.message)}</div>`;
-    toast(e.message, 'err');
-  }
-}
-
-function asmSiteHtml(site) {
-  const lines = String(site.listing || '').split(/\r?\n/)
-    .map(line => line.startsWith('>>') ? `<span class="asm-call">${esc(line)}</span>` : esc(line)).join('\n');
-  return `<p class="asm-caption">${esc(site.library || '?')}::${esc(site.api)} gọi tại <code>${esc(site.address)}</code>
-    trong hàm <code>${esc(site.function || 'không thuộc hàm nào')}</code></p>
-    <pre class="code-block asm-listing">${lines}</pre>`;
-}
-
-function codeEvidenceHtml(data) {
-  const evidence = data.code_evidence;
-  if (!evidence || (data.ghidra || {}).status !== 'ok') return '';
-  const attached = data.static_analysis;
-  const attachNote = attached
-    ? (attached.hash_match
-      ? '<div class="inline-note">Đã gắn vào hồ sơ đang mở; hash khớp.</div>'
-      : '<div class="inline-note danger">Đã gắn vào hồ sơ đang mở, nhưng hash của mẫu không có trong hồ sơ.</div>')
-    : (evidence.behaviors.length
-      ? '<div class="inline-note">Chưa gắn vào hồ sơ nào. Mở hồ sơ trước rồi phân tích lại.</div>'
-      : '');
-  const behaviors = evidence.behaviors.map((b, i) => `
-    <details class="action-card" ${i === 0 ? 'open' : ''}>
-      <summary>${esc(b.title)} · ${esc(b.tactic)} · ${b.call_sites.length} vị trí gọi</summary>
-      <div class="tag-list">${b.apis.map(a => `<span class="tag tag-hash">${esc(a.name)} ×${esc(a.call_count)}</span>`).join('')}</div>
-      ${b.call_sites.slice(0, 1).map(asmSiteHtml).join('')}
-      ${b.call_sites.length > 1 ? `<details class="fold"><summary>Xem ${b.call_sites.length - 1} vị trí gọi khác</summary>${b.call_sites.slice(1).map(asmSiteHtml).join('')}</details>` : ''}
-    </details>`).join('');
-  return `
-    <div class="ghidra-panel">
-      <div class="card-title">Đoạn mã thực hiện hành vi (assembly)</div>
-      ${attachNote}
-      <details class="fold"><summary>Cách hiểu đoạn mã này</summary><p>${esc(evidence.note || '')}</p></details>
-      ${behaviors}
-    </div>`;
-}
-
-function renderGhidraResult(data) {
-  const triage = data.triage || {};
-  const ghidra = data.ghidra || {};
-  const summary = ghidra.summary || {};
-  const enrich = data.ir_enrichment || {};
-  const assessment = enrich.malicious_assessment || {};
-  const entropy = Number(triage.entropy || 0);
-  const iocTotal = ['urls', 'domains', 'ips', 'registry'].reduce((n, key) => n + ((triage[key] || []).length), 0);
-  const suspiciousApis = [...(triage.suspicious_apis || []), ...(summary.suspicious_imports || [])];
-  const uniqueApis = [...new Set(suspiciousApis)];
-  const isGhidraOk = ghidra.status === 'ok';
-  const riskLabel = entropy >= 7.2 ? 'Cao' : entropy >= 6.4 ? 'Trung bình' : 'Thấp';
-  const riskClass = entropy >= 7.2 ? 'critical' : entropy >= 6.4 ? 'medium' : 'clean';
-  const list = (items = [], cls = '') => {
-    if (!items.length) return '<span class="empty-inline">Không có</span>';
-    const visible = items.slice(0, 14).map(x => {
-      const encoded = encodeURIComponent(String(x));
-      return `<span class="tag ${cls}" onclick="copyText(decodeURIComponent('${encoded}'))">${esc(x)}</span>`;
-    }).join('');
-    const more = items.length > 14 ? `<span class="tag tag-more">+${items.length - 14}</span>` : '';
-    return visible + more;
-  };
-  const kv = (label, value, mono = false) => `
-    <div class="static-kv">
-      <span>${label}</span>
-      ${mono ? `<code>${esc(value || 'N/A')}</code>` : `<b>${esc(value || 'N/A')}</b>`}
-    </div>`;
-  const miniList = (items = [], limit = 8) => {
-    if (!items.length) return '<li>Chưa có dữ liệu.</li>';
-    return items.slice(0, limit).map(x => `<li>${esc(x)}</li>`).join('');
-  };
-  const ghidraState = isGhidraOk
-    ? `<span class="badge clean">Ghidra OK</span>`
-    : `<span class="badge medium">${esc(ghidra.status || 'not_configured')}</span>`;
-  const assessmentClass = String(assessment.verdict || '').includes('cao') ? 'critical'
-    : String(assessment.verdict || '').includes('nghi') || String(assessment.verdict || '').includes('dấu hiệu') ? 'medium'
-    : 'clean';
-  const evidenceList = (assessment.evidence || []).map(x => `<li>${esc(x)}</li>`).join('');
-  const limitsList = (assessment.limits || []).map(x => `<li>${esc(x)}</li>`).join('');
-  document.getElementById('ghidra-result').innerHTML = `
-    <div class="ghidra-panel">
-      <div class="card-title">Kết luận nhanh</div>
-      <div class="ghidra-summary-grid compact">
-        <div class="stat-box">
-          <div class="val">${esc(assessment.verdict || 'Chưa đủ bằng chứng')}</div>
-          <div class="lbl">Đánh giá mã độc</div>
-          <span class="badge ${assessmentClass}">${esc(assessment.confidence || 'low')}</span>
-        </div>
-        <div class="stat-box">
-          <div class="val">${enrich.dynamic_analysis ? 'Có' : 'Không'}</div>
-          <div class="lbl">Dynamic analysis</div>
-          <span class="badge ${enrich.dynamic_analysis ? 'clean' : 'medium'}">${enrich.dynamic_analysis ? 'runtime' : 'static only'}</span>
-        </div>
-      </div>
-      <details class="fold"><summary>Dấu hiệu và giới hạn của phân tích tĩnh</summary>
-      <div class="ghidra-detail-grid">
-        <div>
-          <b>Dấu hiệu đang có</b>
-          <ul class="compact-list">${evidenceList || '<li>Chưa có dấu hiệu mạnh.</li>'}</ul>
-        </div>
-        <div>
-          <b>Giới hạn cần nhớ</b>
-          <ul class="compact-list">${limitsList || '<li>Cần sandbox/EDR để xác nhận hành vi khi chạy.</li>'}</ul>
-        </div>
-      </div>
-      </details>
-    </div>
-
-    <div class="ghidra-summary-grid">
-      <div class="stat-box">
-        <div class="val">${esc(entropy ? entropy.toFixed(2) : 'N/A')}</div>
-        <div class="lbl">Entropy</div>
-        <span class="badge ${riskClass}">${riskLabel}</span>
-      </div>
-      <div class="stat-box">
-        <div class="val">${iocTotal}</div>
-        <div class="lbl">IOC tĩnh</div>
-      </div>
-      <div class="stat-box">
-        <div class="val">${uniqueApis.length}</div>
-        <div class="lbl">API đáng ngờ</div>
-      </div>
-      <div class="stat-box">
-        <div class="val">${esc(summary.function_count ?? 'N/A')}</div>
-        <div class="lbl">Functions</div>
-        ${ghidra.duration_seconds ? `<span class="mini-metric">${esc(ghidra.duration_seconds)}s</span>` : ''}
-      </div>
-    </div>
-
-    <div class="ghidra-detail-grid">
-      <div class="ghidra-panel">
-        <div class="card-title">Static triage</div>
-        ${kv('File', triage.filename)}
-        ${kv('Size', formatFileSize(triage.size))}
-        ${kv('Type', triage.file_type)}
-        ${kv('MD5', triage.md5, true)}
-        ${kv('SHA1', triage.sha1, true)}
-        ${kv('SHA256', triage.sha256, true)}
-      </div>
-
-      <div class="ghidra-panel">
-        <div class="card-title">Ghidra headless</div>
-        <div class="ghidra-state-row">${ghidraState}</div>
-        ${kv('Format', summary.executable_format)}
-        ${kv('Language', summary.language)}
-        ${kv('Compiler', summary.compiler)}
-        ${kv('Image base', summary.image_base, true)}
-        ${kv('Entry point', summary.entry_point, true)}
-        ${ghidra.error ? `<div class="inline-note danger">${esc(ghidra.error)}</div>` : ''}
-      </div>
-    </div>
-
-    ${codeEvidenceHtml(data)}
-
-    <div class="ghidra-panel">
-      <div class="card-title">IOC tĩnh để đối chiếu Any.Run</div>
-      <div class="ioc-grid">
-        <div class="static-section"><b>URLs</b><div class="tag-list">${list(triage.urls, 'tag-url')}</div></div>
-        <div class="static-section"><b>Domains</b><div class="tag-list">${list(triage.domains, 'tag-domain')}</div></div>
-        <div class="static-section"><b>IPs</b><div class="tag-list">${list(triage.ips, 'tag-ip')}</div></div>
-        <div class="static-section"><b>Registry</b><div class="tag-list">${list(triage.registry, 'tag-file')}</div></div>
-      </div>
-    </div>
-
-    <details class="fold"><summary>Gợi ý dịch ngược và bước tiếp theo</summary>
-    <div class="ghidra-detail-grid">
-      <div class="ghidra-panel">
-        <div class="card-title">Reverse engineering leads</div>
-        <div class="static-section"><b>Suspicious APIs</b><div class="tag-list">${list(uniqueApis, 'tag-hash')}</div></div>
-        <div class="static-section"><b>Imports</b><ul class="compact-list">${miniList(summary.imports, 10)}</ul></div>
-        <div class="static-section"><b>Functions</b><ul class="compact-list">${miniList(summary.functions, 10)}</ul></div>
-      </div>
-
-      <div class="ghidra-panel">
-        <div class="card-title">IR next steps</div>
-        <ul class="ai-list">${(enrich.recommended_ir_actions || []).map(x => `<li>${esc(x)}</li>`).join('') || '<li>Đối chiếu hash, IOC và API với telemetry Any.Run/SIEM.</li>'}</ul>
-      </div>
-    </div>
-    </details>`;
-  animateCards(document.getElementById('ghidra-result'));
-}
-
 
 async function loadHistory() {
   const key = document.getElementById('hist-key').value.trim() || getKey();
@@ -1308,7 +987,6 @@ function renderEvidencePanel(data) {
     return box;
   };
   const impact = data.impact_analysis;
-  const codeBehaviors = data.static_analysis?.code_evidence?.behaviors || [];
   if (data.data_completeness?.missing?.length) {
     const warning = add(root, 'details', undefined, 'fold data-gap-warning');
     add(warning, 'summary', `Thiếu ${data.data_completeness.missing.length} nhóm dữ liệu nguồn`);
@@ -1319,13 +997,6 @@ function renderEvidencePanel(data) {
     const section = add(root, 'section', undefined, 'card case-agent');
     add(section, 'h3', 'Tác động và thiệt hại');
     if (!impact.categories.length) add(section, 'p', impact.summary);
-    const staticSample = data.static_analysis;
-    if (codeBehaviors.length) {
-      add(section, 'p', staticSample.hash_match
-        ? `Đoạn mã lấy từ ${staticSample.filename}; hash của tệp có trong hồ sơ này.`
-        : `Cảnh báo: đoạn mã lấy từ ${staticSample.filename}, tệp có hash không nằm trong hồ sơ này.`,
-        staticSample.hash_match ? 'asm-source' : 'asm-source warn');
-    }
     const sevText = {critical:'Nghiêm trọng',high:'Cao',medium:'Trung bình',low:'Thấp',info:'Thông tin'};
     impact.categories.forEach((c, index) => {
       // Only the most severe group starts open; the rest are one line each until asked for.
@@ -1342,14 +1013,6 @@ function renderEvidencePanel(data) {
       add(advice, 'p', `Ảnh hưởng: ${c.impact}`);
       add(advice, 'p', `Hướng xử lý: ${c.response_hint}`);
       add(advice, 'p', `Bằng chứng: ${c.evidence_ids.length} mục, xem ở danh sách chỉ báo bên dưới.`);
-      const sites = (codeBehaviors.find(b => b.id === c.id)?.call_sites || []).slice(0, 2);
-      if (sites.length) {
-        const code = fold(box, `Mã lệnh tương ứng (${sites.length})`, index === 0);
-        for (const site of sites) {
-          add(code, 'p', `Mã tương ứng trong mẫu (Ghidra, phân tích tĩnh): ${site.library || '?'}::${site.api} gọi tại ${site.address} trong hàm ${site.function || '?'}`, 'asm-caption');
-          add(code, 'pre', site.listing, 'code-block asm-listing');
-        }
-      }
     });
     if ((impact.limitations || []).length) {
       const limits = fold(section, 'Giới hạn của dữ liệu sandbox');

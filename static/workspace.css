@@ -87,8 +87,6 @@ body .code-block { background:var(--bg); color:var(--text); border-color:var(--b
 body .form-group label { text-transform:none; }
 body .form-group input,body .form-group textarea { font-family:inherit; background:var(--bg2); }
 body .phase-header { background:var(--bg2); border:1px solid var(--border); color:var(--text); box-shadow:none; }
-body .ghidra-console,body .ghidra-panel { background:var(--bg2); box-shadow:none; border-color:var(--border); }
-body .ghidra-upload { background:var(--bg); border-color:var(--border); }
 body .ai-card { border-color:var(--border); box-shadow:none; }
 body .card.card-glow { border-color:var(--border); box-shadow:none; }
 body .ai-card { background:var(--bg2); }

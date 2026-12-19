@@ -139,10 +139,6 @@ body .connection-settings summary {font-size:12px;color:var(--text2);}
 body .upload-zone {background:var(--muted-surface);border:1px dashed var(--faint);border-radius:8px;box-shadow:none;}
 body .upload-zone:hover,body .upload-zone.dragover {background:var(--bg3);border-color:var(--accent);transform:none;box-shadow:none;}
 body .upload-zone svg {color:var(--accent);}
-body .ghidra-console,body .ghidra-panel {background:var(--bg2);border-color:var(--border);box-shadow:none;}
-body .ghidra-options,body .ghidra-profile,body .ghidra-status,body .ghidra-upload {background:var(--muted-surface);border-color:var(--border);color:var(--text);}
-body .ghidra-profile b {color:var(--text2);}
-body .ghidra-intro h3 {color:var(--text);font-size:21px;font-weight:500;letter-spacing:-.5px;}
 body .chip-btn {background:var(--bg2);color:var(--text2);border-color:var(--border);font-family:inherit;}
 body .chip-btn.active {color:var(--accent);background:var(--bg3);border-color:var(--accent);}
 body .code-block,body .deep-analysis pre,body .response-commands pre,body .ai-prose pre {background:var(--sidebar);color:var(--text2);border-color:var(--border);border-radius:6px;}

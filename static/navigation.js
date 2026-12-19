@@ -2,7 +2,7 @@
 const PAGE_PATHS = Object.freeze(Object.fromEntries(
   ['overview','home','analyze','dashboard','playbook','evidence','iocs','history','experiment'].map(id => [id, '/' + id])
 ));
-const ANALYSIS_TABS = ['uuid','import','url','file','ghidra','demo'];
+const ANALYSIS_TABS = ['uuid','import','url','file','demo'];
 function currentAnalysisTab() {
   return document.querySelector('#page-analyze [role="tab"].active')?.id.replace('tab-', '') || 'import';
 }

@@ -9,8 +9,6 @@ import subprocess
 import sys
 import venv
 
-from ir_workspace.core.runtime_setup import ensure_runtimes
-
 ROOT = Path(__file__).resolve().parent
 
 
@@ -30,10 +28,7 @@ def prepare_python():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--setup-only', action='store_true')
-    parser.add_argument('--without-ghidra', action='store_true')
     args = parser.parse_args()
-    if not args.without_ghidra:
-        ensure_runtimes()
     executable = prepare_python()
     if args.setup_only:
         print('Project is ready. Run: python start.py')

@@ -364,17 +364,6 @@ tr:hover td { background: rgba(255,255,255,0.02); }
   margin-top: 10px;
 }
 .code-block .cmd-comment { color: #7b8794; }
-/* Disassembly keeps its columns: scroll sideways instead of wrapping. */
-.asm-listing,
-#evidence-content details pre.asm-listing {
-  white-space: pre; word-break: normal; overflow-wrap: normal; overflow-x: auto; max-height: 380px;
-}
-.asm-listing .asm-call { display: inline-block; min-width: 100%; background: #fff3bf; color: #7a4b00; font-weight: 600; }
-.asm-caption { margin-top: 12px; font-size: 13px; }
-#evidence-content p.asm-source { margin: 10px 0; padding: 8px 12px; border-left: 3px solid var(--border); }
-#evidence-content p.asm-source.warn {
-  border-left-color: var(--orange); background: rgba(249,115,22,0.12); color: var(--text);
-}
 /* Secondary text behind a one-line summary. */
 details.fold { margin-top: 8px; }
 details.fold > summary { cursor: pointer; font-size: 13px; color: var(--text2); padding: 4px 0; }
@@ -398,10 +387,6 @@ details.fold[open] > summary { margin-bottom: 6px; }
 .multi-matrix td:not(:first-child), .multi-matrix th:not(:first-child) { text-align: right; font-family: 'JetBrains Mono', monospace; }
 .multi-items { margin: 4px 0 10px; padding-left: 18px; font-size: 12px; color: var(--text2); overflow-wrap: anywhere; }
 .compare-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; font-size: 13px; }
-.ghidra-vm-import { margin-top: 16px; border: 1px dashed var(--border); border-radius: 8px; padding: 12px 16px; }
-.ghidra-vm-import summary { cursor: pointer; font-weight: 600; }
-.ghidra-vm-import .vm-steps { margin: 10px 0; padding-left: 20px; font-size: 13px; line-height: 1.7; }
-.ghidra-vm-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
 .code-block .cmd-line   { color: #087f5b; }
 
 /* ── IOC tags ── */
@@ -816,37 +801,6 @@ details.fold[open] > summary { margin-bottom: 6px; }
 .upload-zone input { display: none; }
 .upload-zone svg { width: 36px; height: 36px; margin-bottom: 10px; }
 
-.ghidra-console {
-  border: 1px solid var(--glass-border);
-  border-radius: 8px;
-  background:
-    linear-gradient(135deg, rgba(15,116,144,0.08), transparent 34%),
-    rgba(255,255,255,0.9);
-  padding: 20px;
-  margin-bottom: 16px;
-  box-shadow: var(--card-shadow), inset 0 1px 0 rgba(255,255,255,0.85);
-}
-.ghidra-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 0.45fr);
-  gap: 16px;
-  align-items: stretch;
-  margin-bottom: 18px;
-}
-.ghidra-intro h3 {
-  color: var(--text);
-  font-size: 22px;
-  line-height: 1.25;
-  margin-bottom: 8px;
-  overflow-wrap: anywhere;
-}
-.ghidra-intro p {
-  color: var(--text2);
-  font-size: 14px;
-  line-height: 1.7;
-  max-width: 880px;
-}
-.ghidra-status,
 .inline-note {
   padding: 12px 14px;
   border: 1px solid var(--glass-border);
@@ -857,26 +811,6 @@ details.fold[open] > summary { margin-bottom: 6px; }
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
-.ghidra-status {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 4px 10px;
-  align-content: center;
-}
-.ghidra-status b,
-.ghidra-status code,
-.ghidra-status small {
-  min-width: 0;
-}
-.ghidra-status b {
-  color: var(--text);
-  font-size: 13px;
-}
-.ghidra-status code,
-.ghidra-status small {
-  grid-column: 2;
-  display: block;
-}
 .status-dot {
   width: 9px;
   height: 9px;
@@ -885,60 +819,11 @@ details.fold[open] > summary { margin-bottom: 6px; }
   margin-top: 6px;
   box-shadow: 0 0 0 4px rgba(245,158,11,0.12);
 }
-.ghidra-status.ok .status-dot {
-  background: var(--green);
-  box-shadow: 0 0 0 4px rgba(16,185,129,0.12);
-}
-.ghidra-status.checking .status-dot {
-  background: var(--accent);
-  box-shadow: 0 0 0 4px rgba(56,189,248,0.12);
-}
-.ghidra-status.ok {
-  border-color: rgba(16,185,129,0.42);
-}
-.ghidra-status.warn,
+
 .inline-note.danger {
   border-color: rgba(245,158,11,0.42);
 }
-.ghidra-status code {
-  color: var(--text2);
-  font-size: 11px;
-}
-.ghidra-control-grid {
-  display: grid;
-  grid-template-columns: minmax(280px, 1fr) minmax(240px, 0.56fr);
-  gap: 16px;
-  align-items: stretch;
-}
-.ghidra-upload {
-  display: grid;
-  place-items: center;
-  min-height: 190px;
-  background: rgba(248,251,253,0.78);
-}
-.ghidra-upload.has-file {
-  border-color: rgba(16,185,129,0.42);
-  color: var(--green);
-  background: rgba(16,185,129,0.045);
-}
-.ghidra-upload p {
-  max-width: 100%;
-  font-weight: 600;
-  color: var(--text);
-  overflow-wrap: anywhere;
-}
-.ghidra-upload span {
-  font-size: 12px;
-  color: var(--text2);
-}
-.ghidra-options {
-  border: 1px solid var(--glass-border);
-  border-radius: 8px;
-  padding: 16px;
-  background: rgba(248,251,253,0.86);
-}
-.timeout-presets,
-.ghidra-actions {
+.timeout-presets{
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
@@ -960,98 +845,13 @@ details.fold[open] > summary { margin-bottom: 6px; }
   border-color: rgba(56,189,248,0.45);
   background: rgba(56,189,248,0.08);
 }
-.ghidra-profile {
-  display: grid;
-  gap: 10px;
-  margin-top: 16px;
-}
-.ghidra-profile div {
-  border-left: 2px solid rgba(56,189,248,0.45);
-  padding-left: 10px;
-}
-.ghidra-profile span {
-  display: block;
-  color: var(--text2);
-  font-size: 11px;
-  text-transform: uppercase;
-}
-.ghidra-profile b {
-  display: block;
-  margin-top: 3px;
-  color: var(--text);
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
-.ghidra-actions {
-  margin-top: 16px;
-}
-.ghidra-result {
-  margin-top: 16px;
-}
-.ghidra-selection {
-  display: grid;
-  gap: 4px;
-}
-.ghidra-selection span {
-  color: var(--text2);
-}
-.ghidra-loading {
-  border: 1px solid var(--glass-border);
-  border-radius: 8px;
-  background: rgba(255,255,255,0.78);
-}
-.ghidra-loading-steps {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 10px;
-}
-.ghidra-loading-steps span,
+
 .mini-metric {
   border: 1px solid var(--glass-border);
   border-radius: 999px;
   padding: 4px 9px;
   color: var(--text2);
   font-size: 11px;
-}
-.ghidra-summary-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 16px;
-}
-.ghidra-summary-grid .stat-box {
-  min-height: 132px;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 6px;
-}
-.ghidra-summary-grid .badge {
-  border-radius: 999px;
-}
-.ghidra-detail-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-.ghidra-panel {
-  position: relative;
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid var(--glass-border);
-  border-radius: 8px;
-  padding: 18px;
-  margin-bottom: 16px;
-  background: rgba(255,255,255,0.86);
-  box-shadow: var(--card-shadow), inset 0 1px 0 rgba(255,255,255,0.85);
-  transition: transform 0.24s var(--ease-out), border-color 0.24s var(--ease-out), box-shadow 0.24s var(--ease-out);
-}
-.ghidra-panel:hover {
-  border-color: rgba(15,116,144,0.28);
-  transform: translateY(-2px);
-  box-shadow: 0 14px 32px rgba(33,55,77,0.14), inset 0 1px 0 rgba(255,255,255,0.9);
 }
 .static-kv {
   display: grid;
@@ -1081,9 +881,6 @@ details.fold[open] > summary { margin-bottom: 6px; }
   margin-bottom: 8px;
   color: var(--text);
   font-size: 13px;
-}
-.ghidra-state-row {
-  margin-bottom: 12px;
 }
 .ioc-grid {
   display: grid;
@@ -1404,11 +1201,8 @@ details.fold[open] > summary { margin-bottom: 6px; }
   .home-metrics { grid-template-columns: 1fr; }
   .home-grid { grid-template-columns: 1fr 1fr; }
   .home-card.primary { grid-column: span 2; }
-  .ghidra-intro,
-  .ghidra-control-grid,
-  .ghidra-detail-grid,
+  
   .ioc-grid { grid-template-columns: 1fr; }
-  .ghidra-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .welcome-grid { grid-template-columns: 1fr 1fr; }
   .welcome-item.featured { grid-column: span 2; }
   .topbar { align-items: flex-start; gap: 14px; flex-direction: column; }
@@ -1456,11 +1250,7 @@ details.fold[open] > summary { margin-bottom: 6px; }
   .home-grid { grid-template-columns: 1fr; }
   .home-card.primary { grid-column: span 1; }
   .dashboard-empty { padding: 24px; }
-  .ghidra-console { padding: 14px; }
-  .ghidra-intro h3 { font-size: 18px; }
-  .ghidra-upload { min-height: 160px; padding: 22px 12px; }
-  .ghidra-summary-grid { grid-template-columns: 1fr; }
-  .ghidra-actions .btn,
+  
   .timeout-presets .chip-btn {
     flex: 1 1 100%;
     justify-content: center;

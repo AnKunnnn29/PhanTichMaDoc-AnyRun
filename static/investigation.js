@@ -55,6 +55,7 @@ function renderInvestigation(data, riskScore) {
   if (Number.isFinite(riskScore) && window.riskGauge) window.riskGauge(verdict, riskScore);
 
   renderAgentWorkbench(root, data);
+  window.renderAttackSim?.(root, data);
   window.renderProcessTree?.(root, data);
   window.renderMitreMatrix?.(root, data);
   const layout = add(root, 'div', null, 'investigation-layout');

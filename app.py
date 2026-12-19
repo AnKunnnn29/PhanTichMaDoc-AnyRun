@@ -11,8 +11,7 @@ from functools import wraps
 from pathlib import Path
 from dataclasses import asdict
 from ir_workspace.analysis.analysis_pipeline import run_pipeline, analysis_key, research_markdown
-from ir_workspace.storage.case_store import find_case, save_case, load_case, review_action, attach_static_analysis, attach_comparison
-from ir_workspace.analysis.code_evidence import static_record, import_vm_analysis
+from ir_workspace.storage.case_store import find_case, save_case, load_case, review_action, attach_comparison
 from ir_workspace.analysis.sandbox_compare import compare_payloads
 from ir_workspace.integrations.triage_report import TriageReportError, is_triage_report, triage_to_report
 from ir_workspace.integrations.triage_client import TriageError, fetch_report as fetch_triage_report, find_sample as find_triage_sample
@@ -59,8 +58,6 @@ from ir_workspace.core.validation import (
     validate_uploaded_filename,
     validate_url,
 )
-from ir_workspace.integrations.ghidra_analyzer import analyze_sample as analyze_sample_with_ghidra
-from ir_workspace.integrations.ghidra_analyzer import ghidra_status
 from ir_workspace.integrations.anyrun_client import AnyRunAuthError, AnyRunNotFoundError
 from ir_workspace.integrations.anyrun_public_report import AnyRunPublicReportError, load_public_report, load_saved_report_html
 
@@ -435,70 +432,6 @@ def analyze_json_upload():
         return _error_response(str(e))
     except Exception as e:
         return _error_response(str(e), 500, "internal_error")
-
-
-@app.route("/api/ghidra/status", methods=["GET"])
-def ghidra_status_route():
-    if cloud_mode():
-        return jsonify({"ok": True, "data": {"available": False, "status": "local_only", "setup_hint": "Ghidra cần chạy bản trên máy tính."}})
-    return jsonify({"ok": True, "data": ghidra_status()})
-
-
-@app.route("/api/ghidra/analyze", methods=["POST"])
-@rate_limit(max_requests=8)
-def ghidra_analyze_upload():
-    """Local static malware analysis with optional Ghidra headless enrichment."""
-    if cloud_mode():
-        return _error_response("Ghidra cần chạy bản trên máy tính.", 400, "local_only")
-    tmp_path = ""
-    try:
-        if "sample_file" not in request.files:
-            raise ValidationError("Không có file mẫu để phân tích Ghidra")
-        timeout_raw = request.form.get("timeout") or os.environ.get("GHIDRA_TIMEOUT", "180")
-        try:
-            timeout = max(30, min(600, int(timeout_raw)))
-        except ValueError:
-            timeout = 180
-        case_id = (request.form.get("case_id") or "").strip()
-        case = load_case(case_id) if case_id else None
-        if case_id and not case:
-            raise ValidationError("Không tìm thấy hồ sơ để gắn kết quả Ghidra")
-        tmp_path = _save_temp_upload(request.files["sample_file"])
-        result = analyze_sample_with_ghidra(tmp_path, timeout=timeout)
-        result["triage"]["filename"] = request.files["sample_file"].filename or result["triage"]["filename"]
-        if case and result["code_evidence"]["behaviors"]:
-            # Stored with the case so every export shows the listing beside the sandbox findings.
-            result["static_analysis"] = static_record(result, case)
-            attach_static_analysis(case_id, result["static_analysis"])
-        return jsonify({"ok": True, "data": result})
-    except (ValidationError, ValueError) as e:
-        return _error_response(str(e))
-    except Exception as e:
-        return _error_response(str(e), 500, "ghidra_error")
-    finally:
-        if tmp_path and os.path.exists(tmp_path):
-            os.remove(tmp_path)
-
-
-@app.route("/api/ghidra/import", methods=["POST"])
-@rate_limit(max_requests=8)
-def ghidra_import_result():
-    """Attach a Ghidra result analysed in an isolated VM. No sample ever touches this host."""
-    try:
-        case_id = (request.form.get("case_id") or "").strip()
-        case = load_case(case_id) if case_id else None
-        if not case:
-            raise ValidationError("Cần mở một hồ sơ sandbox trước khi nhập kết quả Ghidra từ VM")
-        analysis = _load_json_upload("result_file", required=True)
-        record = import_vm_analysis(analysis, case)
-        if not record["code_evidence"]["behaviors"]:
-            raise ValidationError("Kết quả Ghidra không có lệnh gọi API theo dõi để gắn vào hồ sơ")
-        attach_static_analysis(case_id, record)
-        return jsonify({"ok": True, "data": {"static_analysis": record}})
-    except (ValidationError, ValueError) as e:
-        return _error_response(str(e))
-    except Exception as e:
-        return _error_response(str(e), 500, "ghidra_error")
 
 
 def _triage_report_for_case(case):

@@ -244,43 +244,6 @@ class TestAnalyzeEndpoint:
         assert response.status_code == 400
         assert "không được hỗ trợ" in response.get_json()["error"]
 
-    def test_ghidra_status_returns_configuration(self, flask_test_client):
-        response = flask_test_client.get("/api/ghidra/status")
-
-        assert response.status_code == 200
-        payload = response.get_json()
-        assert payload["ok"] is True
-        assert "available" in payload["data"]
-        assert "setup_hint" in payload["data"]
-
-    def test_ghidra_analyze_upload_returns_static_summary(self, flask_test_client, monkeypatch):
-        import app as app_module
-
-        def fake_analyze(path, timeout=180):
-            return {
-                "triage": {
-                    "filename": "sample.exe",
-                    "sha256": "abc",
-                    "entropy": 6.1,
-                    "urls": ["http://evil.example/a"],
-                    "suspicious_apis": ["VirtualAlloc"],
-                },
-                "ghidra": {"available": False, "status": "not_configured"},
-                "ir_enrichment": {"recommended_ir_actions": ["Compare with Any.Run IOC"]},
-            }
-
-        monkeypatch.setattr(app_module, "analyze_sample_with_ghidra", fake_analyze)
-        response = flask_test_client.post(
-            "/api/ghidra/analyze",
-            data={"sample_file": (io.BytesIO(b"MZVirtualAlloc http://evil.example/a"), "sample.exe")},
-            content_type="multipart/form-data",
-        )
-
-        assert response.status_code == 200
-        payload = response.get_json()
-        assert payload["ok"] is True
-        assert payload["data"]["triage"]["suspicious_apis"] == ["VirtualAlloc"]
-
     def test_rate_limit_returns_429(self, flask_test_client):
         for _ in range(30):
             response = flask_test_client.post("/api/export", json={"format": "json"})

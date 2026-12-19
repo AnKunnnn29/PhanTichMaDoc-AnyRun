@@ -23,7 +23,7 @@ sys.modules[spec.name] = module
 spec.loader.exec_module(module)
 assert isinstance(module.app, Flask)
 client = module.app.test_client()
-for path in ['/', '/overview', '/analyze/import', '/analyze/ghidra', '/history', '/experiment', '/static/navigation.js', '/static/experiment.js']:
+for path in ['/', '/overview', '/analyze/import', '/analyze/demo', '/history', '/experiment', '/static/navigation.js', '/static/experiment.js']:
     assert client.get(path).status_code == 200, path
 assert client.get('/api/config').json['ok']
 assert client.get('/api/demo/wannacry').json['ok']

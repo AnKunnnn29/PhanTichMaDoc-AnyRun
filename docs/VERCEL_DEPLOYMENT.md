@@ -11,7 +11,7 @@ Giao diện hướng người dùng qua bốn bước: nhập dữ liệu, đọ
 - Kiểm chứng trên Vercel ngày 30/10/2026: task `4a4f9f51-083f-47e7-9d1d-424bfcdbbeea` trả HTTP 200 sau khoảng 4 giây; dữ liệu khớp task, 39 IP và 9 đề xuất xử lý. Đây là kiểm tra kết nối/luồng, không phải đánh giá độ chính xác phát hiện mã độc.
 - API key Any.Run do người dùng cung cấp. Bản triển khai không chứa `.env`, báo cáo cá nhân, mẫu mã độc hay khóa API trên máy.
 - Hồ sơ, quyết định duyệt và tệp xuất nằm trong thư mục tạm riêng theo cookie của từng trình duyệt. Đây không phải lưu trữ bền vững: các lần gọi có thể chạy ở máy chủ khác hoặc mất dữ liệu khi máy chủ khởi động lại. Tải báo cáo sau khi xem xét. Không dùng bản này thay kho hồ sơ nghiệp vụ.
-- Phân tích mặc định dùng rules, không quảng bá là đã gọi mô hình AI thật. Chạy Ollama và Ghidra bằng bản trên máy tính; cloud AI cần cấu hình provider và khóa ở môi trường máy chủ.
+- Phân tích mặc định dùng rules, không quảng bá là đã gọi mô hình AI thật. Chạy Ollama bằng bản trên máy tính; cloud AI cần cấu hình provider và khóa ở môi trường máy chủ.
 - Gửi URL/tệp tới Any.Run lấy Task ID vẫn có sẵn khi API key có quyền. Chờ sandbox tự động bằng tiến trình nền chỉ dùng ở bản local. Trên web, sau khi sandbox hoàn tất, nhập Task ID để lấy báo cáo.
 - Không có đăng nhập người duyệt: tên duyệt là thông tin tự khai của prototype.
 - Lịch sử trên web luôn có 20 **ca mẫu**: 10 báo cáo Any.Run của bộ thực nghiệm và 10 mẫu đối chứng lành tính (báo cáo sandbox VirusTotal), phân tích bằng bộ luật (`data/sample_cases/`, dựng bằng `python scripts/build_sample_cases.py`). Mở một ca mẫu sẽ chép nó vào kho hồ sơ tạm của trình duyệt đó để duyệt và xuất như ca nhập thường. Bản local không hiện ca mẫu, trừ khi đặt `IR_SAMPLE_CASES=1`.
@@ -24,4 +24,4 @@ Giao diện hướng người dùng qua bốn bước: nhập dữ liệu, đọ
 
 Project Vercel `ir-workspace` đã nối với nhánh `main` trên GitHub: mỗi lần push, Vercel tự dựng và đưa bản mới lên production (khoảng 20–40 giây), lọc tệp theo `.vercelignore`. Xem các lần triển khai bằng `vercel ls ir-workspace`.
 
-Để triển khai sử dụng thực tế lâu dài, cần thay SQLite/JSON/thư mục tạm bằng cơ sở dữ liệu và object storage bền vững, cùng đăng nhập và phân quyền. Ghidra cần worker hoặc máy chủ riêng.
+Để triển khai sử dụng thực tế lâu dài, cần thay SQLite/JSON/thư mục tạm bằng cơ sở dữ liệu và object storage bền vững, cùng đăng nhập và phân quyền.

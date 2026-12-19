@@ -18,7 +18,7 @@ body :focus-visible {outline:2px solid #176d77;outline-offset:3px}
 body .sidebar-logo strong {font-size:17px;color:var(--text);letter-spacing:-.5px}
 body .overview-stat small,body th,body .case-sub,body .case-pill,body .table-footer,body .table-footer .btn,body .activity-column small,body .activity-column span,body .activity-footer {font-size:11px}
 body .activity-column i {background:#176d77}
-body .mitre-chip .mtac,body .tag,body .ghidra-status small {font-size:11px!important}
+body .mitre-chip .mtac,body .tag{font-size:11px!important}
 body .table-footer {font-variant-numeric:tabular-nums}
 body .recent-card th:last-child,body .recent-card td:last-child {text-align:right}
 .start-panel {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,1fr);border:1px solid var(--border);border-radius:8px;margin-bottom:24px}
