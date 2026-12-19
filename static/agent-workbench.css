@@ -86,3 +86,34 @@
   .agent-workbench-grid { grid-template-columns: minmax(0, 1fr); }
   .agent-workbench-inspector { position: static; }
 }
+
+/* ── Số liệu rõ, đọc nhanh ── */
+#case-investigation .investigation-header { align-items: stretch; gap: 20px 36px; }
+#case-investigation .investigation-header h3 { letter-spacing: -.02em; }
+#case-investigation .investigation-verdict { min-width: 260px; gap: 12px; align-content: center; }
+.verdict-badge {
+  justify-self: start; padding: 3px 12px; border-radius: 999px; font-size: .78rem !important;
+  font-weight: 650; letter-spacing: .04em; text-transform: uppercase;
+  border: 1px solid currentColor; color: var(--text2) !important;
+}
+.verdict-badge[data-tone="bad"] { color: var(--red) !important; background: color-mix(in srgb, var(--red) 12%, transparent); }
+.verdict-badge[data-tone="warn"] { color: var(--orange) !important; background: color-mix(in srgb, var(--orange) 12%, transparent); }
+.verdict-figures { display: flex; gap: 28px; }
+.verdict-figures b { display: block; font-size: 2.6rem; line-height: 1; font-weight: 650; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--text); }
+.verdict-figures span { display: block; margin-top: 6px; font-size: .74rem; color: var(--text2); }
+.verdict-bar { height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; }
+.verdict-bar::after { content: ""; display: block; width: var(--score); height: 100%; background: var(--orange); border-radius: 3px; }
+
+.agent-workbench-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--bg2); overflow: hidden; }
+.agent-workbench-stats > div { padding: 14px 16px; border: 0; border-left: 1px solid var(--border); background: none; }
+.agent-workbench-stats > div:first-child { border-left: 0; }
+.agent-workbench-stats dt { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; }
+.agent-workbench-stats dd { margin-top: 6px; font-size: 1.9rem; line-height: 1.1; font-weight: 650; letter-spacing: -.02em; }
+.agent-workbench-stats > div[data-tone="bad"] dd { color: var(--red); }
+.agent-workbench-stats > div[data-tone="warn"] dd { color: var(--orange); }
+
+.agent-workbench-main > h4 { margin-top: 8px; font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; color: var(--text2); }
+#case-investigation .agent-workbench-main p, #case-investigation .agent-workbench-questions { font-size: .9rem; line-height: 1.7; max-width: 70ch; }
+.agent-workbench-item h5 { font-size: .9rem; }
+.agent-workbench-stats dt { font-size: .66rem; letter-spacing: .04em; line-height: 1.3; min-height: 2.6em; }
+#case-investigation .agent-workbench-main p, #case-investigation .agent-workbench-questions { font-size: .84rem; line-height: 1.7; }

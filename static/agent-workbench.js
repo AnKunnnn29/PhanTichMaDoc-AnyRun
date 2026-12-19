@@ -92,6 +92,7 @@ function renderAgentWorkbench(root, data) {
       const metric = add(stats, 'div');
       add(metric, 'dt', label);
       add(metric, 'dd', value);
+      if (label === 'Mức ảnh hưởng') metric.dataset.tone = { Cao: 'bad', 'Nghiêm trọng': 'bad', 'Trung bình': 'warn' }[value] || 'none';
     }
     add(main, 'h4', 'Nhận định hồ sơ');
     add(main, 'p', assessment.summary || 'Hồ sơ chưa có nhận định tổng quan.');

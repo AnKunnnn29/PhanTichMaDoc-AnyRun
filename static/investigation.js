@@ -40,10 +40,23 @@ function renderInvestigation(data, riskScore) {
   add(name, 'p', data.file?.name || 'Báo cáo sandbox', 'investigation-meta');
   if (pdfExcerpt) add(name, 'p', pdfExcerpt, 'investigation-meta');
   const verdict = add(title, 'div', null, 'investigation-verdict');
-  add(verdict, 'strong', data.threat?.verdict || 'Chưa có kết luận');
-  add(verdict, 'span', Number.isFinite(riskScore) ? `Điểm rủi ro tổng hợp ${riskScore}/100` : 'Chưa có điểm rủi ro');
+  const verdictText = data.threat?.verdict || 'Chưa có kết luận';
+  const badge = add(verdict, 'strong', verdictText, 'verdict-badge');
+  badge.dataset.tone = /malicious/i.test(verdictText) ? 'bad' : /suspicious/i.test(verdictText) ? 'warn' : 'none';
   const pending = data.playbook?.actions?.filter(action => action.status === 'pending').length;
-  if (pending != null) add(verdict, 'span', `${pending} khuyến nghị chờ xem xét`);
+  const figures = add(verdict, 'div', null, 'verdict-figures');
+  const figure = (value, label) => {
+    const box = add(figures, 'div');
+    add(box, 'b', value);
+    add(box, 'span', label);
+  };
+  figure(Number.isFinite(riskScore) ? `${riskScore}` : '–', 'Điểm rủi ro /100');
+  if (pending != null) figure(pending, 'Chờ xem xét');
+  if (Number.isFinite(riskScore)) {
+    const bar = add(verdict, 'div', null, 'verdict-bar');
+    bar.setAttribute('aria-hidden', 'true');
+    bar.style.setProperty('--score', `${Math.max(0, Math.min(100, riskScore))}%`);
+  }
 
   renderAgentWorkbench(root, data);
   const layout = add(root, 'div', null, 'investigation-layout');

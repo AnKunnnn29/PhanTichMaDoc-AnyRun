@@ -110,3 +110,52 @@ body :is(button,input,select,textarea,a,summary):focus-visible { outline:2px sol
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } }
 
 body .btn-primary { background:#18181b; color:#fafafa; border:1px solid #18181b; background-image:none; }
+
+/* ── IOC: số liệu trước, chi tiết sau ── */
+.ioc-summary { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); border:1px solid var(--border); border-radius:8px; background:var(--bg2); overflow:hidden; margin-bottom:16px; }
+.ioc-summary > div { padding:16px 18px; border-left:1px solid var(--border); }
+.ioc-summary > div:first-child { border-left:0; }
+.ioc-summary b { display:block; font-size:2rem; line-height:1.1; font-weight:650; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+.ioc-summary span { display:block; margin-top:6px; font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text2); }
+.ioc-summary > div[data-empty="yes"] b { color:var(--faint); font-weight:500; }
+.count-chip { margin-left:6px; padding:1px 8px; border-radius:999px; background:var(--bg3); color:var(--text2); font-size:.7rem; font-weight:600; font-variant-numeric:tabular-nums; }
+#ioc-content .grid-2 { gap:14px; margin-bottom:14px; }
+@media(max-width:900px){ .ioc-summary { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+/* ── Bảng: không tràn, số/ngày thẳng cột, hàng có nhịp ── */
+.table-wrap { overflow-x:auto; }
+body table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+body table th { font-size:.68rem; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--text2); text-align:left; padding:10px 14px; background:var(--bg3); border-bottom:1px solid var(--border); white-space:nowrap; }
+body table td { padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:middle; font-size:.84rem; }
+body table td:nth-child(2), body table td.cell-wrap { max-width:340px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+body table tbody tr:hover { background:var(--muted-surface); }
+.verdict-malicious, .verdict-suspicious, .verdict-clean { font-weight:600; white-space:nowrap; }
+.verdict-malicious::before, .verdict-suspicious::before, .verdict-clean::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:8px; background:currentColor; }
+.verdict-clean { color:var(--green); }
+body table td:nth-child(4), body table td:nth-child(5) { white-space:nowrap; }
+.plan-figures { display:flex; gap:32px; margin-top:14px; }
+.plan-figures dd { font-size:2.2rem; line-height:1; font-weight:650; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+.plan-figures dt { margin-top:6px; font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; color:var(--text2); }
+.plan-figures [data-tone="bad"] dd { color:var(--red); }
+.plan-figures [data-tone="ok"] dd { color:var(--green); }
+body table td:nth-child(2), body table td.cell-wrap { max-width:220px; }
+body table th, body table td { padding-inline:10px; }
+body table td .btn { white-space:nowrap; }
+
+/* ── Dải số liệu dùng chung (Tổng quan + Thực nghiệm) ── */
+.overview-stats, #page-experiment .exp-stats { grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:0 !important; border:1px solid var(--border); border-radius:8px; background:var(--bg2); overflow:hidden; }
+.overview-stats > *, #page-experiment .exp-stats > * { border:0 !important; border-left:1px solid var(--border) !important; border-radius:0 !important; background:none !important; padding:18px 20px !important; }
+.overview-stats > *:first-child, #page-experiment .exp-stats > *:first-child { border-left:0 !important; }
+.overview-stat span, #page-experiment .exp-stats span { font-size:.68rem !important; text-transform:uppercase; letter-spacing:.05em; }
+.overview-stat b, #page-experiment .exp-stats b { font-size:2.5rem !important; line-height:1.05; font-weight:650 !important; letter-spacing:-.03em !important; margin:10px 0 8px !important; }
+#page-experiment .exp-stats > :nth-child(4) b { color:var(--green); }
+@media(max-width:900px){ .overview-stats, #page-experiment .exp-stats { grid-template-columns:repeat(2,minmax(0,1fr)) !important; } }
+
+/* ── Bảng thực nghiệm: số chính đậm, khoảng tin cậy mờ bên dưới ── */
+#page-experiment td { line-height:1.25; }
+#page-experiment td .exp-ci { display:block; margin-top:3px; font-size:.68rem; }
+#page-experiment td { font-size:1rem; font-weight:600; }
+#page-experiment tbody tr:first-child th { box-shadow:inset 3px 0 0 var(--faint); }
+#page-experiment tbody tr:last-child th { box-shadow:inset 3px 0 0 var(--accent); }
+.overview-stat b, #page-experiment .exp-stats b { white-space:nowrap; font-size:2.2rem !important; }
+.overview-stat span, #page-experiment .exp-stats span { min-height:2.6em; line-height:1.3; }

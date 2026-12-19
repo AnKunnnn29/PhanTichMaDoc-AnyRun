@@ -950,27 +950,18 @@ function renderIOCs(d) {
   const exclusions = d.response_exclusions || [];
   document.getElementById('ioc-content').innerHTML = `
     ${exclusions.length ? `<div class="card"><details><summary>Đích loại trừ (${exclusions.length})</summary>${exclusions.map(row => `<p style="margin-top:12px"><b>${esc(row.value)}</b><br>${esc(row.reason)}</p>`).join('')}</details></div>` : ''}
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-title">Địa chỉ IP (${b.ip_addresses.length})</div>
-        ${foldedTags(b.ip_addresses, 'tag-ip', '', 8)}
-      </div>
-      <div class="card">
-        <div class="card-title">Tên miền (${b.domains.length})</div>
-        ${foldedTags(b.domains, 'tag-domain', '', 8)}
-      </div>
-      <div class="card">
-        <div class="card-title">URL (${b.urls.length})</div>
-        ${foldedTags(b.urls, 'tag-url', 'word-break:break-all', 6)}
-      </div>
-      <div class="card">
-        <div class="card-title">Mã băm tệp (${b.file_hashes.length})</div>
-        ${foldedTags(b.file_hashes, 'tag-hash', 'word-break:break-all;font-size:10px', 6)}
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-title">Tên tệp (${b.filenames.length})</div>
-      ${foldedTags(b.filenames, 'tag-file', '', 6)}
+    <div class="ioc-summary" role="list">${[
+      ['Địa chỉ IP', b.ip_addresses], ['Tên miền', b.domains], ['URL', b.urls],
+      ['Mã băm tệp', b.file_hashes], ['Tên tệp', b.filenames],
+    ].map(([label, list]) => `<div role="listitem" data-empty="${list.length ? 'no' : 'yes'}"><b>${list.length}</b><span>${label}</span></div>`).join('')}</div>
+    <div class="grid-2">${[
+      ['Địa chỉ IP', b.ip_addresses, 'tag-ip', '', 8],
+      ['Tên miền', b.domains, 'tag-domain', '', 8],
+      ['URL', b.urls, 'tag-url', 'word-break:break-all', 6],
+      ['Mã băm tệp', b.file_hashes, 'tag-hash', 'word-break:break-all;font-size:10px', 6],
+      ['Tên tệp', b.filenames, 'tag-file', '', 6],
+    ].filter(row => row[1].length).map(([label, list, cls, style, n]) => `
+      <div class="card"><div class="card-title">${label} <span class="count-chip">${list.length}</span></div>${foldedTags(list, cls, style, n)}</div>`).join('')}
     </div>
     <div class="card">
       <details class="fold"><summary>Lệnh chặn tham khảo (${b.ip_addresses.length + b.domains.length})</summary>
