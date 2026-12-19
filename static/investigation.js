@@ -56,7 +56,6 @@ function renderInvestigation(data, riskScore) {
 
   renderAgentWorkbench(root, data);
   window.renderProcessTree?.(root, data);
-  window.renderCodeWalk?.(root, data);
   window.renderMitreMatrix?.(root, data);
   const layout = add(root, 'div', null, 'investigation-layout');
   const flow = add(layout, 'section', null, 'investigation-flow');

@@ -815,7 +815,7 @@ function renderDashboard(d) {
   document.getElementById('card-threat').classList.add('card-glow');
   const bar_w = Math.round((lvl / 4) * 100);
   let ml_html = '';
-  if (t.ml && t.ml.status === 'success') {
+  if (false && t.ml && t.ml.status === 'success') {
       const mlColor = t.ml.prediction === 'Malicious' ? 'var(--red)' : t.ml.prediction === 'Suspicious' ? 'var(--orange)' : 'var(--green)';
       ml_html = `<div style="margin-top:14px;padding:10px;border-radius:6px;background:var(--bg3);border:1px solid var(--border)">
         <div style="font-size:11px;color:var(--text2);margin-bottom:4px;font-weight:600">Đánh giá học máy</div>
