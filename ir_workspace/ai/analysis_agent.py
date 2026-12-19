@@ -15,6 +15,8 @@ import requests
 from ir_workspace.ai.response_policy import RESPONSE_INSTRUCTIONS, is_protected_destination, POLICY_VERSION
 
 PROMPT_VERSION = "ioc-evidence-v7"
+SINGLE_SHOT_PROMPT_VERSION = "ioc-evidence-v7-single-shot"
+SINGLE_SHOT_EVIDENCE = 3  # evidence rows per IOC handed to the model when it cannot ask for more
 BATCH_SIZE = 8
 BATCH_STEPS = 6
 RETRY_STATUS = {429, 500, 502, 503, 504}
@@ -81,6 +83,7 @@ def _read_usage(provider: str, reply: dict) -> dict | None:
 
 def agent_settings() -> dict:
     provider = os.getenv("AGENT_PROVIDER", "rules").strip().lower()
+    single_shot = os.getenv("AGENT_STRATEGY", "agent").strip().lower() == "single_shot"
     return {"provider": provider, "model": os.getenv("OLLAMA_MODEL", "llama3.1:8b") if provider == "ollama"
             else os.getenv("DEEPSEEK_MODEL", "deepseek-flash") if provider == "deepseek"
             else os.getenv("GEMINI_MODEL", "gemini-3.5-flash") if provider == "gemini"
@@ -89,11 +92,12 @@ def agent_settings() -> dict:
             else os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com") if provider == "deepseek"
             else os.getenv("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai") if provider == "gemini"
             else os.getenv("OPENAI_API_BASE", "https://api.openai.com/v1") if provider == "openai" else "local",
-            "temperature": 0.1, "prompt_version": PROMPT_VERSION, "response_policy_version": POLICY_VERSION,
+            "temperature": 0.1, "prompt_version": SINGLE_SHOT_PROMPT_VERSION if single_shot else PROMPT_VERSION,
+            "response_policy_version": POLICY_VERSION,
             "batch_size": BATCH_SIZE,
             # "agent": tool loop that reads evidence on demand. "single_shot": one model call per unit of work,
             # with a fixed slice of evidence handed over up front; the baseline the agent is compared against.
-            "strategy": "single_shot" if os.getenv("AGENT_STRATEGY", "agent").strip().lower() == "single_shot" else "agent"}
+            "strategy": "single_shot" if single_shot else "agent"}
 
 
 UNKNOWN_PURPOSE = "Chưa xác định từ bằng chứng hiện có."
@@ -189,6 +193,24 @@ def validate_findings(findings, bundle: dict, expected_ids: set[str]) -> None:
         # Optional so older models and stored results stay valid; when present it must be usable text.
         if "purpose" in row and (not isinstance(row["purpose"], str) or len(row["purpose"]) > 2000):
             raise ValueError("Trường Agent không hợp lệ: purpose")
+
+
+def _resolve_single_shot_findings(rows, evidence_by_ioc):
+    """Resolve only indexes presented with the IOC. Never substitute a guessed citation."""
+    if not isinstance(rows, list):
+        raise ValueError("Cấu hình một lượt cần danh sách findings")
+    resolved = []
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get("ioc_id"), str) or row["ioc_id"] not in evidence_by_ioc:
+            raise ValueError("Agent tạo IOC lạ")
+        ids = evidence_by_ioc[row["ioc_id"]]
+        indices = row.get("evidence_indices")
+        if (not isinstance(indices, list) or not indices or len(indices) > len(ids)
+                or not all(type(i) is int and 1 <= i <= len(ids) for i in indices)):
+            raise ValueError("evidence_indices phải dùng số thứ tự nguồn được cấp cho đúng IOC")
+        resolved.append({**{k: v for k, v in row.items() if k != "evidence_indices"},
+                         "evidence_ids": list(dict.fromkeys(ids[i - 1] for i in indices))})
+    return resolved
 
 
 def _repair_json(text: str):
@@ -355,10 +377,18 @@ def investigate(bundle: dict, profiles: dict | None = None, deadline: float | No
                       "assessment_status là MỘT chuỗi hypothesis hoặc insufficient_data. "
                       "purpose là mục đích mẫu dùng đối tượng này (để làm gì), khác explanation (bằng chứng cho thấy gì); "
                       "ghi 'Chưa xác định từ bằng chứng hiện có.' khi chưa đủ căn cứ, không suy đoán. "
-                      "Viết ngắn: mỗi explanation/purpose/potential_impact/verification_needed tối đa 160 ký tự. "
-                      "Mỗi lượt trả JSON: {tool: 'get_evidence', evidence_ids: [...]} hoặc "
-                      "{tool: 'submit_findings', findings: [...]}. get_evidence là công cụ chỉ đọc. "
-                      "Trả lời tiếng Việt theo schema: " + json.dumps(OUTPUT_SCHEMA, ensure_ascii=False))
+                      "Viết ngắn: mỗi explanation/purpose/potential_impact/verification_needed tối đa 160 ký tự. ")
+            if single_shot:
+                finding_schema = {k: v for k, v in OUTPUT_SCHEMA["findings"][0].items() if k != "evidence_ids"}
+                finding_schema["evidence_indices"] = [1]
+                system += ("Trả ngay JSON tiếng Việt {tool: 'submit_findings', findings: [...]}, một finding cho mỗi IOC. "
+                           "Mỗi finding dùng evidence_indices là danh sách số index trong evidence của chính IOC đó. "
+                           "Chọn index của nguồn thực sự hỗ trợ diễn giải. Index được đánh số lại cho từng IOC. "
+                           "Schema: " + json.dumps({"findings": [finding_schema]}, ensure_ascii=False))
+            else:
+                system += ("Mỗi lượt trả JSON: {tool: 'get_evidence', evidence_ids: [...]} hoặc "
+                           "{tool: 'submit_findings', findings: [...]}. get_evidence là công cụ chỉ đọc. "
+                           "Trả lời tiếng Việt theo schema: " + json.dumps(OUTPUT_SCHEMA, ensure_ascii=False))
 
             def run_batch(batch):
                 """One batch of IOCs: read evidence, submit findings; returns (findings, trace rows)."""
@@ -367,13 +397,22 @@ def investigate(bundle: dict, profiles: dict | None = None, deadline: float | No
                     "role", "summary", "ports", "processes", "reputation", "asn", "country", "threat_intel")}}
                     if o["id"] in profiles else {})} for o in batch]
                 request, inspected = {"observables": shown}, set()
-                given = [eid for o in batch for eid in o["evidence_ids"][:PRELOAD_EVIDENCE] if eid in by_evidence]
-                request["evidence"] = [by_evidence[x] for x in given]
-                inspected.update(given)
-                request["note"] = ("Một lượt, không có công cụ: trả ngay submit_findings, chỉ dẫn evidence có trong 'evidence'."
-                                   if single_shot else
-                                   f"'evidence' có dòng nguồn của tối đa {PRELOAD_EVIDENCE} evidence đầu của mỗi IOC, tính là đã đọc. "
-                                   "Nếu đủ căn cứ thì nộp submit_findings ngay; chỉ gọi get_evidence khi cần đọc thêm.")
+                evidence_by_ioc = {}
+                if single_shot:
+                    for obs in shown:
+                        ids = obs.pop("evidence_ids")[:SINGLE_SHOT_EVIDENCE]
+                        evidence_by_ioc[obs["id"]] = ids
+                        obs["evidence"] = [
+                            {"index": index, **{k: by_evidence[eid][k] for k in ("value", "source_path", "context")}}
+                            for index, eid in enumerate(ids, 1)
+                        ]
+                        inspected.update(ids)
+                else:
+                    given = [eid for o in batch for eid in o["evidence_ids"][:PRELOAD_EVIDENCE] if eid in by_evidence]
+                    request["evidence"] = [by_evidence[x] for x in given]
+                    inspected.update(given)
+                    request["note"] = (f"''evidence' có dòng nguồn của tối đa {PRELOAD_EVIDENCE} evidence đầu của mỗi IOC, tính là đã đọc. "
+                                       "Nếu đủ căn cứ thì nộp submit_findings ngay; chỉ gọi get_evidence khi cần đọc thêm.")
                 messages = [{"role": "system", "content": system},
                             {"role": "user", "content": json.dumps(request, ensure_ascii=False)}]
                 for _ in range(1 if single_shot else BATCH_STEPS):
@@ -406,6 +445,8 @@ def investigate(bundle: dict, profiles: dict | None = None, deadline: float | No
                     elif tool == "submit_findings":
                         rows = answer.get("findings")
                         try:
+                            if single_shot:
+                                rows = _resolve_single_shot_findings(rows, evidence_by_ioc)
                             validate_findings(rows, bundle, {o["id"] for o in batch})
                         except ValueError as exc:
                             local.append({"tool": tool, "status": "rejected", "reason": str(exc)})

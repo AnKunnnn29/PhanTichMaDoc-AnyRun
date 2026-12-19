@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 import requests
 
 from ir_workspace.ai.response_policy import is_protected_destination
+from ir_workspace.analysis.evidence import configured_c2_entries, normalize
 
 THREATFOX_URL = "https://threatfox-api.abuse.ch/api/v1/"
 URLHAUS_HOST_URL = "https://urlhaus-api.abuse.ch/v1/host/"
@@ -133,7 +134,7 @@ def _worst(reputations) -> str:
 def build_network_profiles(bundle) -> dict:
     """Aggregate every evidence row of each network observable into one profile."""
     evidence = {e["id"]: e for e in bundle["evidence"]}
-    configs = [e for e in bundle["evidence"] if e["type"] == "malware_config"]
+    configs = list(configured_c2_entries(bundle["evidence"]))
     # Processes the sandbox itself matched to a known malware family (ANY.RUN indicator "knownThreat").
     threat_pids = {e["context"].get("pid") for e in bundle["evidence"]
                    if e["type"] == "process" and "knownThreat" in (e["context"].get("indicators") or [])} - {None, 0}
@@ -182,12 +183,17 @@ def build_network_profiles(bundle) -> dict:
                 p["reputations"].append(ctx.get("reputation") or "")
             if obs["type"] == "ip" and isinstance(ctx.get("port"), int) and ctx["port"] in SMB_PORTS:
                 smb_targets.setdefault(ctx.get("pid") or ctx.get("process"), set()).add(obs["id"])
-        # A destination named in the extracted malware config is the sample's own C2 setting.
-        for config in configs:
-            text = config["value"].lower()
-            if obs["value"].lower() in text:
-                p["config_family"] = (re.search(r'"family":\s*"([^"]*)"', config["value"]) or [None, ""])[1]
-                p["evidence_ids"].append(config["id"])
+        for endpoint, family, evidence_id in configs:
+            raw, valid = normalize(obs["type"], endpoint)
+            if not valid and obs["type"] != "url":
+                try:
+                    parsed = urlsplit(endpoint if "://" in endpoint else "//" + endpoint)
+                    raw, valid = normalize(obs["type"], parsed.hostname or "")
+                except ValueError:
+                    continue
+            if valid and obs["value"] == raw:
+                p["config_family"] = family
+                p["evidence_ids"].append(evidence_id)
         profiles[obs["id"]] = p
     # SMB to many distinct hosts from one process reads as scanning/propagation, not as many C2 servers.
     scanners = {pid: targets for pid, targets in smb_targets.items() if len(targets) >= SMB_SCAN_MIN_TARGETS}

@@ -79,11 +79,17 @@ def test_single_shot_ioc_reads_preloaded_evidence_once(monkeypatch, emotet_repor
     def fake(messages, settings):
         calls.append(messages)
         context = json.loads(messages[1]['content'])
-        refs = {e['id'] for e in context['evidence']}
-        findings = [_baseline(o) for o in bundle['observables']]
-        for row in findings:
-            row['evidence_ids'] = [i for i in row['evidence_ids'] if i in refs]
+        findings = []
+        for obs, supplied in zip(bundle['observables'], context['observables']):
+            assert supplied['id'] == obs['id'] and 'evidence_ids' not in supplied
+            assert supplied['evidence'][0]['index'] == 1
+            row = _baseline(obs)
+            row.pop('evidence_ids')
+            findings.append({**row, 'evidence_indices': [1]})
         return {'tool': 'submit_findings', 'findings': findings}
     monkeypatch.setattr('ir_workspace.ai.analysis_agent._call_model', fake)
     result = investigate(bundle)
     assert len(calls) == 1 and result['mode'] == 'llm'
+    assert [row['evidence_ids'] for row in result['findings']] == [
+        obs['evidence_ids'][:1] for obs in bundle['observables']
+    ]

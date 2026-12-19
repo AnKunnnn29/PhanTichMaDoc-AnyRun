@@ -108,7 +108,7 @@ Không đưa `.env` lên Git. Trên Vercel, đặt các biến này trong **Sett
 | Đầu vào | Nhóm 8 IOC kèm hồ sơ mạng | Tóm tắt hồ sơ; agent tự gọi công cụ để đọc thêm |
 | Công cụ | `get_evidence`, `submit_findings` | `list_observables`, `get_evidence`, `search_evidence`, `get_process_tree`, `get_network_profiles`, `get_impact_analysis`, `get_process_story`, `get_static_profile`, `get_family_expectations`, `get_mitre_candidates`, `lookup_mitre`, `get_family_intel`, `lookup_hash`, `list_actions`, `submit_assessment` |
 | Đầu ra | Vai trò, mức nguy cơ, ảnh hưởng, cần xác minh cho từng IOC | Chuỗi hành vi theo tactic ATT&CK, đánh giá ảnh hưởng, quyết định cho từng khuyến nghị, câu hỏi cần xác minh |
-| Giới hạn | 6 lượt mỗi nhóm, 120 IOC ưu tiên (mạng, tiến trình, registry) | 16 lượt |
+| Giới hạn | 6 lượt mỗi nhóm, 120 IOC ưu tiên (mạng, tiến trình, registry) | 10 lượt (bản đầu là 16; các bản tóm tắt thường dùng được nạp sẵn để vừa hạn 45 giây) |
 
 **Kiểm soát an toàn**
 - Chỉ công cụ chỉ đọc; công cụ ngoài danh sách cho phép không bao giờ chạy và được ghi lại.

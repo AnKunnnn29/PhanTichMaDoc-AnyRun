@@ -111,7 +111,7 @@ def build_case_actions(report: dict, impact: dict, profiles: dict, threat: dict)
             "network", "CONTAIN", 1, "Mạng", f"Chặn {len(notable)} đích tấn công đã xác định của {family}",
             "Cắt liên lạc giữa máy nhiễm và hạ tầng của kẻ tấn công; chỉ áp dụng cho đích có bằng chứng.",
             endpoints,
-            ["Chạy truy vấn DeviceNetworkEvents để biết máy nào đã kết nối; các máy đó là máy nhiễm cần xử lý.",
+            ["Chạy truy vấn DeviceNetworkEvents để biết máy nào đã kết nối; đối chiếu tiến trình nguồn và bằng chứng trên từng máy trước khi xác nhận nhiễm.",
              "Kiểm tra đích không phải dịch vụ dùng chung của tổ chức (CDN, cloud) trước khi chặn."],
             [f"Chặn tại firewall biên/proxy: {', '.join(p['value'] for p in notable[:6])}.",
              "Ưu tiên chặn tập trung (firewall, proxy, DNS sinkhole) thay vì từng máy.",
@@ -136,17 +136,24 @@ def build_case_actions(report: dict, impact: dict, profiles: dict, threat: dict)
             ["DeviceNetworkEvents | where RemoteUrl has_any (" + _kql_list(p["value"] for p in kill) + ") | summarize by DeviceName"],
             [i for p in kill for i in p["evidence_ids"][:2]]))
     if profiles and not notable and not kill:
-        benign = [p for p in profiles.values() if p["role"] in {"benign_infrastructure", "local_network"}]
+        benign_roles = {"benign_infrastructure", "local_network"}
+        benign = [p for p in profiles.values() if p["role"] in benign_roles]
+        unverified = [p for p in profiles.values() if p["role"] not in benign_roles]
+        title = ("Chưa chặn các đích mạng cần xác minh" if unverified
+                 else "Không chặn mạng: lưu lượng sandbox là hạ tầng hợp lệ")
+        targets = [f"{len(benign)} đích whitelisted hoặc mạng nội bộ sandbox"]
+        if unverified:
+            targets.append(f"{len(unverified)} đích cần xác minh vai trò")
         actions.append(_action(
-            "network", "CONTAIN", 3, "Mạng", "Không chặn mạng: lưu lượng sandbox là hạ tầng hợp lệ",
+            "network", "CONTAIN", 3, "Mạng", title,
             "Tránh chặn nhầm dịch vụ Windows/Microsoft/CDN mà sandbox ghi nhận.",
-            [f"{len(benign)} đích whitelisted hoặc mạng nội bộ sandbox"],
-            ["Xác nhận lại không có đích nào ngoài whitelist do chính tiến trình mẫu kết nối."],
+            targets,
+            ["Đối chiếu các đích cần xác minh với tiến trình nguồn, cảnh báo mạng và log của tổ chức."],
             ["Không tạo quy tắc chặn IP/domain từ báo cáo này.",
              "Tập trung ngăn chặn ở mức máy (cô lập máy nhiễm) thay vì chặn mạng.",
              "Nếu log của tổ chức cho thấy đích độc hại mới, lập khuyến nghị chặn riêng cho đích đó."],
             ["Danh sách chặn không chứa đích hợp lệ của Microsoft/CDN."],
-            "Không có thay đổi mạng để hoàn tác.", [], [i for p in benign[:3] for i in p["evidence_ids"][:1]]))
+            "Không có thay đổi mạng để hoàn tác.", [], [i for p in (unverified + benign)[:3] for i in p["evidence_ids"][:1]]))
     spread = _category(impact, "lateral_spread")
     if spread:
         actions.append(_action(
@@ -195,7 +202,7 @@ def build_case_actions(report: dict, impact: dict, profiles: dict, threat: dict)
             ["Reimage máy trước khi khôi phục dữ liệu (xem bước loại bỏ).",
              "Khôi phục các thư mục bị ảnh hưởng đã liệt kê từ bản sao lưu ngoại tuyến/immutable.",
              "Không mở hay chạy lại các tệp ghi chú tiền chuộc và tệp đã mã hóa trên máy sạch."]
-            + (["Shadow copy đã bị xóa (bằng chứng: " + rec["facts"][0][:120] + ") nên không dùng được System Restore."] if rec
+            + (["Nguồn báo cáo dấu hiệu ảnh hưởng đến khôi phục (" + rec["facts"][0][:120] + "). Xác minh trạng thái System Restore trên máy thật."] if rec
                else ["Kiểm tra shadow copy còn không (vssadmin list shadows) nhưng không dựa vào nó."]),
             ["Người dùng xác nhận mở được tệp đã khôi phục.", "Quét lại dữ liệu khôi phục không có hash của mẫu."],
             "Giữ bản sao dữ liệu đã mã hóa riêng biệt; có thể giải mã sau nếu có công cụ công khai.",

@@ -7,7 +7,7 @@ import json
 import re
 from urllib.parse import urlsplit, urlunsplit
 
-PIPELINE_VERSION = "evidence-agent-2.0"
+PIPELINE_VERSION = "evidence-agent-2.2"
 
 
 def digest(value) -> str:
@@ -61,7 +61,7 @@ def collect_evidence(report: dict, iocs) -> dict:
         eid = "ev-" + digest([hashes[source], path, raw])[:20]
         entry = {"id": eid, "type": kind, "value": raw, "source_id": source,
                  "source_sha256": hashes[source], "source_path": path, "context": context or {},
-                 "observation": "reported" if kind == "mitre" else "observed"}
+                 "observation": "reported" if kind in {"mitre", "behavior", "alert", "malware_config"} else "observed"}
         if markdown:
             entry["observation"] = "reported"  # text export is not an event log
             entry["source_lines"] = [n for n, line in enumerate(markdown.splitlines(), 1) if raw.lower() in line.lower()][:20]
@@ -153,3 +153,25 @@ def validate_bundle(bundle: dict) -> None:
     for item in bundle["observables"]:
         if not item["evidence_ids"] or not set(item["evidence_ids"]) <= ids:
             raise ValueError("Unbound observable")
+
+
+def configured_c2_entries(rows):
+    """Yield explicit C2 values and provenance, without treating config as traffic."""
+    for row in rows:
+        if row["type"] != "malware_config":
+            continue
+        try:
+            parsed = json.loads(row["value"])
+        except ValueError:
+            continue
+        if not isinstance(parsed, dict):
+            continue
+        config = parsed.get("config", parsed)
+        if not isinstance(config, dict):
+            continue
+        for key, value in config.items():
+            if key.casefold() != "c2":
+                continue
+            for endpoint in value if isinstance(value, list) else [value]:
+                if isinstance(endpoint, str) and re.fullmatch(r"[\w.:%/\[\]-]{1,256}", endpoint.strip()):
+                    yield endpoint.strip(), str(parsed.get("family") or ""), row["id"]

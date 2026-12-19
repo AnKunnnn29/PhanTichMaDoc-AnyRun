@@ -165,3 +165,12 @@ def test_ioc_findings_use_profiles_and_llm_budget_prefers_network():
     by_id = result.research["network_profiles"]
     ip = next(o for o in result.research["evidence_bundle"]["observables"] if o["value"] == "185.173.38.57")
     assert _llm_priority(ip, by_id) == 0 and _llm_priority({"id": "x", "type": "sha256"}, by_id) == 5
+
+
+def test_c2_requires_an_exact_endpoint_from_the_c2_field():
+    from ir_workspace.analysis.evidence import collect_evidence
+    cfg = '{"family":"Example","config":{"C2":"192.0.2.10:443","Botnet":"192.0.2.20"}}'
+    connections = [{"ip": ip, "port": 443} for ip in ("192.0.2.1", "192.0.2.10", "192.0.2.20")]
+    report = {"data": {"content": {"network": {"connections": connections}, "malwareConfig": [cfg]}}}
+    profiles = build_network_profiles(collect_evidence(report, {}))
+    assert [p["value"] for p in profiles.values() if p["role"] == "config_c2"] == ["192.0.2.10"]

@@ -320,7 +320,7 @@ def run_ghidra_headless(path: str, timeout: int = 180) -> dict:
             runtime_path(scripts_dir),
             "-postScript",
             script_name,
-            str(output_json),
+            runtime_path(output_json),
             ",".join(TRACKED_APIS),
             "-deleteProject",
         ]

@@ -406,7 +406,11 @@ async function analyzeGhidraFile() {
       G.data.static_analysis = j.data.static_analysis;
       renderEvidencePanel(G.data);
     }
-    toast(j.data.static_analysis ? 'Đã gắn đoạn mã vào hồ sơ đang mở' : 'Phân tích tĩnh hoàn tất!');
+    if (j.data.ghidra?.status !== 'ok') {
+      toast('Đã có kết quả kiểm tra tệp. Ghidra chưa xuất được báo cáo.', 'err');
+    } else {
+      toast(j.data.static_analysis ? 'Đã gắn đoạn mã vào hồ sơ đang mở' : 'Phân tích tĩnh hoàn tất!');
+    }
   } catch (e) {
     document.getElementById('ghidra-result').innerHTML = `<div class="inline-note danger">${esc(e.message)}</div>`;
     toast(e.message, 'err');
@@ -1375,6 +1379,18 @@ function renderEvidencePanel(data) {
     add(assessment, 'p', a.impact.summary);
     const severityNote = agentSeverityNote(a.impact, sevLabel);
     if (severityNote) add(assessment, 'p', severityNote, 'agent-severity-anchor');
+    if (a.network_data_note) add(assessment, 'p', a.network_data_note, 'agent-warning');
+    const sourceAlerts = a.network_alerts || [];
+    if (sourceAlerts.length) {
+      const alerts = fold(section, `Cảnh báo mạng theo nguồn (${sourceAlerts.length})`);
+      add(alerts, 'p', 'Đối chiếu cảnh báo với tiến trình và nhật ký trước khi xác định vai trò đích mạng.');
+      const rows = add(alerts, 'ul');
+      for (const row of sourceAlerts.slice(0, 50)) {
+        const process = row.process + (row.pid == null ? '' : ` (PID ${row.pid})`);
+        add(rows, 'li', [row.message, row.class, process, row.evidence_id, row.source_path].filter(Boolean).join(' · '));
+      }
+      if (sourceAlerts.length > 50) add(alerts, 'p', 'Bản xuất chứa toàn bộ cảnh báo.');
+    }
     // What the validator corrected stays one click away, with the count on the summary line.
     const fixes = a.mitre_corrections || [];
     const notes = [...(caseAgent.warnings || [])];

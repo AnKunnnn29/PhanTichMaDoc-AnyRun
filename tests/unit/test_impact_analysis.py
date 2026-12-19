@@ -75,7 +75,7 @@ def test_encryption_counts_marker_files_types_folders_and_notes():
     result, bundle, _ = impact_for(RANSOM)
     enc = by_id(result)["data_encryption"]
     assert result["severity"] == "critical" and enc["severity"] == "critical"
-    assert enc["facts"][0].startswith("9 tệp người dùng bị mã hóa") and ".WNCRY (9)" in enc["facts"][0]
+    assert enc["facts"][0].startswith("9 tệp có mẫu đổi đuôi phù hợp với giả thuyết bị mã hóa") and ".WNCRY (9)" in enc["facts"][0]
     assert "WNCRYT" not in enc["facts"][0]  # temporary working copies are not counted twice
     assert ".docx (6)" in enc["facts"][1] and "Desktop (6)" in enc["facts"][2] and "@Please_Read_Me@.txt" in enc["facts"][3]
     evidence = {e["id"] for e in bundle["evidence"]}
@@ -131,10 +131,15 @@ def test_encoded_powershell_is_decoded():
 
 
 def test_stealer_theft_and_c2_categories():
-    cats = by_id(impact_for(STEALER)[0])
+    result, bundle, _ = impact_for(STEALER)
+    cats = by_id(result)
     theft = " ".join(cats["credential_theft"]["facts"])
-    assert "thông tin đăng nhập" in theft and "chụp màn hình" in theft and 'botnet "200k"' in theft
+    assert "thông tin đăng nhập" in theft and "screenshot" not in theft and 'botnet "200k"' in theft
+    assert cats["screen_capture"]["tactic"] == "collection"
+    assert "taking screenshot" in cats["screen_capture"]["facts"][0]
     assert "185.173.38.57" in cats["c2_communication"]["facts"][0]
+    evidence_types = {e["id"]: e["type"] for e in bundle["evidence"]}
+    assert {evidence_types[i] for i in cats["c2_communication"]["evidence_ids"]} == {"ip", "malware_config"}
 
 
 def test_stealth_signatures_are_not_theft_but_stealing_is():
@@ -171,3 +176,21 @@ def test_clean_report_has_no_invented_impact():
              "meta": {"uuid": UUID}}
     result = impact_for(clean)[0]
     assert result["categories"] == [] and result["severity"] == "info"
+
+
+
+def test_read_only_backup_signature_does_not_imply_recovery_inhibition():
+    report = {"data": {"content": {"behaviors": [{"name": "Reads backup settings"}]}}}
+    bundle = collect_evidence(report, {})
+    assert bundle["evidence"][0]["observation"] == "reported"
+    assert "recovery_inhibition" not in by_id(analyze_impact(report, bundle))
+
+
+def test_screenshot_signature_alone_does_not_imply_credential_theft():
+    report = copy.deepcopy(STEALER)
+    report["general"]["tags"] = []
+    report.pop("malwareConfiguration")
+    report["behaviorActivities"][0]["values"].pop(0)
+    cats = by_id(impact_for(report)[0])
+    assert cats["screen_capture"]["tactic"] == "collection"
+    assert "credential_theft" not in cats

@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from ir_workspace.analysis.analyzer import MalwareAnalyzer
 from ir_workspace.ai.analysis_agent import agent_settings, investigate, pipeline_deadline
-from ir_workspace.ai.case_agent import CASE_PROMPT_VERSION, apply_case_plan, investigate_case
+from ir_workspace.ai.case_agent import CASE_PROMPT_VERSION, SINGLE_SHOT_CASE_PROMPT_VERSION, apply_case_plan, investigate_case
 from ir_workspace.analysis.evidence import PIPELINE_VERSION, collect_evidence, digest, validate_bundle
 from ir_workspace.analysis.incident_response import IncidentResponseGenerator
 from ir_workspace.core.validation import validate_report
@@ -27,7 +27,9 @@ from ir_workspace.analysis.deep_analysis import build_deep_analysis, family_cata
 
 def analysis_key(report, iocs) -> str:
     # Entire inputs AND analysis settings: never family names or shared dropped-file hashes.
-    return "case-" + digest([PIPELINE_VERSION, CASE_PROMPT_VERSION, agent_settings(), catalogue()["source_sha256"],
+    settings = agent_settings()
+    case_prompt = SINGLE_SHOT_CASE_PROMPT_VERSION if settings["strategy"] == "single_shot" else CASE_PROMPT_VERSION
+    return "case-" + digest([PIPELINE_VERSION, case_prompt, settings, catalogue()["source_sha256"],
                              family_catalog()["source_sha256"], report, iocs])
 
 
@@ -155,10 +157,11 @@ def run_pipeline(report, iocs, source="manual"):
                                        for i in action.evidence_ids if i in evidence_by_id][:6]
         action.nist_function = "DE" if "identification" in action.phase.lower() else "RC" if "recovery" in action.phase.lower() else "ID.IM" if "lessons" in action.phase.lower() else "RS"
     playbook.actions = merge_actions(playbook.actions, case_actions)
+    coverage = data_completeness(report)
     case_agent = investigate_case(bundle, behavior, mappings, [
         {"id": a.id, "title": a.title, "phase": a.phase, "category": a.category, "priority": a.priority,
          "response_profile": a.response_profile, "objective": a.objective, "evidence_ids": a.evidence_ids, "origin": a.origin}
-        for a in playbook.actions], threat, network_profiles, impact, deep, deadline)
+        for a in playbook.actions], threat, network_profiles, impact, deep, deadline, coverage=coverage)
     apply_case_plan(playbook.actions, case_agent)
     try:
         agent = ioc_future.result()
@@ -171,7 +174,7 @@ def run_pipeline(report, iocs, source="manual"):
         "network_profiles": network_profiles, "threat_intel_status": threat_intel, "impact_analysis": impact, "mitre_mappings": mappings,
         **deep,
         "mitre_catalog": catalog_meta,
-        "data_completeness": data_completeness(report),
+        "data_completeness": coverage,
         "response_exclusions": excluded,
         "analysis_status": "insufficient_data" if result.threat_info.verdict == "Unknown" else "completed_with_review_required",
         "nist": {"revision": "SP 800-61 Rev.3", "framework": "CSF 2.0", "mapping": "local operational mapping; not a compliance certification"},
@@ -229,8 +232,16 @@ def research_markdown(payload: dict) -> str:
         lines += ["", "### Agent điều tra hồ sơ", "",
                   f"Chế độ: {safe(case['mode'])}; model: {safe(case['model'])}; prompt: {safe(case['prompt_version'])}; "
                   f"số bước: {case['steps_used']}/{case['max_steps']}; evidence đã đọc: {len(case['evidence_read'])}",
-                  "", safe(a["summary"]), "", f"Ảnh hưởng: {safe(a['impact']['severity'])} — {safe(a['impact']['summary'])}",
-                  "", "| Giai đoạn | MITRE | Trạng thái | Nhận định | Evidence |", "|---|---|---|---|---|"]
+                  "", safe(a["summary"]), "", f"Ảnh hưởng: {safe(a['impact']['severity'])} — {safe(a['impact']['summary'])}"]
+        if a.get("network_data_note"):
+            lines += ["", safe(a["network_data_note"])]
+        if a.get("network_alerts"):
+            lines += ["", "#### Cảnh báo mạng theo nguồn", "",
+                      "Đối chiếu cảnh báo với tiến trình và nhật ký trước khi xác định vai trò đích mạng.", "",
+                      "| Cảnh báo | Phân loại nguồn | Tiến trình | PID | Evidence |", "|---|---|---|---|---|"]
+            for row in a["network_alerts"]:
+                lines.append("| " + " | ".join(safe(row[k]) for k in ("message", "class", "process", "pid", "evidence_id")) + " |")
+        lines += ["", "| Giai đoạn | MITRE | Trạng thái | Nhận định | Evidence |", "|---|---|---|---|---|"]
         for s in a["behavior_chain"]:
             lines.append("| " + " | ".join(safe(v) for v in (s["stage"], ", ".join(s["mitre"]), s["assessment_status"], s["summary"], ", ".join(s["evidence_ids"]))) + " |")
         lines += ["", "| Action ID | Quyết định Agent | Ưu tiên | Lý do |", "|---|---|---|---|"]

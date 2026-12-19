@@ -24,7 +24,7 @@ RECOVERY_PATTERNS = [(re.compile(r"vssadmin.*delete\s+shadows", re.I), "Xóa to�
                      (re.compile(r"wbadmin.*delete\s+(catalog|systemstatebackup|backup)", re.I), "Xóa bản sao lưu Windows Backup (wbadmin)")]
 STEAL_TERMS = {"steal": "đánh cắp dữ liệu", "credential": "thông tin đăng nhập", "browser": "dữ liệu trình duyệt",
                "cookie": "cookie phiên đăng nhập", "wallet": "ví tiền điện tử", "cryptocurrenc": "ví/khóa tiền điện tử",
-               "screenshot": "chụp màn hình", "keylog": "ghi phím", "clipboard": "nội dung clipboard", "ftp": "tài khoản FTP",
+               "keylog": "ghi phím", "clipboard": "nội dung clipboard", "ftp": "tài khoản FTP",
                "telegram": "phiên Telegram", "discord": "token Discord", "steam": "tài khoản Steam", "personal data": "dữ liệu cá nhân",
                "outlook": "hộp thư Outlook", "vpn": "cấu hình VPN"}
 # "\bsteal" alone also matched sandbox signatures named stealth_window/stealth_timeout (a hidden window, a stalled
@@ -121,7 +121,7 @@ def analyze_impact(report: dict, bundle: dict, network_profiles: dict | None = N
     if encrypted or (notes and "ransomware" in tags):
         originals = Counter(_ext(d["filename"][: -len(_ext(d["filename"])) - 1]) for d in encrypted)
         folders = Counter(_folder(d["filename"]) for d in encrypted)
-        facts = [f"{len(encrypted)} tệp người dùng bị mã hóa và đổi đuôi thành " + ", ".join(f".{m.upper()} ({markers[m]})" for m in sorted(enc_ext))]
+        facts = [f"{len(encrypted)} tệp có mẫu đổi đuôi phù hợp với giả thuyết bị mã hóa thành " + ", ".join(f".{m.upper()} ({markers[m]})" for m in sorted(enc_ext))]
         if originals:
             facts.append("Loại tệp gốc: " + ", ".join(f".{e} ({n})" for e, n in originals.most_common(8)))
         if folders:
@@ -131,7 +131,7 @@ def analyze_impact(report: dict, bundle: dict, network_profiles: dict | None = N
                          + " tại " + ", ".join(sorted({_folder(n['filename']) for n in notes})[:4]))
         writers = Counter(d.get("process") or "?" for d in encrypted)
         if writers:
-            facts.append("Tiến trình ghi tệp mã hóa: " + ", ".join(f"{p} ({n})" for p, n in writers.most_common(3)))
+            facts.append("Tiến trình ghi các tệp có dấu hiệu mã hóa: " + ", ".join(f"{p} ({n})" for p, n in writers.most_common(3)))
         facts.append("Ví dụ: " + "; ".join(d["filename"] for d in encrypted[:3]))
         ids = [i for d in encrypted[:10] + notes[:5] for i in index.ids("file", d["filename"])]
         categories.append(_category(
@@ -148,7 +148,7 @@ def analyze_impact(report: dict, bundle: dict, network_profiles: dict | None = N
                 recovery.append(f"{label}: {p.get('name')} (PID {p.get('pid')}) `{p.get('cmd', '')[:160]}`")
                 rec_ids += index.process(p)
     for b in behaviors:
-        if re.search(r"shadow|backup|recovery", b.get("name", ""), re.I):
+        if re.search(r"\b(?:deletes? (?:shadow copies|backups?)|deleting the backup catalog|system recovery suppression|using bcdedit\.exe to modify recovery options|disables? (?:system )?recovery)\b", b.get("name", ""), re.I):
             recovery.append(f"Chữ ký hành vi: {b['name']}")
             rec_ids += behavior_ids.get(b["name"], [])
     if recovery:
@@ -158,6 +158,17 @@ def analyze_impact(report: dict, bundle: dict, network_profiles: dict | None = N
     elif any(c["id"] == "data_encryption" for c in categories):
         categories[-1]["facts"].append("Không ghi nhận lệnh xóa shadow copy/backup trong sandbox; vẫn cần kiểm tra trên máy thật.")
 
+    # ── Screenshot signatures describe collection, not credential theft.
+    screenshots = [name for name in behavior_ids if re.search(r"\bscreenshots?\b", name, re.I)]
+    if screenshots:
+        categories.append(_category(
+            "screen_capture", "Dấu hiệu chụp màn hình", "medium",
+            [f"Chữ ký sandbox: {name}" for name in screenshots[:8]],
+            [eid for name in screenshots for eid in behavior_ids[name]],
+            "Chữ ký cho thấy khả năng hoặc dấu hiệu chụp màn hình. Cần có sự kiện hoặc tệp ảnh để xác nhận lần chụp cụ thể.",
+            "Đối chiếu tệp ảnh, sự kiện tiến trình và nhật ký truyền dữ liệu trước khi kết luận dữ liệu bị lộ.",
+            "collection"))
+
     # ── Credential and data theft.
     stolen, steal_ids = [], []
     for b in behaviors:
@@ -166,6 +177,8 @@ def analyze_impact(report: dict, bundle: dict, network_profiles: dict | None = N
         if found:
             stolen.append(f"{name} → {', '.join(sorted(set(found)))} ({', '.join(x['name'] for x in b.get('processes', [])[:2])})")
             steal_ids += behavior_ids.get(name, [])
+    theft_title = ("Dấu hiệu đánh cắp thông tin đăng nhập/dữ liệu" if stolen
+                   else "Nguy cơ từ họ mã độc đánh cắp thông tin")
     family = next((f for f in STEALER_FAMILIES if f in tags or any(f in c.lower() for c in configs)), "")
     for c in configs:
         if family and family in c.lower():
@@ -174,10 +187,9 @@ def analyze_impact(report: dict, bundle: dict, network_profiles: dict | None = N
             steal_ids += index.ids("malware_config", c)
     if stolen or family:
         categories.append(_category(
-            "credential_theft", "Đánh cắp thông tin đăng nhập/dữ liệu", "high",
+            "credential_theft", theft_title, "high",
             (stolen or [f"Họ mã độc {family.title()} là infostealer"])[:8], steal_ids,
-            "Mật khẩu đã lưu trong trình duyệt, cookie phiên, ví tiền điện tử và token ứng dụng trên máy nhiễm có thể đã bị gửi ra ngoài; "
-            "kẻ tấn công có thể đăng nhập bằng phiên bị đánh cắp mà không cần mật khẩu.",
+            "Mật khẩu, cookie và token trên máy nhiễm có nguy cơ bị thu thập. Cần đối chiếu sự kiện đọc dữ liệu và nhật ký mạng để xác nhận rò rỉ.",
             "Từ máy sạch: đổi mật khẩu tài khoản đã đăng nhập trên máy, thu hồi phiên/token, kiểm tra MFA và đăng nhập bất thường.",
             "credential-access"))
 
@@ -260,12 +272,15 @@ def analyze_impact(report: dict, bundle: dict, network_profiles: dict | None = N
     profiles = list((network_profiles or {}).values())
     c2 = [p for p in profiles if p["role"] in {"config_c2", "known_c2", "suspected_c2", "malicious_reported", "malware_distribution", "payload_download"}]
     if c2:
+        config_ids = {e["id"] for e in bundle["evidence"] if e["type"] == "malware_config"}
+        c2_ids = [i for p in c2 for i in p["evidence_ids"] if i in config_ids]
+        c2_ids += [i for p in c2 for i in p["evidence_ids"][:2]]
         # A profile's severity is how urgently to block that destination (a config C2 is "critical"), not how much
         # damage the contact did: C2 alone is high impact; critical is kept for encrypted data and network-wide spread.
         worst_c2 = max((p["severity"] for p in c2), key=lambda s: SEVERITY_RANK.get(s, 0))
         c2_severity = worst_c2 if SEVERITY_RANK.get(worst_c2, 0) <= SEVERITY_RANK["high"] else "high"
         categories.append(_category("c2_communication", "Liên lạc với hạ tầng tấn công", c2_severity,
-                                    [f"{p['value']}: {p['meaning']}" for p in c2[:6]], [i for p in c2 for i in p["evidence_ids"][:2]],
+                                    [f"{p['value']}: {p['meaning']}" for p in c2[:6]], c2_ids,
                                     "Máy nhiễm có thể nhận lệnh, tải thêm mã độc hoặc gửi dữ liệu ra ngoài.",
                                     "Chặn đúng các đích này sau khi xác minh trong log; tìm máy khác đã kết nối tới chúng.", "command-and-control"))
     spread = [p for p in profiles if p["role"] == "smb_propagation"]

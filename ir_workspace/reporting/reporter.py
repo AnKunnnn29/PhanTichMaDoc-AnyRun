@@ -728,6 +728,11 @@ def _research_lines(data):
         a = case["assessment"]
         lines += [f"Case agent: {case['mode']} | steps {case['steps_used']}/{case['max_steps']} | impact {a['impact']['severity']}",
                   a["summary"]]
+        if a.get("network_data_note"):
+            lines.append(a["network_data_note"])
+        lines += [f"Network source alert: {row['message']} | Class: {row['class']} | "
+                  f"Process: {row['process']} | PID: {row['pid']} | Evidence: {row['evidence_id']}"
+                  for row in a.get("network_alerts", [])]
         lines += [f"Stage {s['stage']} ({', '.join(s['mitre'])}): {s['summary']} Evidence: {', '.join(s['evidence_ids'])}"
                   for s in a["behavior_chain"]]
         lines += [f"Action {row['action_id']}: {row['decision']} P{row['priority']} - {row['rationale']}" for row in a["action_plan"]]

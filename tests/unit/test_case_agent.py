@@ -8,6 +8,7 @@ import pytest
 from ir_workspace.analysis.analysis_pipeline import run_pipeline
 from ir_workspace.ai.case_agent import MAX_STEPS, CaseTools, apply_case_plan, investigate_case, validate_assessment
 from ir_workspace.ai.response_policy import is_protected_destination
+from ir_workspace.analysis.evidence import collect_evidence
 from ir_workspace.demo.demo_data_wannacry import DEMO_WANNACRY_IOC, DEMO_WANNACRY_REPORT
 
 pytestmark = pytest.mark.unit
@@ -62,7 +63,7 @@ def test_rules_mode_builds_baseline_without_model(monkeypatch, wannacry):
     case = investigate_case(bundle, behavior, mappings, actions, threat)
     a = case["assessment"]
     assert case["mode"] == "rule_based" and not case["tool_trace"]
-    assert case["prompt_version"] == "case-agent-v5-agent"  # the label names the strategy that ran
+    assert case["prompt_version"] == "case-agent-v6-agent"  # the label names the strategy that ran
     assert {row["action_id"] for row in a["action_plan"]} == {x["id"] for x in actions}
     assert [s["stage"] for s in a["behavior_chain"]][-1] == "impact"
     by_id = {e["id"]: e for e in bundle["evidence"]}
@@ -77,14 +78,43 @@ def test_single_shot_submits_with_preloaded_evidence_in_one_call(monkeypatch, wa
     def answer(messages):
         opening = json.loads(messages[1]['content'])
         assert opening['context'] and 'Một lượt' in opening['hint']
+        assert 'lookup_hash' not in messages[0]['content']
         refs = [e['id'] for e in bundle['evidence'] if e['type'] == 'process'
                 and e['id'] in opening['context']['get_process_tree']]
         assert refs
-        return {'tool': 'submit_assessment', 'assessment': valid_assessment(bundle, actions, refs)}
+        return valid_assessment(bundle, actions, refs)
     calls = scripted(monkeypatch, [answer])
     case = investigate_case(bundle, behavior, mappings, actions, threat)
     assert len(calls) == 1 and case['mode'] == 'llm' and case['max_steps'] == 1
-    assert case['prompt_version'] == 'case-agent-v5-single-shot'
+    assert case['prompt_version'] == 'case-agent-v6-single-shot'
+
+
+def test_single_shot_supplies_source_row_for_a_mitre_candidate(monkeypatch):
+    import json
+    report = {"data": {"content": {"behaviors": [{"name": "Reads the BIOS version"}]}}}
+    bundle = collect_evidence(report, {})
+    evidence_id = bundle["evidence"][0]["id"]
+    mapping = {"technique_id": "T1082", "name": "System Information Discovery", "tactics": ["discovery"],
+               "origin": "rule_hypothesis", "reason": "Behavior signature",
+               "catalog_validation": "active", "evidence_ids": [evidence_id]}
+    monkeypatch.setenv("AGENT_STRATEGY", "single_shot")
+
+    def answer(messages):
+        opening = json.loads(messages[1]["content"])
+        assert evidence_id in opening["allowed_evidence_ids"]
+        sources = json.loads(opening["context"]["source_evidence"])["evidence"]
+        assert any(row["id"] == evidence_id and row["value"] == "Reads the BIOS version" for row in sources)
+        return {"tool": "submit_assessment", "assessment": {
+            "summary": "Chữ ký đọc BIOS.",
+            "impact": {"severity": "unknown", "summary": "Chưa xác định tác động."},
+            "behavior_chain": [{"stage": "discovery", "summary": "Chữ ký đọc BIOS.",
+                                "assessment_status": "hypothesis", "mitre": ["T1082"], "evidence_ids": [evidence_id]}],
+        }}
+
+    calls = scripted(monkeypatch, [answer])
+    case = investigate_case(bundle, {"relations": [], "limitations": []}, [mapping], [], {})
+    assert len(calls) == 1 and case["mode"] == "llm"
+    assert case["assessment"]["behavior_chain"][0]["evidence_ids"] == [evidence_id]
 
 
 def test_single_shot_cannot_execute_model_requested_tools(monkeypatch, wannacry):
@@ -93,6 +123,28 @@ def test_single_shot_cannot_execute_model_requested_tools(monkeypatch, wannacry)
     calls = scripted(monkeypatch, [{'tool': 'lookup_hash', 'args': {'hash': 'a' * 64}}])
     case = investigate_case(bundle, behavior, mappings, actions, threat)
     assert len(calls) == 1 and case['mode'] == 'fallback' and not case['external_lookups']
+    assert 'công cụ không được gọi' in case['tool_trace'][0]['reason']
+
+
+def test_single_shot_accepts_recoverable_metadata_and_defers_unsupported_action(monkeypatch, wannacry):
+    bundle, behavior, mappings, actions, threat, _ = wannacry
+    monkeypatch.setenv("AGENT_STRATEGY", "single_shot")
+    ids = [e["id"] for e in bundle["evidence"] if e["type"] == "process"][:1]
+    answer = valid_assessment(bundle, actions, ids)
+    answer["summary"] = "Nguồn ghi nhận tiến trình. " + "Một diễn giải bổ sung. " * 45
+    answer["impact"].update(severity=" CRITICAL ", evidence_ids=ids)  # the rules rate this case critical
+    answer["action_plan"][0]["evidence_ids"] = []
+    calls = scripted(monkeypatch, [answer])
+    case = investigate_case(bundle, behavior, mappings, actions, threat)
+    result = case["assessment"]
+    assert len(calls) == 1 and case["mode"] == "llm", case["tool_trace"]
+    assert len(result["summary"]) <= 600 and result["summary"].endswith(".")
+    assert result["impact"]["severity"] == "critical"
+    assert result["action_plan"][0]["decision"] == "defer"
+    assert result["behavior_chain"][0]["evidence_ids"] == ids
+    assert {a["reason"] for a in result["submission_adjustments"]} == {
+        "text_length", "normalized_label", "recommendation_without_evidence"
+    }
 
 
 def test_single_shot_context_carries_the_source_row_of_every_evidence_it_names(monkeypatch):
@@ -271,6 +323,127 @@ def test_attack_ids_are_corrected_against_the_catalogue_and_recorded(monkeypatch
     assert reasons["T1027"].startswith("tactic_mismatch")
 
 
+@pytest.mark.parametrize("technique_id", ["T1071", "T1071.001"])
+@pytest.mark.parametrize(("support", "kept"), [
+    ("tcp_only", False),
+    ("different_destination", False),
+    ("different_process", False),
+    ("http_request", True),
+    ("source_mapping", True),
+])
+def test_application_protocol_mapping_requires_source_or_linked_traffic(technique_id, support, kept):
+    connection = {"ip": "192.0.2.10", "port": 80, "pid": 6108, "protocol": "TCP"}
+    request = {"ip": "192.0.2.10", "pid": 6108, "url": "http://example.test/"}
+    content = {"network": {"connections": [connection]}}
+    if support == "source_mapping":
+        content["mitre"] = [{"id": "T1071.001"}]
+    elif support != "tcp_only":
+        if support == "different_destination":
+            request["ip"] = "192.0.2.11"
+        if support == "different_process":
+            request["pid"] = 7777
+        content["network"]["httpRequests"] = [request]
+    bundle = collect_evidence({"data": {"content": content}}, {})
+    tools = CaseTools(bundle, [], [], [], {})
+    evidence_ids = list(tools.evidence)
+    tools.run("get_evidence", {"evidence_ids": evidence_ids})
+    assessment = {
+        "summary": "Kết nối mạng từ tiến trình mẫu.",
+        "impact": {"severity": "unknown", "summary": "Cần thêm dữ liệu."},
+        "behavior_chain": [{"stage": "command-and-control", "summary": "Tiến trình dùng giao thức web.",
+                            "assessment_status": "reported", "mitre": [technique_id], "evidence_ids": evidence_ids}],
+    }
+    result = validate_assessment(assessment, tools)
+    stage = result["behavior_chain"][0]
+    assert stage["mitre"] == ([technique_id] if kept else [])
+    assert stage["evidence_ids"] == evidence_ids
+    if not kept:
+        assert stage["assessment_status"] == "hypothesis"
+        assert result["mitre_corrections"][0]["evidence_ids"] == evidence_ids
+        assert result["mitre_corrections"][0]["from"] == technique_id
+
+
+@pytest.mark.parametrize(("technique_id", "support", "kept"), [
+    ("T1204", "temp_only", False),
+    ("T1204.002", "temp_only", False),
+    ("T1204", "user_action_for_other_process", False),
+    ("T1204", "user_action_for_sample", True),
+    ("T1204.002", "user_action_for_sample", False),
+    ("T1204", "source_subtechnique", True),
+    ("T1204.002", "source_subtechnique", True),
+    ("T1204", "rule_hypothesis", False),
+])
+def test_user_execution_requires_source_mapping_or_user_action(technique_id, support, kept):
+    content = {"processes": [{"name": "sample.exe", "pid": 6108, "username": "admin",
+                              "commandLine": r"C:\Users\admin\AppData\Local\Temp\sample.exe"}]}
+    if support.startswith("user_action"):
+        target_pid = 6108 if support == "user_action_for_sample" else 7777
+        content["behaviors"] = [{"name": "User launched the sample",
+                                 "processes": [{"name": "sample.exe", "pid": target_pid}]}]
+    elif support in {"source_subtechnique", "rule_hypothesis"}:
+        origin = "source_report" if support == "source_subtechnique" else support
+        content["mitre"] = [{"id": "T1204.002", "origin": origin}]
+    bundle = collect_evidence({"data": {"content": content}}, {})
+    tools = CaseTools(bundle, [], [], [], {})
+    evidence_ids = list(tools.evidence)
+    tools.run("get_evidence", {"evidence_ids": evidence_ids})
+    assessment = {
+        "summary": "Tiến trình mẫu chạy.",
+        "impact": {"severity": "unknown", "summary": "Cần thêm dữ liệu."},
+        "behavior_chain": [{"stage": "execution", "summary": "Người dùng chạy mẫu.",
+                            "assessment_status": "reported", "mitre": [technique_id], "evidence_ids": evidence_ids}],
+    }
+    result = validate_assessment(assessment, tools)
+    stage = result["behavior_chain"][0]
+    assert stage["mitre"] == ([technique_id] if kept else [])
+    assert stage["evidence_ids"] == evidence_ids
+    if not kept:
+        assert stage["assessment_status"] == "hypothesis"
+        assert "Nguồn ghi nhận tiến trình đã chạy" in stage["summary"]
+        assert result["mitre_corrections"][0]["evidence_ids"] == evidence_ids
+        assert result["mitre_corrections"][0]["from"] == technique_id
+
+
+@pytest.mark.parametrize(("technique_id", "process", "command", "signature", "mapping", "kept"), [
+    ("T1059", "sample.exe", "", "WANNACRY has been detected", None, False),
+    ("T1059.003", "cmd.exe", "cmd.exe", "", None, False),
+    ("T1059.003", "cmd.exe", "cmd.exe /custom", "", None, False),
+    ("T1059", "powershell.exe", "powershell.exe -Command -NoProfile", "", None, False),
+    ("T1059", "cmd.exe", 'cmd.exe /c "echo example"', "", None, True),
+    ("T1059.003", "cmd.exe", 'cmd.exe /c "echo example"', "", None, True),
+    ("T1059.001", "cmd.exe", 'cmd.exe /c "echo example"', "", None, False),
+    ("T1059.001", "pwsh.exe", "pwsh.exe -Command Get-Date", "", None, True),
+    ("T1059", "cmd.exe", "", "Starts CMD.EXE for commands execution", None, True),
+    ("T1059.005", "wscript.exe", "wscript.exe example.js", "", None, False),
+    ("T1059.007", "wscript.exe", "wscript.exe example.js", "", None, True),
+    ("T1059", "sample.exe", "", "", "T1059.003", True),
+])
+def test_t1059_requires_interpreter_invocation_or_source_mapping(technique_id, process, command, signature, mapping, kept):
+    content = {"processes": [{"name": process, "pid": 6108, "commandLine": command}]}
+    if signature:
+        content["behaviors"] = [{"name": signature, "pid": 6108}]
+    if mapping:
+        content["mitre"] = [{"id": mapping, "origin": "source_report"}]
+    bundle = collect_evidence({"data": {"content": content}}, {})
+    tools = CaseTools(bundle, [], [], [], {})
+    refs = list(tools.evidence)
+    tools.run("get_evidence", {"evidence_ids": refs})
+    assessment = {
+        "summary": "Nguồn ghi nhận tiến trình đã chạy.",
+        "impact": {"severity": "unknown", "summary": "Cần thêm dữ liệu."},
+        "behavior_chain": [{"stage": "execution", "summary": "Tiến trình thực thi.",
+                            "assessment_status": "reported", "mitre": [technique_id], "evidence_ids": refs}],
+    }
+    validated = validate_assessment(assessment, tools)
+    result = validated["behavior_chain"][0]
+    assert result["mitre"] == ([technique_id] if kept else [])
+    assert result["evidence_ids"] == refs
+    if not kept:
+        assert validated["mitre_corrections"][0]["from"] == technique_id
+        assert validated["mitre_corrections"][0]["evidence_ids"] == refs
+        assert "Nguồn ghi nhận tiến trình đã chạy" in result["summary"]
+
+
 def test_narrative_is_optional_but_bounded(monkeypatch, wannacry):
     from ir_workspace.ai.case_agent import NARRATIVE_MAX
     bundle, behavior, mappings, actions, threat, _ = wannacry
@@ -311,6 +484,72 @@ def test_uncited_narrative_sentences_are_dropped_not_fatal(monkeypatch, wannacry
     assert case["mode"] == "llm"
     assert [r["text"] for r in case["assessment"]["attack_narrative"]] == ["Có dẫn chứng."]
     assert case["assessment"]["narrative_dropped"] == 1
+
+
+def test_missing_network_data_drops_unsupported_absence_claim(monkeypatch, wannacry):
+    bundle, behavior, mappings, actions, threat, _ = wannacry
+    ids = [e["id"] for e in bundle["evidence"] if e["type"] == "process"][:1]
+    answer = valid_assessment(bundle, actions, ids)
+    answer["attack_narrative"] = [
+        {"text": "Không có hồ sơ mạng trong sandbox.", "evidence_ids": ids, "assessment_status": "inference"},
+        {"text": "Chưa đủ dữ liệu vì sandbox không ghi nhận mục tương ứng.", "evidence_ids": ids, "assessment_status": "inference"},
+        {"text": "Dữ liệu mạng trong sandbox không có hồ sơ kết nối nào.", "evidence_ids": ids, "assessment_status": "inference"},
+        {"text": "Dữ liệu mạng trong sandbox không có (count=0) nên chưa đủ để đánh giá.", "evidence_ids": ids, "assessment_status": "inference"},
+        {"text": "Dữ liệu đầu vào chưa đủ để đánh giá mạng.", "evidence_ids": ids, "assessment_status": "inference"},
+    ]
+    scripted(monkeypatch, [{"tool": "get_evidence", "args": {"evidence_ids": ids}},
+                           {"tool": "submit_assessment", "assessment": answer}])
+    case = investigate_case(bundle, behavior, mappings, actions, threat,
+                            coverage={"sections": [{"id": "network", "count": 0}]})
+    assert case["mode"] == "llm"
+    assert [row["text"] for row in case["assessment"]["attack_narrative"]] == [
+        "Dữ liệu đầu vào chưa đủ để đánh giá mạng."
+    ]
+    assert case["assessment"]["narrative_dropped"] == 4
+
+
+def test_missing_network_keeps_configured_c2_without_claiming_connection():
+    config = '{"family": "Example", "config": {"C2": "192.0.2.8:80"}}'
+    report = {"data": {"content": {"malwareConfig": [config]}}}
+    bundle = collect_evidence(report, {})
+    evidence_id = bundle["evidence"][0]["id"]
+    actions = [{"id": "check-logs", "response_profile": "network"}]
+    tools = CaseTools(bundle, [], [], actions, {})
+    tools.coverage = {"sections": [{"id": "network", "count": 0}]}
+    tools.run("get_evidence", {"evidence_ids": [evidence_id]})
+    unjustified = "Sandbox không ghi nhận kết nối mạng thực tế."
+    response = {
+        "summary": unjustified,
+        "impact": {"severity": "high", "summary": "Dữ liệu mạng trong sandbox không có (count=0).", "evidence_ids": [evidence_id]},
+        "behavior_chain": [{"stage": "command-and-control", "summary": "Đã kết nối đến C2.",
+                            "assessment_status": "reported", "mitre": ["T1071"], "evidence_ids": [evidence_id]}],
+        "action_plan": [{"action_id": "check-logs", "decision": "defer",
+                         "priority": 2, "rationale": unjustified, "evidence_ids": []}],
+    }
+    a = validate_assessment(response, tools)
+    stage = a["behavior_chain"][0]
+    assert stage["assessment_status"] == "hypothesis" and not stage["mitre"]
+    assert stage["evidence_ids"] == [evidence_id]
+    assert "192.0.2.8:80" in stage["summary"]
+    for text in (a["summary"], a["impact"]["summary"], stage["summary"], a["action_plan"][0]["rationale"]):
+        assert "Đầu vào thiếu log mạng" in text and unjustified not in text
+
+
+def test_rules_preserve_source_network_alerts_and_configuration(monkeypatch):
+    monkeypatch.setenv("AGENT_PROVIDER", "rules")
+    alert = {"message": "ET TOR Known Tor Relay/Router", "class": "Misc Attack",
+             "process": "sample.exe", "pid": 6108}
+    report = {"data": {"content": {"network": {"alerts": [alert]},
+                                  "malwareConfig": ['{"config": {"C2": ["192.0.2.8:80"]}}']}}}
+    bundle = collect_evidence(report, {})
+    assessment = investigate_case(bundle, {}, [], [], {},
+                                 coverage={"sections": [{"id": "network", "count": 0}]})["assessment"]
+    by_type = {e["type"]: e for e in bundle["evidence"]}
+    assert assessment["network_alerts"] == [{**alert, "evidence_id": by_type["alert"]["id"],
+                                              "source_path": "/data/content/network/alerts/0/message"}]
+    c2 = next(s for s in assessment["behavior_chain"] if s["stage"] == "command-and-control")
+    assert "192.0.2.8:80" in c2["summary"] and "thiếu log mạng" in c2["summary"]
+    assert c2["evidence_ids"] == [by_type["malware_config"]["id"]]
 
 
 def test_time_budget_stops_the_agent_before_hosting_limit(monkeypatch, wannacry):
@@ -360,7 +599,7 @@ def test_pipeline_gives_both_agents_one_deadline(monkeypatch, wannacry_report, w
     seen = []
     real_ioc, real_case = analysis_pipeline.investigate, analysis_pipeline.investigate_case
     monkeypatch.setattr(analysis_pipeline, "investigate", lambda b, p, d: seen.append(d) or real_ioc(b, p, d))
-    monkeypatch.setattr(analysis_pipeline, "investigate_case", lambda *a: seen.append(a[-1]) or real_case(*a))
+    monkeypatch.setattr(analysis_pipeline, "investigate_case", lambda *a, **kw: seen.append(a[-1]) or real_case(*a, **kw))
     run_pipeline(wannacry_report, wannacry_ioc, source="test")
     assert len(seen) == 2 and seen[0] == seen[1] and seen[0] is not None
 
@@ -625,3 +864,16 @@ def test_agent_starts_with_the_summaries_preloaded_and_may_cite_their_source_row
     assert seen["context"] == {name for name, _ in CASE_PRELOAD}
     assert case["mode"] == "llm" and case["steps_used"] == 1 and case["max_steps"] == MAX_STEPS
     assert case["preloaded"] == [name for name, _ in CASE_PRELOAD]
+
+
+def test_port_443_alone_does_not_support_tls_claim():
+    from ir_workspace.ai.case_agent import _qualify_tls_text, TLS_UNVERIFIED
+    tcp = {"source_path": "/data/content/network/connections/0/ip",
+           "context": {"ip": "192.0.2.10", "port": 443, "pid": 10, "protocol": "TCP"}}
+    tls = {**tcp, "context": {**tcp["context"], "protocol": "TLS"}}
+    unrelated = {**tls, "context": {**tls["context"], "pid": 20}}
+    value = "Verdict giữ nguyên. Kết nối dùng TLS."
+    assert _qualify_tls_text(value, [tcp]) == "Verdict giữ nguyên."
+    assert _qualify_tls_text(value, [tcp, unrelated]) == "Verdict giữ nguyên."
+    assert _qualify_tls_text(value, [tls]) == value
+    assert _qualify_tls_text("Kết nối dùng TLS.", [tcp]) == TLS_UNVERIFIED
