@@ -191,7 +191,7 @@ Phân tích sâu A–F, nguồn dữ liệu, mức bằng chứng và giới h�
 
 ## Tổ chức và điều hướng
 
-Giữ `app.py` là Flask entry point trực tiếp cho local và Vercel. Các module nghiệp vụ nằm trong `ir_workspace/`: `analysis`, `ai`, `integrations`, `storage`, `reporting`, `core`, `demo`, `cli`. `ir_workspace/paths.py` xác định thư mục tài nguyên chung; `ir_workspace/web/pages.py` đăng ký URL màn hình. Các lệnh `python start.py`, `python app.py`, `python main.py`, `python evaluation.py` và `python train_ml.py` giữ nguyên.
+Giữ `app.py` là Flask entry point trực tiếp cho local và Vercel. Các module nghiệp vụ nằm trong `ir_workspace/`: `analysis`, `ai`, `integrations`, `storage`, `reporting`, `core`, `demo`, `cli`. `ir_workspace/paths.py` xác định thư mục tài nguyên chung; `ir_workspace/web/pages.py` đăng ký URL màn hình. Các lệnh `python start.py`, `python app.py`, `python main.py` và `python evaluation.py` giữ nguyên.
 
 Điều hướng được tách sang `static/navigation.js`. Các màn hình có URL `/overview`, `/home`, `/analyze`, `/dashboard`, `/playbook`, `/evidence`, `/iocs`, `/history`. Các tab phân tích dùng `/analyze/import`, `/analyze/uuid`, `/analyze/url`, `/analyze/file`, `/analyze/demo`. Có thể mở trực tiếp, reload và dùng Back/Forward; hồ sơ hiện tại vẫn được khôi phục như trước. URL không chứa hồ sơ để chia sẻ sang trình duyệt khác.
 
